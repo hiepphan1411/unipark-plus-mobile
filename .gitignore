@@ -1,0 +1,30 @@
+# Phụ thuộc
+node_modules/
+
+# Trạng thái cục bộ của Expo (lịch sử thiết bị, cấu hình dev server của từng máy)
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Thư mục native sinh ra bởi prebuild
+/android
+/ios
+
+# Kết quả build
+out/
+*.apk
+*.aab
+*.ipa
+
+# Môi trường - chứa địa chỉ Backend của từng máy, không commit
+.env
+.env.local
+.env.*.local
+
+# macOS / IDE
+.DS_Store
+*.log
+npm-debug.*
+yarn-debug.*
+yarn-error.*

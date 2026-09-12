@@ -1,0 +1,401 @@
+{
+  "common": {
+    "appName": "UniPark+",
+    "tagline": "Bãi đỗ xe thông minh cho Sinh viên & Giảng viên",
+    "cancel": "Huỷ",
+    "save": "Lưu",
+    "continue": "Tiếp tục",
+    "back": "Quay lại",
+    "next": "Tiếp theo",
+    "skip": "Bỏ qua",
+    "close": "Đóng",
+    "confirm": "Xác nhận",
+    "retry": "Thử lại",
+    "loading": "Đang tải…",
+    "error": "Lỗi",
+    "success": "Thành công",
+    "notice": "Thông báo",
+    "later": "Để sau",
+    "done": "Xong",
+    "or": "hoặc",
+    "optional": "không bắt buộc",
+    "seeAll": "Tất cả",
+    "seeDetail": "Chi tiết",
+    "currency": "đ",
+    "today": "Hôm nay",
+    "comingSoon": "Tính năng đang được phát triển",
+    "emptyState": "Chưa có dữ liệu",
+    "days": "ngày",
+    "hour": "giờ",
+    "minute": "phút"
+  },
+  "tabs": {
+    "home": "Trang chủ",
+    "history": "Lịch sử",
+    "wallet": "Ví & Gói",
+    "reputation": "Uy tín",
+    "vehicles": "Xe của tôi",
+    "scan": "Quét mã"
+  },
+  "roles": {
+    "student": "Sinh viên",
+    "lecturer": "Giảng viên",
+    "security": "Bảo vệ",
+    "admin": "Quản trị viên"
+  },
+  "gender": {
+    "label": "Giới tính",
+    "male": "Nam",
+    "female": "Nữ",
+    "other": "Khác"
+  },
+  "greeting": {
+    "morning": "Chào buổi sáng",
+    "afternoon": "Chào buổi chiều",
+    "evening": "Chào buổi tối"
+  },
+  "auth": {
+    "login": {
+      "heading": "Gửi xe không\nchờ bảo vệ",
+      "subtitle": "Đăng nhập bằng email trường để quản lý phương tiện, ví điện tử và sổ uy tín của bạn.",
+      "emailLabel": "Email trường",
+      "emailPlaceholder": "an.nguyen@student.iuh.edu.vn",
+      "passwordLabel": "Mật khẩu",
+      "passwordPlaceholder": "Nhập mật khẩu của bạn",
+      "submit": "Đăng nhập",
+      "forgotPassword": "Quên mật khẩu?",
+      "noAccount": "Chưa có tài khoản?",
+      "registerNow": "Đăng ký ngay",
+      "steps": {
+        "one": "Xác thực email sinh viên / giảng viên",
+        "two": "Quét thẻ RFID để ghép với tài khoản",
+        "three": "Thêm biển số xe và bắt đầu gửi xe"
+      },
+      "terms": "Tiếp tục nghĩa là bạn đồng ý với Điều khoản sử dụng và Chính sách bảo mật của UniPark+.",
+      "bypassTitle": "Bỏ qua đăng nhập",
+      "bypassOn": "Đang BẬT: bấm Đăng nhập để vào thẳng app, không gọi Backend.",
+      "bypassOff": "Đang TẮT: tài khoản được xác thực qua Backend API.",
+      "errors": {
+        "emptyFields": "Vui lòng nhập email và mật khẩu",
+        "invalidEmail": "Email không đúng định dạng",
+        "failed": "Đăng nhập thất bại. Kiểm tra lại tài khoản hoặc địa chỉ máy chủ."
+      }
+    },
+    "otp": {
+      "heading": "Nhập mã xác thực",
+      "sentTo": "Mã gồm {{length}} số vừa được gửi tới {{email}}.",
+      "verify": "Xác nhận",
+      "resend": "Gửi lại mã",
+      "resendIn": "Gửi lại sau {{seconds}}s",
+      "resent": "Đã gửi lại mã xác thực",
+      "changeEmail": "Đổi email",
+      "errors": {
+        "incomplete": "Vui lòng nhập đủ {{length}} số",
+        "invalid": "Mã OTP không đúng hoặc đã hết hạn"
+      }
+    },
+    "forgot": {
+      "title": "Quên mật khẩu",
+      "findAccount": {
+        "heading": "Tìm tài khoản\ncủa bạn",
+        "subtitle": "Nhập email đã đăng ký, chúng tôi sẽ tìm tài khoản liên kết với email này.",
+        "submit": "Tìm tài khoản"
+      },
+      "chooseAccount": {
+        "heading": "Chọn tài khoản",
+        "subtitle": "Chọn tài khoản cần đặt lại mật khẩu, mã OTP sẽ được gửi tới email của tài khoản đó.",
+        "empty": "Không tìm thấy tài khoản nào dùng email này.",
+        "tryAnother": "Thử email khác",
+        "submit": "Gửi mã OTP"
+      },
+      "newPassword": {
+        "heading": "Đặt mật khẩu mới",
+        "subtitle": "Mật khẩu tối thiểu 8 ký tự. Sau khi đổi, các thiết bị khác sẽ bị đăng xuất.",
+        "passwordLabel": "Mật khẩu mới",
+        "confirmLabel": "Nhập lại mật khẩu mới",
+        "submit": "Xác nhận & đăng nhập"
+      },
+      "success": "Đổi mật khẩu thành công, đang đăng nhập…",
+      "errors": {
+        "mismatch": "Hai mật khẩu không khớp",
+        "tooShort": "Mật khẩu phải có ít nhất 8 ký tự",
+        "lookupFailed": "Không tìm được tài khoản, vui lòng thử lại"
+      }
+    },
+    "register": {
+      "title": "Tạo tài khoản",
+      "stepLabel": "Bước {{current}}/{{total}}",
+      "steps": {
+        "info": "Thông tin",
+        "verify": "Xác thực",
+        "vehicle": "Xe gửi",
+        "finish": "Hoàn tất"
+      },
+      "info": {
+        "heading": "Thông tin\ncá nhân",
+        "subtitle": "Điền thông tin khớp với hồ sơ sinh viên / giảng viên của bạn.",
+        "fullNameLabel": "Họ và tên",
+        "fullNamePlaceholder": "Nguyễn Văn An",
+        "birthDateLabel": "Ngày sinh",
+        "birthDatePlaceholder": "NGÀY/THÁNG/NĂM",
+        "emailLabel": "Email trường",
+        "emailPlaceholder": "an.nguyen@student.iuh.edu.vn",
+        "submit": "Gửi mã xác thực"
+      },
+      "verify": {
+        "heading": "Xác thực email",
+        "subtitle": "Nhập mã gồm {{length}} số vừa được gửi tới {{email}} để tiếp tục."
+      },
+      "password": {
+        "heading": "Đặt mật khẩu",
+        "subtitle": "Mật khẩu dùng để đăng nhập ở những lần sau, tối thiểu 8 ký tự.",
+        "passwordLabel": "Mật khẩu",
+        "confirmLabel": "Nhập lại mật khẩu",
+        "submit": "Tạo tài khoản"
+      },
+      "vehicle": {
+        "heading": "Đăng ký\nxe gửi",
+        "subtitle": "Khai báo biển số để cổng tự nhận diện xe của bạn. Có thể làm sau trong mục Xe của tôi.",
+        "submit": "Thêm xe này",
+        "skip": "Đăng ký sau"
+      },
+      "offer": {
+        "heading": "Sẵn sàng\ngửi xe",
+        "subtitle": "Mua gói tháng để qua cổng không cần thanh toán từng lượt, hoặc nạp ví để trừ phí tự động.",
+        "packageTitle": "Gói tháng Sinh viên",
+        "packagePrice": "50.000 đ / tháng",
+        "packageDesc": "Không giới hạn lượt ra vào bãi chính trong 30 ngày.",
+        "buyPackage": "Mua gói tháng",
+        "topUpTitle": "Nạp ví điện tử",
+        "topUpDesc": "Trừ phí tự động mỗi lượt, không cần thao tác tại cổng.",
+        "topUp": "Nạp {{amount}}",
+        "skip": "Bỏ qua, vào app"
+      },
+      "welcome": {
+        "heading": "Chào mừng\n{{name}}!",
+        "subtitle": "Tài khoản UniPark+ của bạn đã sẵn sàng. Chúc bạn gửi xe thật nhanh và thật gọn.",
+        "cta": "Bắt đầu sử dụng"
+      },
+      "errors": {
+        "fullNameRequired": "Vui lòng nhập họ và tên",
+        "genderRequired": "Vui lòng chọn giới tính",
+        "birthDateRequired": "Vui lòng nhập ngày sinh",
+        "birthDateInvalid": "Ngày sinh không hợp lệ",
+        "emailRequired": "Vui lòng nhập email",
+        "emailInvalid": "Email không đúng định dạng",
+        "emailTaken": "Email này đã được đăng ký"
+      }
+    }
+  },
+  "home": {
+    "title": "Trang chủ",
+    "wallet": {
+      "label": "Số dư ví",
+      "labelWithName": "Số dư ví · {{greeting}}, {{name}}",
+      "change": "{{amount}} hôm nay",
+      "topUp": "Nạp tiền",
+      "buyPackage": "Mua gói"
+    },
+    "metrics": {
+      "reputation": "Điểm uy tín",
+      "trips": "Lượt tháng này",
+      "reminders": "Nhắc nhở"
+    },
+    "session": {
+      "title": "Phiên đỗ hiện tại",
+      "parked": "Đang đỗ",
+      "realtime": "Cập nhật theo thời gian thực",
+      "empty": "Bạn chưa có xe nào trong bãi",
+      "checkIn": "Giờ vào",
+      "duration": "Thời lượng",
+      "estimate": "Tạm tính",
+      "slot": "Ô {{slot}} · {{zone}} · {{gate}}",
+      "correctSlot": "Đỗ đúng ô {{slot}} · {{zone}}"
+    },
+    "attention": {
+      "title": "Cần chú ý",
+      "violationTitle": "Đậu lệch góc · Mức {{level}}",
+      "violationDesc": "AI Vision · {{time}} · {{points}} điểm",
+      "packageTitle": "Gói tháng còn {{days}} ngày",
+      "packageDesc": "Gia hạn để giữ giá ưu đãi sinh viên"
+    },
+    "zones": {
+      "title": "Tình trạng bãi xe",
+      "openCount": "{{count}} khu đang mở"
+    },
+    "quickAccess": {
+      "title": "Truy cập nhanh",
+      "qr": "Mã QR ra vào cổng",
+      "qrShort": "Mã QR",
+      "rfid": "Thẻ RFID đã ghép",
+      "rfidShort": "Thẻ RFID",
+      "rfidValue": "{{count}} thẻ",
+      "findCar": "Tìm xe của tôi",
+      "findCarShort": "Tìm xe",
+      "complaint": "Gửi khiếu nại",
+      "complaintShort": "Khiếu nại"
+    },
+    "qrModal": {
+      "title": "Mã QR ra vào cổng",
+      "desc": "Đưa mã này trước camera trụ cổng để check-in / check-out mà không cần quẹt thẻ RFID.",
+      "uid": "Mã định danh: {{uid}}"
+    }
+  },
+  "wallet": {
+    "title": "Ví & Gói dịch vụ",
+    "subtitle": "Quản lý số dư và vé đỗ xe cố định theo tháng",
+    "balanceLabel": "Số dư ví điện tử",
+    "balanceHint": "Tự động trừ phí khi qua cổng nếu không dùng gói tháng",
+    "quickTopUp": "Nạp nhanh",
+    "topUpSuccess": "Đã nạp {{amount}} vào ví điện tử",
+    "packagesTitle": "Gói tháng cố định",
+    "packageName": "Gói đỗ xe Sinh viên (Tháng)",
+    "packagePrice": "50.000 đ / tháng",
+    "packageDesc": "Gửi xe không giới hạn lượt ra vào tại bãi chính trong 30 ngày, cổng tự mở không cần thanh toán từng lượt.",
+    "buyPackage": "Đăng ký / Gia hạn gói tháng",
+    "buySuccess": "Đăng ký gói tháng thành công",
+    "transferNote": "Nội dung chuyển khoản",
+    "topupTitle": "Nạp ví bằng chuyển khoản",
+    "topupDesc": "Quét mã VietQR hoặc chuyển khoản đúng nội dung bên dưới. Số dư được cộng tự động sau khi ngân hàng báo có."
+  },
+  "history": {
+    "title": "Lịch sử gửi xe",
+    "subtitle": "Nhật ký lượt ra vào bãi được ghi nhận tự động",
+    "checkIn": "Vào cổng",
+    "checkOut": "Ra cổng",
+    "stillParked": "Đang gửi trong bãi",
+    "fee": "Phí thanh toán",
+    "pendingFee": "Chờ tính phí",
+    "status": {
+      "active": "ĐANG TRONG BÃI",
+      "completed": "HOÀN THÀNH"
+    },
+    "empty": "Chưa có lượt gửi xe nào"
+  },
+  "vehicles": {
+    "title": "Xe của tôi",
+    "subtitle": "Khai báo biển số chính chủ để qua cổng tự động",
+    "addNew": "Đăng ký biển số xe mới",
+    "listTitle": "Đã khai báo ({{count}})",
+    "default": "XE MẶC ĐỊNH",
+    "typeLabel": "Loại xe",
+    "brandLabel": "Nhãn hiệu",
+    "empty": "Bạn chưa khai báo xe nào",
+    "form": {
+      "title": "Khai báo phương tiện",
+      "desc": "Nhập biển số trùng khớp với giấy đăng ký xe của bạn.",
+      "plateLabel": "Biển số xe",
+      "platePlaceholder": "VD: 59F1-987.65",
+      "brandLabel": "Tên / nhãn hiệu xe",
+      "brandPlaceholder": "VD: Honda Future, VinFast Feliz",
+      "typeLabel": "Loại phương tiện",
+      "submit": "Lưu phương tiện"
+    },
+    "types": {
+      "motorbike": "Xe máy",
+      "electricMotorbike": "Xe máy điện",
+      "electricBike": "Xe đạp điện",
+      "car": "Ô tô"
+    },
+    "errors": {
+      "plateRequired": "Vui lòng nhập biển số xe",
+      "plateInvalid": "Biển số không hợp lệ"
+    },
+    "addSuccess": "Đã đăng ký phương tiện {{plate}}",
+    "actions": {
+      "setDefault": "Đặt làm xe mặc định",
+      "remove": "Gỡ xe khỏi tài khoản",
+      "removeConfirm": "Xe sẽ không còn được cổng nhận diện cho tài khoản của bạn. Lịch sử ra vào vẫn được giữ lại.",
+      "title": "Tuỳ chọn phương tiện"
+    }
+  },
+  "reputation": {
+    "title": "Sổ uy tín",
+    "subtitle": "Nhật ký điểm uy tín minh bạch, chỉ ghi thêm",
+    "score": "{{score}} / {{max}}",
+    "rank": "Hạng uy tín: {{rank}}",
+    "rankExcellent": "Xuất sắc (Cấp A)",
+    "benefit": "Đủ điều kiện ưu tiên mua gói tháng và giảm phí gửi xe",
+    "logsTitle": "Nhật ký sự kiện",
+    "complaintBanner": "Gửi khiếu nại cảnh báo AI Vision sai lệch",
+    "complaint": {
+      "title": "Gửi khiếu nại tới Bảo vệ",
+      "desc": "Nếu bạn cho rằng cảnh báo đỗ xe hoặc trừ điểm chưa chính xác, hãy gửi phản hồi để bảo vệ kiểm tra lại camera.",
+      "inputLabel": "Nội dung khiếu nại",
+      "inputPlaceholder": "Mô tả sự việc, thời gian và vị trí đỗ xe…",
+      "submit": "Gửi khiếu nại",
+      "success": "Khiếu nại đã được gửi tới bảo vệ trực bãi",
+      "errorEmpty": "Vui lòng nhập nội dung khiếu nại",
+      "note": "Khiếu nại hiện được ghi nhận tại máy; Backend chưa có endpoint tiếp nhận nên bảo vệ sẽ nhận được khi tính năng này được bật."
+    },
+    "events": {
+      "violation_minor": "Nhắc nhở đỗ xe chưa đúng ô",
+      "violation_moderate": "Vi phạm quy định đỗ xe",
+      "violation_severe": "Vi phạm nghiêm trọng quy định bãi xe",
+      "fraud_suspected": "Nghi vấn gian lận định danh",
+      "green_commute": "Thưởng di chuyển xanh"
+    }
+  },
+  "settings": {
+    "title": "Cài đặt",
+    "sections": {
+      "appearance": "Giao diện",
+      "language": "Ngôn ngữ",
+      "account": "Tài khoản",
+      "system": "Hệ thống",
+      "about": "Giới thiệu"
+    },
+    "uiStyle": {
+      "label": "Phong cách trang chủ",
+      "hig": "Chuẩn HIG",
+      "higDesc": "Danh sách nhóm, nền sáng, đúng chuẩn Apple HIG",
+      "liquidGlass": "Liquid Glass",
+      "liquidGlassDesc": "Nền tối, thẻ kính mờ, thanh tab nổi"
+    },
+    "theme": {
+      "label": "Màu chủ đề",
+      "desc": "Đổi màu nhấn của toàn bộ ứng dụng",
+      "descriptions": {
+        "nature": "Thiên nhiên tươi mát",
+        "luxury": "Sang trọng, đẳng cấp",
+        "pastel": "Tươi vui, sáng tạo",
+        "sunset": "Cam ấm áp, nhiệt huyết",
+        "monochrome": "Tối giản, không phân tâm",
+        "latte": "Nâu be mộc mạc",
+        "lavender": "Tím nhẹ nhàng, thanh lịch",
+        "solarized": "Vàng cổ điển, dịu mắt"
+      }
+    },
+    "language": {
+      "label": "Ngôn ngữ hiển thị",
+      "vi": "Tiếng Việt",
+      "en": "English"
+    },
+    "account": {
+      "profile": "Thông tin cá nhân",
+      "changePassword": "Đổi mật khẩu",
+      "devices": "Thiết bị tin cậy",
+      "logout": "Đăng xuất",
+      "logoutConfirmTitle": "Đăng xuất",
+      "logoutConfirmDesc": "Bạn chắc chắn muốn đăng xuất khỏi thiết bị này?"
+    },
+    "system": {
+      "serverUrl": "Địa chỉ máy chủ",
+      "serverUrlDesc": "Nhập IP máy chạy Backend, ví dụ http://192.168.1.10:3000",
+      "serverUrlSaved": "Đã cập nhật địa chỉ máy chủ: {{url}}",
+      "bypass": "Bỏ qua đăng nhập",
+      "bypassDesc": "Vào thẳng app mà không gọi Backend – chỉ dùng khi phát triển"
+    },
+    "about": {
+      "version": "Phiên bản",
+      "terms": "Điều khoản sử dụng",
+      "privacy": "Chính sách bảo mật"
+    }
+  },
+  "errors": {
+    "network": "Không kết nối được máy chủ. Kiểm tra lại mạng hoặc địa chỉ Backend.",
+    "unknown": "Đã có lỗi xảy ra, vui lòng thử lại",
+    "unauthorized": "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại",
+    "tooManyRequests": "Bạn thao tác quá nhanh, vui lòng thử lại sau ít phút"
+  }
+}

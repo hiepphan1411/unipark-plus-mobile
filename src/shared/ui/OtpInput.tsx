@@ -1,0 +1,87 @@
+import React, { useEffect, useRef } from 'react';
+import { Pressable, Text, TextInput, View } from 'react-native';
+
+// ============================================================
+// Ô nhập OTP: vẽ N ô vuông, ô đang nhập viền màu nhấn.
+// Thực chất chỉ có 1 TextInput trong suốt phủ lên để bắt bàn phím số.
+// ============================================================
+
+export const OTP_LENGTH = 6;
+
+export interface OtpInputProps {
+  value: string;
+  onChange: (value: string) => void;
+  length?: number;
+  autoFocus?: boolean;
+  /** true khi đặt trên nền tối của Liquid Glass. */
+  onDark?: boolean;
+  onComplete?: (value: string) => void;
+}
+
+export function OtpInput({
+  value,
+  onChange,
+  length = OTP_LENGTH,
+  autoFocus = true,
+  onDark = false,
+  onComplete,
+}: OtpInputProps) {
+  const inputRef = useRef<TextInput>(null);
+
+  useEffect(() => {
+    if (value.length === length) {
+      onComplete?.(value);
+    }
+  }, [value, length, onComplete]);
+
+  const handleChange = (text: string) => {
+    onChange(text.replace(/\D/g, '').slice(0, length));
+  };
+
+  return (
+    <View>
+      <Pressable onPress={() => inputRef.current?.focus()} className="flex-row gap-[10px]">
+        {Array.from({ length }).map((_, index) => {
+          const char = value[index] ?? '';
+          const isActive = index === value.length;
+          return (
+            <View
+              key={index}
+              className={[
+                'h-[58px] flex-1 items-center justify-center rounded-[12px]',
+                onDark ? 'bg-white/[0.14]' : 'bg-ios-card',
+                isActive
+                  ? 'border-2 border-primary'
+                  : onDark
+                    ? 'border-[0.5px] border-white/25'
+                    : 'border border-black/[0.08]',
+              ].join(' ')}
+            >
+              <Text
+                className={[
+                  'text-[24px] font-semibold tracking-tight',
+                  onDark ? 'text-white' : 'text-ios-label',
+                ].join(' ')}
+              >
+                {char}
+              </Text>
+            </View>
+          );
+        })}
+      </Pressable>
+
+      <TextInput
+        ref={inputRef}
+        value={value}
+        onChangeText={handleChange}
+        keyboardType="number-pad"
+        textContentType="oneTimeCode"
+        autoComplete="sms-otp"
+        maxLength={length}
+        autoFocus={autoFocus}
+        caretHidden
+        className="absolute h-[58px] w-full opacity-0"
+      />
+    </View>
+  );
+}

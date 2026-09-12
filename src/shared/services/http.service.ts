@@ -1,0 +1,113 @@
+import axios, {
+  AxiosInstance,
+  AxiosResponse,
+  InternalAxiosRequestConfig,
+} from 'axios';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getActiveBaseUrl, API_ENDPOINTS } from '../constants/api.constants';
+
+export const ACCESS_TOKEN_KEY = '@unipark_access_token';
+export const REFRESH_TOKEN_KEY = '@unipark_refresh_token';
+
+export const http: AxiosInstance = axios.create({
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  timeout: 15000,
+});
+
+// Dynamic BaseURL interceptor
+http.interceptors.request.use(
+  async (config: InternalAxiosRequestConfig) => {
+    config.baseURL = getActiveBaseUrl();
+    const token = await AsyncStorage.getItem(ACCESS_TOKEN_KEY);
+    if (token && config.headers) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error: unknown) => Promise.reject(error)
+);
+
+// 401 Refresh Token queue handling
+let isRefreshing = false;
+let failedQueue: Array<{
+  resolve: (token: string) => void;
+  reject: (error: unknown) => void;
+}> = [];
+
+const processQueue = (error: unknown, token: string | null = null) => {
+  failedQueue.forEach((promise) => {
+    if (error) {
+      promise.reject(error);
+    } else if (token) {
+      promise.resolve(token);
+    }
+  });
+  failedQueue = [];
+};
+
+http.interceptors.response.use(
+  (response: AxiosResponse) => response,
+  async (error: { config?: InternalAxiosRequestConfig; response?: AxiosResponse }) => {
+    const originalRequest = error.config;
+
+    if (
+      error.response?.status === 401 &&
+      originalRequest &&
+      !originalRequest.url?.includes(API_ENDPOINTS.LOGIN) &&
+      !originalRequest.url?.includes(API_ENDPOINTS.REFRESH_TOKEN)
+    ) {
+      if (isRefreshing) {
+        return new Promise<string>((resolve, reject) => {
+          failedQueue.push({ resolve, reject });
+        })
+          .then((token) => {
+            if (originalRequest.headers) {
+              originalRequest.headers.Authorization = `Bearer ${token}`;
+            }
+            return http(originalRequest);
+          })
+          .catch((err) => Promise.reject(err));
+      }
+
+      isRefreshing = true;
+
+      try {
+        const storedRefreshToken = await AsyncStorage.getItem(REFRESH_TOKEN_KEY);
+        if (!storedRefreshToken) {
+          throw new Error('No refresh token available');
+        }
+
+        const refreshRes = await axios.post(
+          `${getActiveBaseUrl()}${API_ENDPOINTS.REFRESH_TOKEN}`,
+          { refreshToken: storedRefreshToken },
+          { headers: { 'Content-Type': 'application/json' } }
+        );
+
+        const newAccessToken = refreshRes.data.accessToken;
+        const newRefreshToken = refreshRes.data.refreshToken;
+
+        await AsyncStorage.setItem(ACCESS_TOKEN_KEY, newAccessToken);
+        if (newRefreshToken) {
+          await AsyncStorage.setItem(REFRESH_TOKEN_KEY, newRefreshToken);
+        }
+
+        processQueue(null, newAccessToken);
+
+        if (originalRequest.headers) {
+          originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+        }
+        return http(originalRequest);
+      } catch (refreshErr) {
+        processQueue(refreshErr, null);
+        await AsyncStorage.multiRemove([ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY]);
+        return Promise.reject(refreshErr);
+      } finally {
+        isRefreshing = false;
+      }
+    }
+
+    return Promise.reject(error);
+  }
+);
