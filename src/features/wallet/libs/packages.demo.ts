@@ -1,0 +1,76 @@
+import type { ServicePackage } from '../../../shared/models/user.model';
+
+// ============================================================
+// Danh mục gói tháng.
+//
+// unipark-plus-core đã có GET /payment/packages nhưng chỉ trả tên, giá và số
+// ngày; phần quyền lợi hiển thị trên thẻ đăng ký chưa có trong DTO nên được
+// bù ở đây. Khi Backend thêm trường mô tả quyền lợi thì bỏ FEATURE_KEYS đi.
+//
+// DEMO_PACKAGES chỉ dùng khi chạy ở chế độ bỏ qua đăng nhập hoặc khi gọi API
+// thất bại - để màn hình vẫn có nội dung thật để nhìn.
+// ============================================================
+
+export interface PackageOffer extends ServicePackage {
+  /** Khoá i18n của các quyền lợi hiện dưới dạng danh sách tích xanh. */
+  featureKeys: string[];
+  /** Gói được gợi ý, hiện nhãn "PHỔ BIẾN". */
+  popular?: boolean;
+}
+
+const FEATURE_KEYS = [
+  'wallet.features.unlimited',
+  'wallet.features.noQueue',
+  'wallet.features.priority',
+  'wallet.features.support',
+];
+
+export const DEMO_PACKAGES: PackageOffer[] = [
+  {
+    id: 1,
+    name: 'Gói tháng Sinh viên',
+    price: '50000',
+    durationDays: 30,
+    featureKeys: FEATURE_KEYS.slice(0, 3),
+    popular: true,
+  },
+  {
+    id: 2,
+    name: 'Gói học kỳ',
+    price: '220000',
+    durationDays: 120,
+    featureKeys: FEATURE_KEYS,
+  },
+  {
+    id: 3,
+    name: 'Gói tuần linh hoạt',
+    price: '15000',
+    durationDays: 7,
+    featureKeys: FEATURE_KEYS.slice(0, 2),
+  },
+];
+
+/** Bù phần quyền lợi cho gói lấy từ API để thẻ đăng ký luôn đủ nội dung. */
+export function toPackageOffer(servicePackage: ServicePackage, index: number): PackageOffer {
+  const featureCount = Math.min(FEATURE_KEYS.length, 2 + (index % 3));
+  return {
+    ...servicePackage,
+    featureKeys: FEATURE_KEYS.slice(0, featureCount),
+    popular: index === 0,
+  };
+}
+
+/** Gói đang có hiệu lực - Backend chưa có endpoint nên dùng dữ liệu mẫu. */
+export const DEMO_ACTIVE_PACKAGE = {
+  packageId: 1,
+  name: 'Gói tháng Sinh viên',
+  daysLeft: 6,
+  expiresAt: (() => {
+    const date = new Date();
+    date.setDate(date.getDate() + 6);
+    return date.toISOString();
+  })(),
+};
+
+/** Biểu phí phẳng mỗi lượt, dùng để ước lượng số lượt còn lại của ví. */
+export const FLAT_FEE_PER_TRIP = 3000;

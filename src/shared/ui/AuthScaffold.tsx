@@ -7,16 +7,21 @@ import {
   Text,
   View,
 } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { IOS_COLORS } from '../../core/config/theme';
+import { IOS_COLORS, useTheme } from '../../core/config/theme';
+import { GlassBackground } from './Glass';
 import { ChevronLeftIcon } from './icons';
 import { LogoMark } from './Logo';
+import { Appear } from './motion';
 
 // ============================================================
 // Khung chung cho toàn bộ màn xác thực (đăng nhập, đăng ký, quên
 // mật khẩu). Mọi màn dùng cùng một nhịp: logo/nút back → tiêu đề
 // lớn → mô tả → nội dung → chân trang.
-// Giữ khung ở một chỗ nên các màn không bao giờ lệch nhau.
+//
+// Khung tự đổi sang nền tối Liquid Glass khi người dùng chọn phong cách đó,
+// nên ba luồng xác thực không cần viết hai bản giao diện.
 // ============================================================
 
 export interface AuthScaffoldProps {
@@ -30,6 +35,8 @@ export interface AuthScaffoldProps {
   showLogo?: boolean;
   /** Thanh tiến trình các bước (đăng ký nhiều bước). */
   progress?: { current: number; total: number; label?: string };
+  /** Khối tự do nằm giữa phần đầu và nội dung (huy hiệu, thẻ giới thiệu…). */
+  hero?: React.ReactNode;
 }
 
 export function AuthScaffold({
@@ -40,60 +47,90 @@ export function AuthScaffold({
   onBack,
   showLogo = false,
   progress,
+  hero,
 }: AuthScaffoldProps) {
   const insets = useSafeAreaInsets();
+  const { isGlass } = useTheme();
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      className="flex-1 bg-ios-bg"
-    >
-      <ScrollView
-        contentContainerStyle={{
-          flexGrow: 1,
-          paddingTop: insets.top + 20,
-          paddingBottom: insets.bottom + 24,
-        }}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
+    <View className={['flex-1', isGlass ? 'bg-glass-deep' : 'bg-ios-bg'].join(' ')}>
+      <StatusBar style={isGlass ? 'light' : 'dark'} />
+      {isGlass && <GlassBackground />}
+
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        className="flex-1"
       >
-        <View className="flex-1 px-6">
-          <View className="min-h-[44px] flex-row items-center justify-between">
-            {onBack ? (
-              <Pressable
-                onPress={onBack}
-                hitSlop={12}
-                className="-ml-2 h-10 w-10 items-center justify-center active:opacity-50"
+        <ScrollView
+          contentContainerStyle={{
+            flexGrow: 1,
+            paddingTop: insets.top + 16,
+            paddingBottom: insets.bottom + 24,
+          }}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <View className="flex-1 px-6">
+            <View className="min-h-[44px] flex-row items-center justify-between">
+              {onBack ? (
+                <Pressable
+                  onPress={onBack}
+                  hitSlop={12}
+                  className={[
+                    '-ml-1 h-10 w-10 items-center justify-center rounded-full active:opacity-50',
+                    isGlass ? 'border-[0.5px] border-white/25 bg-white/10' : 'bg-black/[0.05]',
+                  ].join(' ')}
+                >
+                  <ChevronLeftIcon size={21} color={isGlass ? '#ffffff' : IOS_COLORS.label} />
+                </Pressable>
+              ) : showLogo ? (
+                <LogoMark size={64} />
+              ) : (
+                <View />
+              )}
+
+              {!!progress && <StepProgress {...progress} />}
+            </View>
+
+            <Appear index={0}>
+              <Text
+                className={[
+                  'mt-6 text-[34px] font-bold leading-[38px] tracking-tighter',
+                  isGlass ? 'text-white' : 'text-ios-label',
+                ].join(' ')}
               >
-                <ChevronLeftIcon size={24} color={IOS_COLORS.label} />
-              </Pressable>
-            ) : showLogo ? (
-              <LogoMark size={76} />
-            ) : (
-              <View />
+                {heading}
+              </Text>
+
+              {!!subtitle && (
+                <Text
+                  className={[
+                    'mt-[10px] text-[15px] leading-[22px]',
+                    isGlass ? 'text-white/65' : 'text-ios-secondary',
+                  ].join(' ')}
+                >
+                  {subtitle}
+                </Text>
+              )}
+            </Appear>
+
+            {!!hero && <Appear index={1}>{hero}</Appear>}
+
+            <Appear index={2} className="mt-7">
+              {children}
+            </Appear>
+
+            <View className="flex-1" />
+
+            {!!footer && (
+              <Appear index={3} className="mt-8">
+                {footer}
+              </Appear>
             )}
-
-            {!!progress && <StepProgress {...progress} />}
           </View>
-
-          <Text className="mt-6 text-[34px] font-bold leading-[38px] tracking-tighter text-ios-label">
-            {heading}
-          </Text>
-
-          {!!subtitle && (
-            <Text className="mt-[10px] text-[15px] leading-[22px] text-ios-secondary">
-              {subtitle}
-            </Text>
-          )}
-
-          <View className="mt-7">{children}</View>
-
-          <View className="flex-1" />
-
-          {!!footer && <View className="mt-8">{footer}</View>}
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </View>
   );
 }
 
@@ -107,10 +144,17 @@ export function StepProgress({
   total: number;
   label?: string;
 }) {
+  const { isGlass } = useTheme();
+
   return (
     <View className="items-end">
       {!!label && (
-        <Text className="mb-[6px] text-[12px] font-semibold tracking-tight text-ios-secondary">
+        <Text
+          className={[
+            'mb-[6px] text-[12px] font-semibold tracking-tight',
+            isGlass ? 'text-white/60' : 'text-ios-secondary',
+          ].join(' ')}
+        >
           {label}
         </Text>
       )}
@@ -120,7 +164,13 @@ export function StepProgress({
             key={index}
             className={[
               'h-[4px] rounded-full',
-              index < current ? 'w-[22px] bg-primary' : 'w-[12px] bg-ios-quaternary',
+              index < current
+                ? isGlass
+                  ? 'w-[22px] bg-primary-light'
+                  : 'w-[22px] bg-primary'
+                : isGlass
+                  ? 'w-[12px] bg-white/25'
+                  : 'w-[12px] bg-ios-quaternary',
             ].join(' ')}
           />
         ))}
@@ -131,7 +181,15 @@ export function StepProgress({
 
 /** Dòng chú thích ở chân màn xác thực (điều khoản, liên kết phụ). */
 export function AuthFooterNote({ children }: { children: React.ReactNode }) {
+  const { isGlass } = useTheme();
   return (
-    <Text className="text-center text-[12px] leading-[18px] text-ios-secondary">{children}</Text>
+    <Text
+      className={[
+        'text-center text-[12px] leading-[18px]',
+        isGlass ? 'text-white/50' : 'text-ios-secondary',
+      ].join(' ')}
+    >
+      {children}
+    </Text>
   );
 }

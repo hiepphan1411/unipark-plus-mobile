@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from '../../../../core/config/i18n';
-import { IOS_COLORS } from '../../../../core/config/theme';
+import { useTheme } from '../../../../core/config/theme';
 import { useAuthStore } from '../../../../shared/store/auth.store';
 import {
   Button,
@@ -10,6 +10,7 @@ import {
   ServerIcon,
   Sheet,
   TextField,
+  useMutedIconColor,
 } from '../../../../shared/ui';
 
 // ============================================================
@@ -25,6 +26,8 @@ export function ServerSettingsSheet({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const iconColor = useMutedIconColor();
+  const { isGlass } = useTheme();
   const { serverUrl, updateServerUrl, isBypassMode, setBypassMode } = useAuthStore();
   const [draftUrl, setDraftUrl] = useState(serverUrl);
 
@@ -51,7 +54,7 @@ export function ServerSettingsSheet({
       footer={<Button title={t('common.save')} onPress={handleSave} />}
     >
       <TextField
-        leftIcon={<ServerIcon size={20} color={IOS_COLORS.secondary} />}
+        leftIcon={<ServerIcon size={20} color={iconColor} />}
         label={t('settings.system.serverUrl')}
         value={draftUrl}
         onChangeText={setDraftUrl}
@@ -73,7 +76,13 @@ export function ServerSettingsSheet({
         </Group>
       </View>
 
-      <Text className="mt-3 px-1 text-[12px] leading-[17px] text-ios-secondary">
+      <Text
+        numberOfLines={2}
+        className={[
+          'mt-3 px-1 text-[12px] leading-[17px]',
+          isGlass ? 'text-white/50' : 'text-ios-secondary',
+        ].join(' ')}
+      >
         {serverUrl}
       </Text>
     </Sheet>

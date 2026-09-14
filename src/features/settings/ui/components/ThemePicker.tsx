@@ -1,9 +1,9 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from '../../../../core/config/i18n';
 import type { ThemeId } from '../../../../core/config/theme';
-import { THEME_IDS, THEME_PALETTES } from '../../../../core/config/theme';
-import { CheckIcon } from '../../../../shared/ui';
+import { THEME_IDS, THEME_PALETTES, useTheme } from '../../../../core/config/theme';
+import { CheckIcon, PressableScale } from '../../../../shared/ui';
 
 // ============================================================
 // Lưới chọn màu chủ đề. Mỗi ô hiển thị đúng cặp màu của theme đó nên
@@ -18,6 +18,7 @@ export function ThemePicker({
   onChange: (id: ThemeId) => void;
 }) {
   const { t } = useTranslation();
+  const { isGlass } = useTheme();
 
   return (
     <View className="flex-row flex-wrap gap-[10px]">
@@ -26,15 +27,22 @@ export function ThemePicker({
         const isActive = id === value;
 
         return (
-          <Pressable
+          <PressableScale
             key={id}
             onPress={() => onChange(id)}
+            scaleTo={0.96}
             accessibilityRole="radio"
             accessibilityState={{ selected: isActive }}
             style={{ width: '48%' }}
             className={[
-              'overflow-hidden rounded-[14px] bg-ios-card p-3 active:opacity-80',
-              isActive ? 'border-2 border-primary' : 'border border-black/[0.06]',
+              'overflow-hidden rounded-[16px] p-3',
+              isGlass
+                ? isActive
+                  ? 'border-2 border-white/60 bg-white/[0.16]'
+                  : 'border-[0.5px] border-white/20 bg-white/[0.09]'
+                : isActive
+                  ? 'border-2 border-primary bg-ios-card'
+                  : 'border border-black/[0.06] bg-ios-card',
             ].join(' ')}
           >
             <View className="flex-row items-center gap-2">
@@ -58,14 +66,23 @@ export function ThemePicker({
 
             <Text
               numberOfLines={1}
-              className="mt-[10px] text-[14px] font-semibold tracking-tight text-ios-label"
+              className={[
+                'mt-[10px] text-[14px] font-semibold tracking-tight',
+                isGlass ? 'text-white' : 'text-ios-label',
+              ].join(' ')}
             >
               {palette.name}
             </Text>
-            <Text numberOfLines={2} className="mt-[2px] text-[11.5px] leading-[15px] text-ios-secondary">
+            <Text
+              numberOfLines={2}
+              className={[
+                'mt-[2px] text-[11.5px] leading-[15px]',
+                isGlass ? 'text-white/55' : 'text-ios-secondary',
+              ].join(' ')}
+            >
               {t(`settings.theme.descriptions.${id}`)}
             </Text>
-          </Pressable>
+          </PressableScale>
         );
       })}
     </View>

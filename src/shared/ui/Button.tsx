@@ -1,12 +1,15 @@
 import React from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import type { PressableProps } from 'react-native';
 import { useTheme } from '../../core/config/theme';
+import { PressableScale } from './motion';
 
 // ============================================================
 // Nút bấm dùng chung cho toàn app.
-// - variant "primary" luôn lấy màu nhấn của theme đang chọn
-// - variant "glass" dành cho nền tối của phong cách Liquid Glass
+//
+// Variant mô tả *vai trò* chứ không mô tả màu: cùng một `variant="primary"`
+// sẽ ra nút đặc màu nhấn ở HIG và nút trắng nổi trên nền tối ở Liquid Glass.
+// Nhờ vậy màn hình không phải rẽ nhánh theo phong cách.
 // ============================================================
 
 export type ButtonVariant =
@@ -31,9 +34,9 @@ export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> 
 }
 
 const SIZE_CLASS: Record<ButtonSize, string> = {
-  lg: 'h-[52px] rounded-[14px] px-5',
-  md: 'h-11 rounded-[11px] px-4',
-  sm: 'h-9 rounded-[10px] px-3',
+  lg: 'h-[52px] rounded-[16px] px-5',
+  md: 'h-11 rounded-[13px] px-4',
+  sm: 'h-9 rounded-[11px] px-3',
 };
 
 const TEXT_SIZE_CLASS: Record<ButtonSize, string> = {
@@ -42,16 +45,25 @@ const TEXT_SIZE_CLASS: Record<ButtonSize, string> = {
   sm: 'text-[13px]',
 };
 
-const CONTAINER_CLASS: Record<ButtonVariant, string> = {
-  primary: 'bg-primary active:opacity-85',
-  secondary: 'bg-primary/10 active:bg-primary/20',
-  neutral: 'border border-black/[0.08] bg-white active:opacity-85',
-  destructive: 'bg-ios-red active:opacity-85',
-  glass: 'border-[0.5px] border-white/35 bg-white/[0.16] active:bg-white/25',
-  'glass-solid': 'bg-white active:opacity-90',
+const LIGHT_CONTAINER: Record<ButtonVariant, string> = {
+  primary: 'bg-primary',
+  secondary: 'bg-primary/10',
+  neutral: 'border border-black/[0.08] bg-white',
+  destructive: 'bg-ios-red',
+  glass: 'border-[0.5px] border-white/35 bg-white/[0.16]',
+  'glass-solid': 'bg-white',
 };
 
-const TEXT_CLASS: Record<ButtonVariant, string> = {
+const DARK_CONTAINER: Record<ButtonVariant, string> = {
+  primary: 'bg-white',
+  secondary: 'border-[0.5px] border-white/35 bg-white/[0.16]',
+  neutral: 'border-[0.5px] border-white/25 bg-white/[0.10]',
+  destructive: 'bg-ios-red',
+  glass: 'border-[0.5px] border-white/35 bg-white/[0.16]',
+  'glass-solid': 'bg-white',
+};
+
+const LIGHT_TEXT: Record<ButtonVariant, string> = {
   primary: 'text-on-primary',
   secondary: 'text-primary',
   neutral: 'text-ios-label',
@@ -60,11 +72,33 @@ const TEXT_CLASS: Record<ButtonVariant, string> = {
   'glass-solid': 'text-glass-deep',
 };
 
-/** Màu của spinner/icon mặc định theo từng variant. */
+const DARK_TEXT: Record<ButtonVariant, string> = {
+  primary: 'text-glass-deep',
+  secondary: 'text-white',
+  neutral: 'text-white',
+  destructive: 'text-white',
+  glass: 'text-white',
+  'glass-solid': 'text-glass-deep',
+};
+
+/** Màu của spinner/icon mặc định theo từng variant và phong cách đang bật. */
 export function buttonForegroundColor(
   variant: ButtonVariant,
-  palette: { primary: string; onPrimary: string; glassDeep: string }
+  palette: { primary: string; primaryLight: string; onPrimary: string; glassDeep: string },
+  isGlass = false
 ): string {
+  if (isGlass) {
+    switch (variant) {
+      case 'primary':
+      case 'glass-solid':
+        return palette.glassDeep;
+      case 'destructive':
+        return '#ffffff';
+      default:
+        return '#ffffff';
+    }
+  }
+
   switch (variant) {
     case 'primary':
       return palette.onPrimary;
@@ -93,18 +127,23 @@ export function Button({
   className = '',
   ...pressableProps
 }: ButtonProps) {
-  const { palette } = useTheme();
+  const { palette, isGlass } = useTheme();
   const isDisabled = disabled || isLoading;
 
+  const containerClass = isGlass ? DARK_CONTAINER[variant] : LIGHT_CONTAINER[variant];
+  const textClass = isGlass ? DARK_TEXT[variant] : LIGHT_TEXT[variant];
+
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       disabled={isDisabled}
+      scaleTo={0.97}
+      dimTo={0.88}
+      style={fullWidth ? { width: '100%' } : undefined}
       className={[
         'flex-row items-center justify-center gap-2',
         SIZE_CLASS[size],
-        CONTAINER_CLASS[variant],
-        fullWidth ? 'w-full' : '',
+        containerClass,
         isDisabled ? 'opacity-40' : '',
         className,
       ]
@@ -113,7 +152,7 @@ export function Button({
       {...pressableProps}
     >
       {isLoading ? (
-        <ActivityIndicator color={buttonForegroundColor(variant, palette)} />
+        <ActivityIndicator color={buttonForegroundColor(variant, palette, isGlass)} />
       ) : (
         <>
           {leftIcon}
@@ -122,7 +161,7 @@ export function Button({
             className={[
               'font-semibold tracking-tight',
               TEXT_SIZE_CLASS[size],
-              TEXT_CLASS[variant],
+              textClass,
             ].join(' ')}
           >
             {title}
@@ -130,7 +169,7 @@ export function Button({
           {rightIcon}
         </>
       )}
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -143,19 +182,25 @@ export function TextButton({
 }: Omit<ButtonProps, 'variant' | 'size' | 'isLoading' | 'fullWidth'> & {
   tone?: 'primary' | 'muted' | 'danger' | 'onGlass';
 }) {
+  const { isGlass } = useTheme();
+
   const toneClass =
     tone === 'muted'
-      ? 'text-ios-secondary'
+      ? isGlass
+        ? 'text-white/60'
+        : 'text-ios-secondary'
       : tone === 'danger'
         ? 'text-ios-red'
-        : tone === 'onGlass'
+        : tone === 'onGlass' || isGlass
           ? 'text-primary-light'
           : 'text-primary';
 
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
-      className={['py-2 active:opacity-60', className].filter(Boolean).join(' ')}
+      scaleTo={0.94}
+      dimTo={0.6}
+      className={['py-2', className].filter(Boolean).join(' ')}
       {...pressableProps}
     >
       <View>
@@ -163,6 +208,6 @@ export function TextButton({
           {title}
         </Text>
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }

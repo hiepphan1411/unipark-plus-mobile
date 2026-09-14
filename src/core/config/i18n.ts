@@ -115,6 +115,24 @@ export function formatLongDate(date: Date, language: Language): string {
   }).format(date);
 }
 
+/** "08:15" theo định dạng 24 giờ của ngôn ngữ đang chọn. */
+export function formatTime(date: Date, language: Language): string {
+  return new Intl.DateTimeFormat(LOCALE_TAG[language], {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(date);
+}
+
+/** "Thứ Bảy, 06/09" – nhãn ngắn để gom lịch sử theo ngày. */
+export function formatDayLabel(date: Date, language: Language): string {
+  return new Intl.DateTimeFormat(LOCALE_TAG[language], {
+    weekday: 'short',
+    day: '2-digit',
+    month: '2-digit',
+  }).format(date);
+}
+
 export function formatShortDate(date: Date, language: Language): string {
   return new Intl.DateTimeFormat(LOCALE_TAG[language], {
     day: '2-digit',

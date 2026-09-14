@@ -1,20 +1,24 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import type { CompositeScreenProps } from '@react-navigation/native';
+import type { CompositeScreenProps, NavigatorScreenParams } from '@react-navigation/native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 
 // ============================================================
 // Khai báo tuyến điều hướng một chỗ duy nhất để màn hình được gợi ý
 // kiểu cho navigation.navigate(...) thay vì dùng any.
+//
+// Mọi màn có thể gắn lên thanh truy cập nhanh đều nằm trong bộ tab, kể cả
+// khi người dùng không chọn hiển thị: nhờ vậy điều hướng tới chúng luôn chạy
+// và thanh tab chỉ việc lọc lại danh sách muốn hiện.
 // ============================================================
 
 export type RootStackParamList = {
   Login: undefined;
   Register: undefined;
   ForgotPassword: undefined;
-  MainTabs: undefined;
+  MainTabs: NavigatorScreenParams<MainTabParamList> | undefined;
   Settings: undefined;
-  Vehicles: undefined;
-  QrCode: undefined;
+  NfcGate: undefined;
+  Checkout: { packageId: string };
 };
 
 export type MainTabParamList = {
@@ -22,6 +26,8 @@ export type MainTabParamList = {
   ParkingHistory: undefined;
   Wallet: undefined;
   Reputation: undefined;
+  Vehicles: undefined;
+  Profile: undefined;
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =

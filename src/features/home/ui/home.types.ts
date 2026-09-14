@@ -9,11 +9,24 @@ export interface HomeActions {
   onBuyPackage: () => void;
   onOpenSession: () => void;
   onOpenZones: () => void;
-  onOpenQr: () => void;
+  /** Mở màn chạm NFC tại cổng (thay cho mã QR trước đây). */
+  onOpenNfc: () => void;
   onOpenRfid: () => void;
   onFindCar: () => void;
   onOpenReputation: () => void;
   onOpenVehicles: () => void;
+  onOpenProfile: () => void;
   onOpenSettings: () => void;
   onOpenNotifications: () => void;
+}
+
+/** Phần dữ liệu chung mà cả hai bản trang chủ đều nhận. */
+export interface HomeViewProps {
+  actions: HomeActions;
+  isRefreshing: boolean;
+  onRefresh: () => void;
+  userName: string;
+  roleLabel: string;
+  /** Số thông báo chưa đọc, hiện trên nút chuông. */
+  unreadCount: number;
 }

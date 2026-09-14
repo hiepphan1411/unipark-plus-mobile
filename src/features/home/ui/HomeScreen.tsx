@@ -1,9 +1,13 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Alert } from 'react-native';
 import { useTranslation } from '../../../core/config/i18n';
 import { useSettingsStore } from '../../../core/config/theme';
 import type { MainTabScreenProps } from '../../../core/navigation/navigation.types';
 import { useAuthStore } from '../../../shared/store/auth.store';
+import {
+  NotificationCenter,
+  useNotifications,
+} from '../../notifications/ui/NotificationCenter';
 import { useHomeData } from '../libs/use-home-data';
 import { HomeHIG } from './HomeHIG';
 import { HomeLiquidGlass } from './HomeLiquidGlass';
@@ -11,8 +15,8 @@ import type { HomeActions } from './home.types';
 
 // ============================================================
 // Chọn phong cách trang chủ theo cài đặt (mặc định HIG).
-// Dữ liệu và hành động dựng ở đây rồi truyền xuống, nên hai bản hiển thị
-// chỉ lo phần nhìn.
+// Dữ liệu, hành động và trung tâm thông báo dựng ở đây rồi truyền xuống,
+// nên hai bản hiển thị chỉ lo phần nhìn.
 // ============================================================
 
 export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
@@ -20,6 +24,9 @@ export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
   const uiStyle = useSettingsStore((s) => s.uiStyle);
   const user = useAuthStore((s) => s.user);
   const { data, isRefreshing, refresh } = useHomeData();
+
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const { items, unreadCount, markAllRead, toggleRead } = useNotifications();
 
   const userName =
     user?.fullName?.trim() || user?.email?.split('@')[0] || t('roles.student');
@@ -38,37 +45,43 @@ export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
       onOpenSession: () => navigation.navigate('ParkingHistory'),
       onOpenReputation: () => navigation.navigate('Reputation'),
       onOpenVehicles: () => navigation.navigate('Vehicles'),
+      onOpenProfile: () => navigation.navigate('Profile'),
       onOpenSettings: () => navigation.navigate('Settings'),
-      onOpenQr: () => navigation.navigate('QrCode'),
+      onOpenNfc: () => navigation.navigate('NfcGate'),
+      onOpenNotifications: () => setNotificationsOpen(true),
       // Các mục chưa có màn hình/endpoint tương ứng ở Backend.
       onOpenZones: notifyComingSoon,
       onOpenRfid: notifyComingSoon,
       onFindCar: notifyComingSoon,
-      onOpenNotifications: notifyComingSoon,
     }),
     [navigation, notifyComingSoon]
   );
 
-  if (uiStyle === 'liquid-glass') {
-    return (
-      <HomeLiquidGlass
-        data={data}
-        actions={actions}
-        isRefreshing={isRefreshing}
-        onRefresh={refresh}
-        userName={userName}
-        roleLabel={roleLabel}
-      />
-    );
-  }
+  const viewProps = {
+    data,
+    actions,
+    isRefreshing,
+    onRefresh: refresh,
+    userName,
+    roleLabel,
+    unreadCount,
+  };
 
   return (
-    <HomeHIG
-      data={data}
-      actions={actions}
-      isRefreshing={isRefreshing}
-      onRefresh={refresh}
-      userName={userName}
-    />
+    <>
+      {uiStyle === 'liquid-glass' ? (
+        <HomeLiquidGlass {...viewProps} />
+      ) : (
+        <HomeHIG {...viewProps} />
+      )}
+
+      <NotificationCenter
+        visible={notificationsOpen}
+        onClose={() => setNotificationsOpen(false)}
+        items={items}
+        onMarkAllRead={markAllRead}
+        onToggleRead={toggleRead}
+      />
+    </>
   );
 }

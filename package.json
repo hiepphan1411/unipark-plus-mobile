@@ -10,10 +10,11 @@
     "android": "expo start --android --clear",
     "ios": "expo start --ios --clear",
     "web": "expo start --web --clear",
-    "build:apk": "npm run build:android",
-    "build:android": "mkdir -p out && eas build --platform android --local --output ./out/unipark-mobile.apk",
+    "build:apk": "eas build --platform android --profile preview",
     "build:ipa:ios": "mkdir -p out && eas build --platform ios --local --output ./out/unipark-mobile.ipa",
-    "build:web": "expo export -p web --output-dir ./out/web"
+    "build:web": "expo export -p web --output-dir ./out/web",
+    "build:apk:local": "eas build --platform android --profile preview --local --output ./out/unipark-mobile.apk",
+    "build:aab": "eas build --platform android --profile production"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "^2.1.0",
@@ -30,11 +31,11 @@
     "expo-linear-gradient": "~57.0.2",
     "expo-splash-screen": "~57.0.9",
     "expo-status-bar": "~57.0.1",
+    "expo-updates": "~57.0.22",
     "nativewind": "^4.2.6",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-native": "0.86.3",
-    "react-native-qrcode-svg": "^6.3.24",
     "react-native-reanimated": "4.5.1",
     "react-native-safe-area-context": "~5.7.0",
     "react-native-screens": "~4.26.0",

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
+import { useTheme } from '../../core/config/theme';
 
 // ============================================================
 // Ô nhập OTP: vẽ N ô vuông, ô đang nhập viền màu nhấn.
@@ -23,10 +24,12 @@ export function OtpInput({
   onChange,
   length = OTP_LENGTH,
   autoFocus = true,
-  onDark = false,
+  onDark,
   onComplete,
 }: OtpInputProps) {
   const inputRef = useRef<TextInput>(null);
+  const { isGlass } = useTheme();
+  const dark = onDark ?? isGlass;
 
   useEffect(() => {
     if (value.length === length) {
@@ -49,10 +52,12 @@ export function OtpInput({
               key={index}
               className={[
                 'h-[58px] flex-1 items-center justify-center rounded-[12px]',
-                onDark ? 'bg-white/[0.14]' : 'bg-ios-card',
+                dark ? 'bg-white/[0.14]' : 'bg-ios-card',
                 isActive
-                  ? 'border-2 border-primary'
-                  : onDark
+                  ? dark
+                    ? 'border-2 border-white/70'
+                    : 'border-2 border-primary'
+                  : dark
                     ? 'border-[0.5px] border-white/25'
                     : 'border border-black/[0.08]',
               ].join(' ')}
@@ -60,7 +65,7 @@ export function OtpInput({
               <Text
                 className={[
                   'text-[24px] font-semibold tracking-tight',
-                  onDark ? 'text-white' : 'text-ios-label',
+                  dark ? 'text-white' : 'text-ios-label',
                 ].join(' ')}
               >
                 {char}

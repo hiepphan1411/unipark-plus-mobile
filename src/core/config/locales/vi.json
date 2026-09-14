@@ -23,11 +23,23 @@
     "seeDetail": "Chi tiết",
     "currency": "đ",
     "today": "Hôm nay",
+    "yesterday": "Hôm qua",
+    "earlier": "Trước đó",
     "comingSoon": "Tính năng đang được phát triển",
     "emptyState": "Chưa có dữ liệu",
     "days": "ngày",
+    "day": "ngày",
+    "month": "tháng",
     "hour": "giờ",
-    "minute": "phút"
+    "minute": "phút",
+    "showMore": "Xem thêm",
+    "showLess": "Thu gọn",
+    "edit": "Chỉnh sửa",
+    "add": "Thêm",
+    "remove": "Gỡ",
+    "reset": "Khôi phục mặc định",
+    "free": "Miễn phí",
+    "total": "Tổng cộng"
   },
   "tabs": {
     "home": "Trang chủ",
@@ -35,19 +47,14 @@
     "wallet": "Ví & Gói",
     "reputation": "Uy tín",
     "vehicles": "Xe của tôi",
-    "scan": "Quét mã"
+    "profile": "Cá nhân",
+    "scan": "Quét NFC"
   },
   "roles": {
     "student": "Sinh viên",
     "lecturer": "Giảng viên",
     "security": "Bảo vệ",
     "admin": "Quản trị viên"
-  },
-  "gender": {
-    "label": "Giới tính",
-    "male": "Nam",
-    "female": "Nữ",
-    "other": "Khác"
   },
   "greeting": {
     "morning": "Chào buổi sáng",
@@ -56,7 +63,7 @@
   },
   "auth": {
     "login": {
-      "heading": "Gửi xe không\nchờ bảo vệ",
+      "heading": "Chào mừng\ntrở lại",
       "subtitle": "Đăng nhập bằng email trường để quản lý phương tiện, ví điện tử và sổ uy tín của bạn.",
       "emailLabel": "Email trường",
       "emailPlaceholder": "an.nguyen@student.iuh.edu.vn",
@@ -66,9 +73,14 @@
       "forgotPassword": "Quên mật khẩu?",
       "noAccount": "Chưa có tài khoản?",
       "registerNow": "Đăng ký ngay",
+      "highlights": {
+        "nfc": "Chạm NFC qua cổng",
+        "auto": "Trừ phí tự động",
+        "trust": "Sổ uy tín minh bạch"
+      },
       "steps": {
         "one": "Xác thực email sinh viên / giảng viên",
-        "two": "Quét thẻ RFID để ghép với tài khoản",
+        "two": "Chạm NFC để ghép thiết bị với tài khoản",
         "three": "Thêm biển số xe và bắt đầu gửi xe"
       },
       "terms": "Tiếp tục nghĩa là bạn đồng ý với Điều khoản sử dụng và Chính sách bảo mật của UniPark+.",
@@ -178,7 +190,6 @@
       },
       "errors": {
         "fullNameRequired": "Vui lòng nhập họ và tên",
-        "genderRequired": "Vui lòng chọn giới tính",
         "birthDateRequired": "Vui lòng nhập ngày sinh",
         "birthDateInvalid": "Ngày sinh không hợp lệ",
         "emailRequired": "Vui lòng nhập email",
@@ -225,8 +236,8 @@
     },
     "quickAccess": {
       "title": "Truy cập nhanh",
-      "qr": "Mã QR ra vào cổng",
-      "qrShort": "Mã QR",
+      "nfc": "Chạm NFC tại cổng",
+      "nfcShort": "Chạm NFC",
       "rfid": "Thẻ RFID đã ghép",
       "rfidShort": "Thẻ RFID",
       "rfidValue": "{{count}} thẻ",
@@ -235,42 +246,145 @@
       "complaint": "Gửi khiếu nại",
       "complaintShort": "Khiếu nại"
     },
-    "qrModal": {
-      "title": "Mã QR ra vào cổng",
-      "desc": "Đưa mã này trước camera trụ cổng để check-in / check-out mà không cần quẹt thẻ RFID.",
-      "uid": "Mã định danh: {{uid}}"
+    "notifications": {
+      "title": "Thông báo",
+      "subtitle": "{{count}} thông báo chưa đọc",
+      "allRead": "Bạn đã đọc hết thông báo",
+      "markAllRead": "Đánh dấu đã đọc",
+      "empty": "Chưa có thông báo nào",
+      "emptyDesc": "Mọi cảnh báo ra vào cổng, biến động ví và nhắc nhở uy tín sẽ xuất hiện ở đây.",
+      "filterAll": "Tất cả",
+      "filterUnread": "Chưa đọc",
+      "justNow": "Vừa xong",
+      "minutesAgo": "{{count}} phút trước",
+      "hoursAgo": "{{count}} giờ trước",
+      "daysAgo": "{{count}} ngày trước",
+      "items": {
+        "gateIn": {
+          "title": "Xe {{plate}} đã vào bãi",
+          "body": "Cổng {{gate}} ghi nhận lượt vào lúc {{time}}. Ô đỗ được gợi ý: {{slot}}."
+        },
+        "lowBalance": {
+          "title": "Số dư ví sắp hết",
+          "body": "Ví còn {{amount}}, đủ cho khoảng {{trips}} lượt gửi xe. Nạp thêm để không bị chặn ở cổng."
+        },
+        "packageExpiring": {
+          "title": "Gói tháng còn {{days}} ngày",
+          "body": "Gia hạn trước ngày hết hạn để giữ nguyên giá ưu đãi sinh viên."
+        },
+        "violation": {
+          "title": "Nhắc nhở đỗ xe chưa đúng ô",
+          "body": "AI Vision ghi nhận xe đậu lệch góc lúc {{time}}, trừ {{points}} điểm uy tín."
+        },
+        "topupSuccess": {
+          "title": "Nạp ví thành công",
+          "body": "Đã cộng {{amount}} vào ví điện tử của bạn."
+        },
+        "maintenance": {
+          "title": "Bảo trì khu B tối nay",
+          "body": "Khu B tạm đóng từ 22:00 hôm nay đến 05:00 sáng mai, vui lòng gửi xe ở khu A."
+        }
+      }
     }
   },
   "wallet": {
-    "title": "Ví & Gói dịch vụ",
-    "subtitle": "Quản lý số dư và vé đỗ xe cố định theo tháng",
+    "title": "Ví & Gói",
+    "subtitle": "Số dư và vé tháng của bạn",
     "balanceLabel": "Số dư ví điện tử",
     "balanceHint": "Tự động trừ phí khi qua cổng nếu không dùng gói tháng",
     "quickTopUp": "Nạp nhanh",
     "topUpSuccess": "Đã nạp {{amount}} vào ví điện tử",
+    "topUpCta": "Nạp tiền",
+    "estimateTrips": "≈ {{count}} lượt gửi xe",
+    "activePackage": "Gói đang dùng",
+    "activePackageDesc": "Còn {{days}} ngày · hết hạn {{date}}",
+    "noPackage": "Chưa đăng ký gói tháng",
+    "noPackageDesc": "Mua gói để qua cổng không cần trừ phí từng lượt",
     "packagesTitle": "Gói tháng cố định",
+    "packagesSubtitle": "Chọn gói phù hợp rồi thanh toán trong một chạm",
     "packageName": "Gói đỗ xe Sinh viên (Tháng)",
     "packagePrice": "50.000 đ / tháng",
     "packageDesc": "Gửi xe không giới hạn lượt ra vào tại bãi chính trong 30 ngày, cổng tự mở không cần thanh toán từng lượt.",
+    "perDuration": "/ {{count}} ngày",
+    "popular": "PHỔ BIẾN",
+    "currentPlan": "ĐANG DÙNG",
     "buyPackage": "Đăng ký / Gia hạn gói tháng",
     "buySuccess": "Đăng ký gói tháng thành công",
+    "renew": "Gia hạn",
+    "choosePackage": "Thanh toán",
     "transferNote": "Nội dung chuyển khoản",
     "topupTitle": "Nạp ví bằng chuyển khoản",
-    "topupDesc": "Quét mã VietQR hoặc chuyển khoản đúng nội dung bên dưới. Số dư được cộng tự động sau khi ngân hàng báo có."
+    "topupDesc": "Quét mã VietQR hoặc chuyển khoản đúng nội dung bên dưới. Số dư được cộng tự động sau khi ngân hàng báo có.",
+    "features": {
+      "unlimited": "Không giới hạn lượt ra vào",
+      "priority": "Ưu tiên chỗ đỗ khu A giờ cao điểm",
+      "noQueue": "Cổng tự mở, không dừng thanh toán",
+      "support": "Hỗ trợ đổi biển số trong kỳ"
+    },
+    "checkout": {
+      "title": "Thanh toán",
+      "subtitle": "Kiểm tra lại đơn trước khi xác nhận",
+      "orderTitle": "Chi tiết đơn hàng",
+      "packageLabel": "Gói dịch vụ",
+      "durationLabel": "Thời hạn",
+      "startLabel": "Bắt đầu",
+      "startNow": "Ngay sau khi thanh toán",
+      "priceLabel": "Giá gói",
+      "discountLabel": "Ưu đãi sinh viên",
+      "totalLabel": "Tổng thanh toán",
+      "methodTitle": "Phương thức thanh toán",
+      "methods": {
+        "wallet": "Ví UniPark+",
+        "walletDesc": "Số dư hiện tại {{balance}}",
+        "vietqr": "Chuyển khoản VietQR",
+        "vietqrDesc": "Quét mã bằng app ngân hàng, cộng tiền tự động",
+        "card": "Thẻ ATM / Visa",
+        "cardDesc": "Thanh toán qua cổng thẻ nội địa và quốc tế"
+      },
+      "insufficient": "Số dư ví không đủ, hãy nạp thêm hoặc chọn phương thức khác",
+      "payNow": "Thanh toán {{amount}}",
+      "processing": "Đang xử lý thanh toán…",
+      "note": "Gói có hiệu lực ngay khi thanh toán thành công và tự nhắc gia hạn trước 3 ngày.",
+      "success": {
+        "title": "Thanh toán thành công",
+        "desc": "{{name}} đã được kích hoạt, hiệu lực tới {{date}}.",
+        "cta": "Về Ví & Gói"
+      }
+    }
   },
   "history": {
     "title": "Lịch sử gửi xe",
-    "subtitle": "Nhật ký lượt ra vào bãi được ghi nhận tự động",
+    "subtitle": "Nhật ký ra vào bãi tự động",
     "checkIn": "Vào cổng",
     "checkOut": "Ra cổng",
     "stillParked": "Đang gửi trong bãi",
     "fee": "Phí thanh toán",
     "pendingFee": "Chờ tính phí",
+    "duration": "Thời lượng",
     "status": {
       "active": "ĐANG TRONG BÃI",
       "completed": "HOÀN THÀNH"
     },
-    "empty": "Chưa có lượt gửi xe nào"
+    "empty": "Chưa có lượt gửi xe nào",
+    "emptyFiltered": "Không có lượt nào ở bộ lọc này",
+    "overview": {
+      "activeTitle": "Đang gửi trong bãi",
+      "activeDesc": "Vào lúc {{time}} · {{zone}}",
+      "idleTitle": "Không có xe trong bãi",
+      "idleDesc": "Chạm NFC tại cổng để bắt đầu một lượt gửi mới",
+      "trips": "Lượt tháng này",
+      "hours": "Giờ gửi xe",
+      "spent": "Phí đã trả",
+      "saved": "Tiết kiệm nhờ gói"
+    },
+    "filter": {
+      "all": "Tất cả",
+      "active": "Đang gửi",
+      "completed": "Hoàn thành"
+    },
+    "showMore": "Xem thêm {{count}} lượt",
+    "allLoaded": "Đã hiển thị toàn bộ lịch sử",
+    "monthlyPass": "Gói tháng"
   },
   "vehicles": {
     "title": "Xe của tôi",
@@ -311,12 +425,30 @@
   },
   "reputation": {
     "title": "Sổ uy tín",
-    "subtitle": "Nhật ký điểm uy tín minh bạch, chỉ ghi thêm",
+    "subtitle": "Nhật ký điểm minh bạch, chỉ ghi thêm",
     "score": "{{score}} / {{max}}",
+    "scoreLabel": "Điểm uy tín",
     "rank": "Hạng uy tín: {{rank}}",
     "rankExcellent": "Xuất sắc (Cấp A)",
+    "rankGood": "Tốt (Cấp B)",
+    "rankFair": "Trung bình (Cấp C)",
+    "rankLow": "Cần cải thiện (Cấp D)",
     "benefit": "Đủ điều kiện ưu tiên mua gói tháng và giảm phí gửi xe",
+    "toNextRank": "Còn {{points}} điểm nữa để lên hạng {{rank}}",
+    "maxRank": "Bạn đang ở hạng cao nhất, giữ vững nhé!",
+    "stats": {
+      "earned": "Điểm cộng",
+      "lost": "Điểm trừ",
+      "streak": "Ngày không vi phạm"
+    },
     "logsTitle": "Nhật ký sự kiện",
+    "logsSubtitle": "Ghi nhận tự động từ camera và cổng ra vào",
+    "tipsTitle": "Cách giữ điểm cao",
+    "tips": {
+      "one": "Đỗ đúng ô được gợi ý trên app",
+      "two": "Ra cổng đúng biển số đã khai báo",
+      "three": "Ưu tiên xe điện để được thưởng di chuyển xanh"
+    },
     "complaintBanner": "Gửi khiếu nại cảnh báo AI Vision sai lệch",
     "complaint": {
       "title": "Gửi khiếu nại tới Bảo vệ",
@@ -336,17 +468,76 @@
       "green_commute": "Thưởng di chuyển xanh"
     }
   },
+  "nfc": {
+    "title": "Chạm NFC tại cổng",
+    "subtitle": "Xác thực bằng chip NFC của điện thoại",
+    "idle": {
+      "title": "Đưa điện thoại lại gần đầu đọc",
+      "desc": "Giữ mặt lưng điện thoại cách đầu đọc NFC ở trụ cổng khoảng 2cm cho tới khi có phản hồi."
+    },
+    "scanning": {
+      "title": "Đang xác thực…",
+      "desc": "Giữ nguyên điện thoại, đừng rời khỏi đầu đọc."
+    },
+    "success": {
+      "title": "Mở cổng thành công",
+      "desc": "Xe {{plate}} đã được ghi nhận tại {{gate}} lúc {{time}}."
+    },
+    "error": {
+      "title": "Chưa nhận được tín hiệu",
+      "desc": "Đầu đọc chưa bắt được thẻ. Thử đổi vị trí điện thoại rồi chạm lại."
+    },
+    "start": "Bắt đầu chạm",
+    "again": "Chạm lại",
+    "backHome": "Về trang chủ",
+    "unsupported": "Thiết bị này chưa bật NFC",
+    "unsupportedDesc": "Bật NFC trong Cài đặt hệ thống, hoặc nhờ bảo vệ quét mã dự phòng ở trụ cổng.",
+    "cardTitle": "Thẻ định danh của bạn",
+    "uid": "Mã định danh: {{uid}}",
+    "vehicleLabel": "Xe mặc định",
+    "tipsTitle": "Mẹo chạm nhanh",
+    "tips": {
+      "one": "Đặt phần trên mặt lưng điện thoại vào giữa đầu đọc",
+      "two": "Tháo ốp quá dày hoặc ốp có ví đựng thẻ từ",
+      "three": "Chờ đèn xanh trên trụ rồi mới rút điện thoại ra"
+    },
+    "pendingApi": "Đang chạy ở chế độ mô phỏng: chưa có module NFC gốc và endpoint xác thực cổng."
+  },
+  "profile": {
+    "title": "Cá nhân",
+    "subtitle": "Hồ sơ và hoạt động của bạn",
+    "memberSince": "Thành viên từ {{date}}",
+    "stats": {
+      "trips": "Lượt gửi xe",
+      "reputation": "Điểm uy tín",
+      "vehicles": "Phương tiện"
+    },
+    "sections": {
+      "account": "Hồ sơ",
+      "activity": "Hoạt động",
+      "app": "Ứng dụng"
+    },
+    "fields": {
+      "fullName": "Họ và tên",
+      "email": "Email trường",
+      "phone": "Số điện thoại",
+      "birthDate": "Ngày sinh",
+      "studentId": "Mã số sinh viên",
+      "notProvided": "Chưa cập nhật"
+    }
+  },
   "settings": {
     "title": "Cài đặt",
     "sections": {
       "appearance": "Giao diện",
+      "quickAccess": "Menu truy cập nhanh",
       "language": "Ngôn ngữ",
       "account": "Tài khoản",
       "system": "Hệ thống",
       "about": "Giới thiệu"
     },
     "uiStyle": {
-      "label": "Phong cách trang chủ",
+      "label": "Phong cách giao diện",
       "hig": "Chuẩn HIG",
       "higDesc": "Danh sách nhóm, nền sáng, đúng chuẩn Apple HIG",
       "liquidGlass": "Liquid Glass",
@@ -364,6 +555,28 @@
         "latte": "Nâu be mộc mạc",
         "lavender": "Tím nhẹ nhàng, thanh lịch",
         "solarized": "Vàng cổ điển, dịu mắt"
+      }
+    },
+    "quickAccess": {
+      "title": "Menu truy cập nhanh",
+      "desc": "Chọn tối đa {{max}} màn hình hiển thị ở thanh dưới. Trang chủ luôn đứng đầu và không thể gỡ.",
+      "currentTitle": "Đang hiển thị ({{count}}/{{max}})",
+      "availableTitle": "Có thể thêm",
+      "allAdded": "Đã thêm hết màn hình khả dụng",
+      "full": "Thanh dưới đã đủ {{max}} ô, hãy gỡ bớt một mục trước khi thêm",
+      "locked": "Cố định",
+      "moveUp": "Đưa lên trước",
+      "moveDown": "Đưa xuống sau",
+      "remove": "Gỡ khỏi thanh dưới",
+      "add": "Thêm vào thanh dưới",
+      "reset": "Khôi phục mặc định",
+      "items": {
+        "home": "Tổng quan ví, phiên đỗ và bãi xe",
+        "history": "Nhật ký các lượt ra vào cổng",
+        "wallet": "Số dư, nạp tiền và gói tháng",
+        "reputation": "Điểm uy tín và nhật ký sự kiện",
+        "vehicles": "Danh sách biển số đã khai báo",
+        "profile": "Hồ sơ cá nhân và hoạt động"
       }
     },
     "language": {

@@ -1,10 +1,10 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTranslation } from '../../../../core/config/i18n';
 import type { UiStyle } from '../../../../core/config/theme';
 import { useTheme, withAlpha } from '../../../../core/config/theme';
-import { CheckIcon } from '../../../../shared/ui';
+import { CheckIcon, PressableScale } from '../../../../shared/ui';
 
 // ============================================================
 // Chọn phong cách trang chủ bằng hai ảnh thu nhỏ mô phỏng đúng bố cục
@@ -88,7 +88,7 @@ export function UiStylePicker({
   onChange: (style: UiStyle) => void;
 }) {
   const { t } = useTranslation();
-  const { palette } = useTheme();
+  const { palette, isGlass } = useTheme();
 
   const options: {
     id: UiStyle;
@@ -116,32 +116,59 @@ export function UiStylePicker({
         const isActive = option.id === value;
 
         return (
-          <Pressable
+          <PressableScale
             key={option.id}
+            grow
             onPress={() => onChange(option.id)}
+            scaleTo={0.96}
             accessibilityRole="radio"
             accessibilityState={{ selected: isActive }}
             className={[
-              'flex-1 rounded-[16px] bg-ios-card p-[9px] active:opacity-80',
-              isActive ? 'border-2 border-primary' : 'border border-black/[0.06]',
+              'rounded-[18px] p-[9px]',
+              isGlass
+                ? isActive
+                  ? 'border-2 border-white/60 bg-white/[0.16]'
+                  : 'border-[0.5px] border-white/20 bg-white/[0.09]'
+                : isActive
+                  ? 'border-2 border-primary bg-ios-card'
+                  : 'border border-black/[0.06] bg-ios-card',
             ].join(' ')}
           >
             {option.preview}
 
             <View className="mt-[10px] flex-row items-center gap-[6px] px-[2px]">
-              <Text className="flex-1 text-[14px] font-semibold tracking-tight text-ios-label">
+              <Text
+                className={[
+                  'flex-1 text-[14px] font-semibold tracking-tight',
+                  isGlass ? 'text-white' : 'text-ios-label',
+                ].join(' ')}
+              >
                 {option.title}
               </Text>
               {isActive && (
-                <View className="h-[18px] w-[18px] items-center justify-center rounded-full bg-primary">
-                  <CheckIcon size={11} color={palette.onPrimary} strokeWidth={3} />
+                <View
+                  className={[
+                    'h-[18px] w-[18px] items-center justify-center rounded-full',
+                    isGlass ? 'bg-white' : 'bg-primary',
+                  ].join(' ')}
+                >
+                  <CheckIcon
+                    size={11}
+                    color={isGlass ? palette.glassDeep : palette.onPrimary}
+                    strokeWidth={3}
+                  />
                 </View>
               )}
             </View>
-            <Text className="mt-[3px] px-[2px] text-[11.5px] leading-[15px] text-ios-secondary">
+            <Text
+              className={[
+                'mt-[3px] px-[2px] text-[11.5px] leading-[15px]',
+                isGlass ? 'text-white/55' : 'text-ios-secondary',
+              ].join(' ')}
+            >
               {option.description}
             </Text>
-          </Pressable>
+          </PressableScale>
         );
       })}
     </View>

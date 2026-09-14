@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from '../../../core/config/i18n';
-import { IOS_COLORS } from '../../../core/config/theme';
 import type { RootStackScreenProps } from '../../../core/navigation/navigation.types';
 import { authService } from '../../../shared/services/auth.service';
 import { useAuthStore } from '../../../shared/store/auth.store';
@@ -20,6 +19,7 @@ import {
   SearchIcon,
   TextButton,
   TextField,
+  useMutedIconColor,
 } from '../../../shared/ui';
 import { OtpStep } from './components/OtpStep';
 
@@ -46,6 +46,7 @@ export function ForgotPasswordScreen({
   navigation,
 }: RootStackScreenProps<'ForgotPassword'>) {
   const { t, language } = useTranslation();
+  const iconColor = useMutedIconColor();
   const applySession = useAuthStore((s) => s.applySession);
 
   const [step, setStep] = useState<Step>('email');
@@ -148,7 +149,7 @@ export function ForgotPasswordScreen({
       >
         <TextField
           label={t('auth.login.emailLabel')}
-          leftIcon={<MailIcon size={20} color={IOS_COLORS.secondary} />}
+          leftIcon={<MailIcon size={20} color={iconColor} />}
           value={email}
           onChangeText={(value) => {
             setEmail(value);
@@ -190,7 +191,7 @@ export function ForgotPasswordScreen({
       >
         {isEmpty ? (
           <EmptyState
-            icon={<SearchIcon size={24} color={IOS_COLORS.secondary} />}
+            icon={<SearchIcon size={24} color={iconColor} />}
             title={t('auth.forgot.chooseAccount.empty')}
             description={email.trim()}
             action={
@@ -274,7 +275,7 @@ export function ForgotPasswordScreen({
       <View className="gap-3">
         <TextField
           label={t('auth.forgot.newPassword.passwordLabel')}
-          leftIcon={<LockIcon size={20} color={IOS_COLORS.secondary} />}
+          leftIcon={<LockIcon size={20} color={iconColor} />}
           value={password}
           onChangeText={(value) => {
             setPassword(value);
@@ -289,7 +290,7 @@ export function ForgotPasswordScreen({
         />
         <TextField
           label={t('auth.forgot.newPassword.confirmLabel')}
-          leftIcon={<LockIcon size={20} color={IOS_COLORS.secondary} />}
+          leftIcon={<LockIcon size={20} color={iconColor} />}
           value={confirmPassword}
           onChangeText={(value) => {
             setConfirmPassword(value);

@@ -1,7 +1,7 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, Image, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
-import { formatCurrency, useTranslation } from '../../../core/config/i18n';
-import { useTheme } from '../../../core/config/theme';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Alert, Image, RefreshControl, Text, View } from 'react-native';
+import { formatCurrency, formatShortDate, useTranslation } from '../../../core/config/i18n';
+import { IOS_COLORS, useTheme } from '../../../core/config/theme';
 import type { MainTabScreenProps } from '../../../core/navigation/navigation.types';
 import {
   parseMoney,
@@ -10,31 +10,47 @@ import {
 } from '../../../shared/services/parking.service';
 import { useAuthStore } from '../../../shared/store/auth.store';
 import { getApiErrorMessage } from '../../../shared/utils/api-error.util';
-import type { ServicePackage, TopupResult } from '../../../shared/models/user.model';
+import type { TopupResult } from '../../../shared/models/user.model';
 import { DEMO_WALLET_BALANCE } from '../../home/libs/home.demo';
 import {
+  Appear,
+  BankIcon,
   Button,
-  CardIcon,
+  CheckIcon,
+  CollapsibleScreen,
   Group,
-  GroupTitle,
-  LargeTitleHeader,
+  InfinityIcon,
   ListRow,
-  ScreenContainer,
+  PlusIcon,
+  PressableScale,
+  SectionTitle,
   Separator,
   Sheet,
+  TicketIcon,
+  WalletIcon,
 } from '../../../shared/ui';
+import type { PackageOffer } from '../libs/packages.demo';
+import {
+  DEMO_ACTIVE_PACKAGE,
+  DEMO_PACKAGES,
+  FLAT_FEE_PER_TRIP,
+  toPackageOffer,
+} from '../libs/packages.demo';
 
 // ============================================================
 // Ví & Gói: số dư, nạp nhanh bằng mã VietQR và danh mục gói tháng.
+//
+// Gói tháng hiển thị dạng thẻ đăng ký (tên, giá, quyền lợi) thay cho danh
+// sách dòng như trước; bấm "Thanh toán" là sang màn Checkout riêng.
 // ============================================================
 
-export function WalletScreen({}: MainTabScreenProps<'Wallet'>) {
+export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
   const { t, language } = useTranslation();
-  const { palette } = useTheme();
+  const { palette, isGlass } = useTheme();
   const isBypassMode = useAuthStore((s) => s.isBypassMode);
 
   const [balance, setBalance] = useState(DEMO_WALLET_BALANCE);
-  const [packages, setPackages] = useState<ServicePackage[]>([]);
+  const [packages, setPackages] = useState<PackageOffer[]>(DEMO_PACKAGES);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [topup, setTopup] = useState<TopupResult | null>(null);
   const [isCreatingTopup, setIsCreatingTopup] = useState(false);
@@ -50,8 +66,9 @@ export function WalletScreen({}: MainTabScreenProps<'Wallet'>) {
     if (wallet) {
       setBalance(parseMoney(wallet.balance));
     }
-    if (packageList) {
-      setPackages(packageList);
+    // Danh mục rỗng thì giữ gói mẫu, tránh màn hình trống trơn lúc demo.
+    if (packageList && packageList.length > 0) {
+      setPackages(packageList.map(toPackageOffer));
     }
   }, [isBypassMode]);
 
@@ -84,114 +101,163 @@ export function WalletScreen({}: MainTabScreenProps<'Wallet'>) {
     }
   };
 
-  const handleBuyPackage = (servicePackage: ServicePackage) => {
-    Alert.alert(
-      servicePackage.name,
-      formatCurrency(parseMoney(servicePackage.price), language),
-      [
-        { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: t('wallet.buyPackage'),
-          onPress: async () => {
-            try {
-              await paymentService.purchasePackage(servicePackage.id);
-              await load();
-              Alert.alert(t('common.success'), t('wallet.buySuccess'));
-            } catch (err) {
-              Alert.alert(t('common.error'), getApiErrorMessage(err, language));
-            }
-          },
-        },
-      ]
-    );
-  };
+  const estimatedTrips = useMemo(
+    () => Math.max(0, Math.floor(balance / FLAT_FEE_PER_TRIP)),
+    [balance]
+  );
+
+  const activePackage = DEMO_ACTIVE_PACKAGE;
 
   return (
-    <ScreenContainer>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        stickyHeaderIndices={[0]}
-        contentContainerStyle={{ paddingBottom: 130 }}
-        refreshControl={
-          <RefreshControl
-            refreshing={isRefreshing}
-            onRefresh={refresh}
-            tintColor={palette.primary}
-          />
-        }
-      >
-        <LargeTitleHeader title={t('wallet.title')} eyebrow={t('wallet.subtitle')} />
-
-        <View className="px-4 pt-[6px]">
+    <CollapsibleScreen
+      title={t('wallet.title')}
+      eyebrow={t('wallet.subtitle')}
+      refreshControl={
+        <RefreshControl
+          refreshing={isRefreshing}
+          onRefresh={refresh}
+          tintColor={isGlass ? '#ffffff' : palette.primary}
+        />
+      }
+    >
+      <View className="px-4">
+        {/* Số dư */}
+        <Appear index={0}>
           <Group>
-            <View className="px-4 pb-4 pt-4">
-              <Text className="text-[13px] font-medium tracking-tight text-ios-secondary">
-                {t('wallet.balanceLabel')}
-              </Text>
-              <Text className="mt-[6px] text-[38px] font-bold leading-[42px] tracking-tighter text-ios-label">
+            <View className="px-4 pb-[15px] pt-4">
+              <View className="flex-row items-center gap-2">
+                <WalletIcon
+                  size={16}
+                  color={isGlass ? palette.primaryLight : palette.primary}
+                  strokeWidth={2}
+                />
+                <Text
+                  className={[
+                    'text-[12.5px] font-semibold tracking-tight',
+                    isGlass ? 'text-white/60' : 'text-ios-secondary',
+                  ].join(' ')}
+                >
+                  {t('wallet.balanceLabel')}
+                </Text>
+              </View>
+
+              <Text
+                className={[
+                  'mt-[6px] text-[36px] font-bold leading-[40px] tracking-tighter',
+                  isGlass ? 'text-white' : 'text-ios-label',
+                ].join(' ')}
+              >
                 {formatCurrency(balance, language)}
               </Text>
-              <Text className="mt-[6px] text-[12.5px] leading-[17px] text-ios-secondary">
-                {t('wallet.balanceHint')}
+              <Text
+                className={[
+                  'mt-[4px] text-[12.5px]',
+                  isGlass ? 'text-white/50' : 'text-ios-secondary',
+                ].join(' ')}
+              >
+                {t('wallet.estimateTrips', { count: estimatedTrips })}
               </Text>
+
+              <View className="mt-[14px] flex-row flex-wrap gap-2">
+                {TOPUP_QUICK_AMOUNTS.map((amount) => (
+                  <PressableScale
+                    key={amount}
+                    onPress={() => handleTopUp(amount)}
+                    disabled={isCreatingTopup}
+                    scaleTo={0.93}
+                    style={{ width: '23%' }}
+                    className={[
+                      'h-10 items-center justify-center rounded-[12px]',
+                      isGlass
+                        ? 'border-[0.5px] border-white/25 bg-white/[0.12]'
+                        : 'bg-primary/10',
+                    ].join(' ')}
+                  >
+                    <Text
+                      className={[
+                        'text-[13.5px] font-bold tracking-tight',
+                        isGlass ? 'text-white' : 'text-primary',
+                      ].join(' ')}
+                    >
+                      +{amount / 1000}k
+                    </Text>
+                  </PressableScale>
+                ))}
+              </View>
             </View>
 
             <Separator />
 
-            <View className="px-4 py-[14px]">
-              <Text className="mb-[10px] text-[12.5px] font-semibold uppercase tracking-tight text-ios-secondary">
-                {t('wallet.quickTopUp')}
-              </Text>
-              <View className="flex-row gap-2">
-                {TOPUP_QUICK_AMOUNTS.map((amount) => (
-                  <Pressable
-                    key={amount}
-                    onPress={() => handleTopUp(amount)}
-                    disabled={isCreatingTopup}
-                    className="h-10 flex-1 items-center justify-center rounded-[11px] bg-primary/10 active:bg-primary/20"
-                  >
-                    <Text className="text-[13.5px] font-bold tracking-tight text-primary">
-                      +{amount / 1000}k
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
+            <View className="p-3">
+              <Button
+                title={t('wallet.topUpCta')}
+                size="md"
+                leftIcon={
+                  <PlusIcon
+                    size={15}
+                    color={isGlass ? palette.glassDeep : palette.onPrimary}
+                    strokeWidth={2.5}
+                  />
+                }
+                onPress={() => handleTopUp(TOPUP_QUICK_AMOUNTS[1])}
+                isLoading={isCreatingTopup}
+              />
             </View>
           </Group>
+        </Appear>
 
-          <GroupTitle>{t('wallet.packagesTitle')}</GroupTitle>
+        {/* Gói đang dùng */}
+        <Appear index={1}>
+          <SectionTitle title={t('wallet.activePackage')} />
           <Group>
-            {packages.length === 0 ? (
-              <ListRow
-                tint={palette.primary}
-                icon={<CardIcon size={17} color={palette.onPrimary} strokeWidth={2.2} />}
-                title={t('wallet.packageName')}
-                subtitle={t('wallet.packageDesc')}
-                value={t('wallet.packagePrice')}
-                showChevron={false}
-                last
-              />
-            ) : (
-              packages.map((servicePackage, index) => (
-                <ListRow
-                  key={servicePackage.id}
-                  tint={palette.primary}
-                  icon={<CardIcon size={17} color={palette.onPrimary} strokeWidth={2.2} />}
-                  title={servicePackage.name}
-                  subtitle={`${servicePackage.durationDays} ${t('common.days')}`}
-                  value={formatCurrency(parseMoney(servicePackage.price), language)}
-                  onPress={() => handleBuyPackage(servicePackage)}
-                  last={index === packages.length - 1}
-                />
-              ))
-            )}
+            <ListRow
+              tint={IOS_COLORS.orange}
+              icon={<TicketIcon size={17} color="#ffffff" strokeWidth={2.1} />}
+              title={activePackage.name}
+              subtitle={t('wallet.activePackageDesc', {
+                days: activePackage.daysLeft,
+                date: formatShortDate(new Date(activePackage.expiresAt), language),
+              })}
+              value={t('wallet.renew')}
+              onPress={() =>
+                navigation.navigate('Checkout', {
+                  packageId: String(activePackage.packageId),
+                })
+              }
+              last
+            />
           </Group>
+        </Appear>
 
-          <Text className="mt-3 px-1 text-[12.5px] leading-[18px] text-ios-secondary">
-            {t('wallet.packageDesc')}
-          </Text>
-        </View>
-      </ScrollView>
+        {/* Danh mục gói */}
+        <Appear index={2}>
+          <SectionTitle
+            title={t('wallet.packagesTitle')}
+            subtitle={t('wallet.packagesSubtitle')}
+          />
+          <View className="gap-3">
+            {packages.map((offer) => (
+              <PackageCard
+                key={offer.id}
+                offer={offer}
+                isActive={offer.id === activePackage.packageId}
+                onSelect={() =>
+                  navigation.navigate('Checkout', { packageId: String(offer.id) })
+                }
+              />
+            ))}
+          </View>
+        </Appear>
+
+        <Text
+          className={[
+            'mt-4 px-1 text-[12px] leading-[17px]',
+            isGlass ? 'text-white/40' : 'text-ios-tertiary',
+          ].join(' ')}
+        >
+          {t('wallet.packageDesc')}
+        </Text>
+      </View>
 
       {/* Mã VietQR để chuyển khoản nạp ví */}
       <Sheet
@@ -203,7 +269,7 @@ export function WalletScreen({}: MainTabScreenProps<'Wallet'>) {
       >
         {!!topup && (
           <View className="items-center">
-            <View className="rounded-[16px] bg-ios-card p-4">
+            <View className="rounded-[18px] bg-white p-4">
               <Image
                 source={{ uri: topup.qrCode }}
                 style={{ width: 220, height: 220 }}
@@ -214,6 +280,8 @@ export function WalletScreen({}: MainTabScreenProps<'Wallet'>) {
             <View className="mt-4 w-full">
               <Group>
                 <ListRow
+                  tint={IOS_COLORS.blue}
+                  icon={<BankIcon size={17} color="#ffffff" strokeWidth={2} />}
                   title={topup.bankAccountName}
                   subtitle={topup.bankAccountNumber}
                   showChevron={false}
@@ -234,6 +302,143 @@ export function WalletScreen({}: MainTabScreenProps<'Wallet'>) {
           </View>
         )}
       </Sheet>
-    </ScreenContainer>
+    </CollapsibleScreen>
+  );
+}
+
+/** Thẻ đăng ký một gói: tên, giá, quyền lợi và nút chuyển sang màn thanh toán. */
+function PackageCard({
+  offer,
+  isActive,
+  onSelect,
+}: {
+  offer: PackageOffer;
+  isActive: boolean;
+  onSelect: () => void;
+}) {
+  const { t, language } = useTranslation();
+  const { palette, isGlass } = useTheme();
+
+  const price = parseMoney(offer.price);
+  const highlighted = !!offer.popular;
+
+  return (
+    <View
+      className={[
+        'overflow-hidden rounded-[22px]',
+        isGlass
+          ? highlighted
+            ? 'border-2 border-white/55 bg-white/[0.16]'
+            : 'border-[0.5px] border-white/20 bg-white/[0.09]'
+          : highlighted
+            ? 'border-2 border-primary bg-ios-card'
+            : 'border border-black/[0.05] bg-ios-card',
+      ].join(' ')}
+    >
+      {(highlighted || isActive) && (
+        <View
+          className={[
+            'flex-row items-center justify-between px-4 py-[7px]',
+            isGlass ? 'bg-white/[0.14]' : 'bg-primary/10',
+          ].join(' ')}
+        >
+          <Text
+            className={[
+              'text-[10.5px] font-bold uppercase tracking-[1.2px]',
+              isGlass ? 'text-white' : 'text-primary',
+            ].join(' ')}
+          >
+            {isActive ? t('wallet.currentPlan') : t('wallet.popular')}
+          </Text>
+          <InfinityIcon
+            size={15}
+            color={isGlass ? '#ffffff' : palette.primary}
+            strokeWidth={2}
+          />
+        </View>
+      )}
+
+      <View className="p-4">
+        <View className="flex-row items-start gap-3">
+          <View className="min-w-0 flex-1">
+            <Text
+              numberOfLines={1}
+              className={[
+                'text-[17px] font-bold tracking-tight',
+                isGlass ? 'text-white' : 'text-ios-label',
+              ].join(' ')}
+            >
+              {offer.name}
+            </Text>
+            <View className="mt-[3px] flex-row items-baseline gap-[5px]">
+              <Text
+                className={[
+                  'text-[24px] font-extrabold tracking-tighter',
+                  isGlass ? 'text-primary-light' : 'text-primary',
+                ].join(' ')}
+              >
+                {formatCurrency(price, language)}
+              </Text>
+              <Text
+                className={[
+                  'text-[12.5px] font-semibold',
+                  isGlass ? 'text-white/50' : 'text-ios-secondary',
+                ].join(' ')}
+              >
+                {t('wallet.perDuration', { count: offer.durationDays })}
+              </Text>
+            </View>
+          </View>
+          <View
+            className={[
+              'h-[38px] w-[38px] items-center justify-center rounded-[13px]',
+              isGlass ? 'border-[0.5px] border-white/25 bg-white/15' : 'bg-primary/10',
+            ].join(' ')}
+          >
+            <TicketIcon
+              size={19}
+              color={isGlass ? palette.primaryLight : palette.primary}
+              strokeWidth={2}
+            />
+          </View>
+        </View>
+
+        <View className="mt-[14px] gap-[9px]">
+          {offer.featureKeys.map((key) => (
+            <View key={key} className="flex-row items-center gap-[9px]">
+              <View
+                className={[
+                  'h-[18px] w-[18px] items-center justify-center rounded-full',
+                  isGlass ? 'bg-white/20' : 'bg-primary/[0.12]',
+                ].join(' ')}
+              >
+                <CheckIcon
+                  size={11}
+                  color={isGlass ? '#ffffff' : palette.primary}
+                  strokeWidth={3}
+                />
+              </View>
+              <Text
+                numberOfLines={1}
+                className={[
+                  'min-w-0 flex-1 text-[13px]',
+                  isGlass ? 'text-white/75' : 'text-ios-label',
+                ].join(' ')}
+              >
+                {t(key)}
+              </Text>
+            </View>
+          ))}
+        </View>
+
+        <Button
+          title={isActive ? t('wallet.renew') : t('wallet.choosePackage')}
+          variant={highlighted || isActive ? 'primary' : 'secondary'}
+          size="md"
+          className="mt-4"
+          onPress={onSelect}
+        />
+      </View>
+    </View>
   );
 }

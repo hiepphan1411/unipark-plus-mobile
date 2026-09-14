@@ -1,7 +1,7 @@
 {
   "common": {
     "appName": "UniPark+",
-    "tagline": "Smart campus parking for students & lecturers",
+    "tagline": "Smart parking for students & lecturers",
     "cancel": "Cancel",
     "save": "Save",
     "continue": "Continue",
@@ -23,31 +23,38 @@
     "seeDetail": "Details",
     "currency": "đ",
     "today": "Today",
+    "yesterday": "Yesterday",
+    "earlier": "Earlier",
     "comingSoon": "This feature is coming soon",
-    "emptyState": "Nothing here yet",
+    "emptyState": "No data yet",
     "days": "days",
+    "day": "day",
+    "month": "month",
     "hour": "h",
-    "minute": "m"
+    "minute": "m",
+    "showMore": "Show more",
+    "showLess": "Show less",
+    "edit": "Edit",
+    "add": "Add",
+    "remove": "Remove",
+    "reset": "Reset to default",
+    "free": "Free",
+    "total": "Total"
   },
   "tabs": {
     "home": "Home",
     "history": "History",
     "wallet": "Wallet",
-    "reputation": "Reputation",
-    "vehicles": "My vehicles",
-    "scan": "Scan"
+    "reputation": "Trust",
+    "vehicles": "Vehicles",
+    "profile": "Profile",
+    "scan": "NFC scan"
   },
   "roles": {
     "student": "Student",
     "lecturer": "Lecturer",
     "security": "Security",
     "admin": "Administrator"
-  },
-  "gender": {
-    "label": "Gender",
-    "male": "Male",
-    "female": "Female",
-    "other": "Other"
   },
   "greeting": {
     "morning": "Good morning",
@@ -56,8 +63,8 @@
   },
   "auth": {
     "login": {
-      "heading": "Park without\nwaiting in line",
-      "subtitle": "Sign in with your campus email to manage vehicles, wallet and reputation record.",
+      "heading": "Welcome\nback",
+      "subtitle": "Sign in with your campus email to manage vehicles, wallet and your trust record.",
       "emailLabel": "Campus email",
       "emailPlaceholder": "an.nguyen@student.iuh.edu.vn",
       "passwordLabel": "Password",
@@ -65,25 +72,30 @@
       "submit": "Sign in",
       "forgotPassword": "Forgot password?",
       "noAccount": "No account yet?",
-      "registerNow": "Create one",
+      "registerNow": "Create an account",
+      "highlights": {
+        "nfc": "Tap NFC at the gate",
+        "auto": "Automatic fee deduction",
+        "trust": "Transparent trust record"
+      },
       "steps": {
         "one": "Verify your student / lecturer email",
-        "two": "Pair your RFID card with the account",
-        "three": "Add a licence plate and start parking"
+        "two": "Tap NFC to pair this device with your account",
+        "three": "Add your plate number and start parking"
       },
       "terms": "By continuing you agree to the UniPark+ Terms of Service and Privacy Policy.",
-      "bypassTitle": "Bypass sign-in",
-      "bypassOn": "ON: tapping Sign in enters the app directly without calling the backend.",
-      "bypassOff": "OFF: credentials are verified through the backend API.",
+      "bypassTitle": "Skip sign in",
+      "bypassOn": "ON: tap Sign in to enter the app without calling the backend.",
+      "bypassOff": "OFF: accounts are verified through the backend API.",
       "errors": {
         "emptyFields": "Please enter your email and password",
-        "invalidEmail": "That email address is not valid",
-        "failed": "Sign-in failed. Check your credentials or the server address."
+        "invalidEmail": "Invalid email format",
+        "failed": "Sign in failed. Check your account or the server address."
       }
     },
     "otp": {
       "heading": "Enter the code",
-      "sentTo": "A {{length}}-digit code was just sent to {{email}}.",
+      "sentTo": "A {{length}}-digit code was sent to {{email}}.",
       "verify": "Verify",
       "resend": "Resend code",
       "resendIn": "Resend in {{seconds}}s",
@@ -91,35 +103,35 @@
       "changeEmail": "Change email",
       "errors": {
         "incomplete": "Please enter all {{length}} digits",
-        "invalid": "The code is incorrect or has expired"
+        "invalid": "The code is wrong or has expired"
       }
     },
     "forgot": {
       "title": "Forgot password",
       "findAccount": {
         "heading": "Find your\naccount",
-        "subtitle": "Enter your registered email and we will look up the account linked to it.",
+        "subtitle": "Enter your registered email and we will look up the linked accounts.",
         "submit": "Find account"
       },
       "chooseAccount": {
         "heading": "Choose account",
-        "subtitle": "Pick the account to reset. We will send a one-time code to its email address.",
-        "empty": "No account uses this email address.",
+        "subtitle": "Pick the account to reset; the code will be sent to that account's email.",
+        "empty": "No account uses this email.",
         "tryAnother": "Try another email",
         "submit": "Send code"
       },
       "newPassword": {
         "heading": "Set a new password",
-        "subtitle": "At least 8 characters. Other devices will be signed out once you change it.",
+        "subtitle": "At least 8 characters. Other devices will be signed out afterwards.",
         "passwordLabel": "New password",
         "confirmLabel": "Repeat new password",
         "submit": "Confirm & sign in"
       },
       "success": "Password changed, signing you in…",
       "errors": {
-        "mismatch": "The two passwords do not match",
+        "mismatch": "Passwords do not match",
         "tooShort": "Password must be at least 8 characters",
-        "lookupFailed": "Could not look up the account, please try again"
+        "lookupFailed": "Could not find the account, please try again"
       }
     },
     "register": {
@@ -132,8 +144,8 @@
         "finish": "Finish"
       },
       "info": {
-        "heading": "Your\ndetails",
-        "subtitle": "Use the details that match your student or lecturer record.",
+        "heading": "Personal\ndetails",
+        "subtitle": "Use the details that match your student / lecturer record.",
         "fullNameLabel": "Full name",
         "fullNamePlaceholder": "Nguyen Van An",
         "birthDateLabel": "Date of birth",
@@ -143,46 +155,45 @@
         "submit": "Send verification code"
       },
       "verify": {
-        "heading": "Verify your email",
+        "heading": "Verify email",
         "subtitle": "Enter the {{length}}-digit code sent to {{email}} to continue."
       },
       "password": {
         "heading": "Set a password",
-        "subtitle": "You will use it to sign in next time. At least 8 characters.",
+        "subtitle": "You will use this password to sign in later, at least 8 characters.",
         "passwordLabel": "Password",
         "confirmLabel": "Repeat password",
         "submit": "Create account"
       },
       "vehicle": {
         "heading": "Register\nyour vehicle",
-        "subtitle": "Add a licence plate so the gate recognises your vehicle. You can do this later under My vehicles.",
+        "subtitle": "Add your plate so the gate recognises you. You can also do this later in My vehicles.",
         "submit": "Add this vehicle",
-        "skip": "Do this later"
+        "skip": "Register later"
       },
       "offer": {
         "heading": "Ready\nto park",
-        "subtitle": "Buy a monthly pass to skip per-trip payment, or top up your wallet for automatic fees.",
+        "subtitle": "Buy a monthly pass to skip per-trip payments, or top up your wallet for automatic deduction.",
         "packageTitle": "Student monthly pass",
         "packagePrice": "50,000 đ / month",
-        "packageDesc": "Unlimited trips through the main lot for 30 days.",
+        "packageDesc": "Unlimited entries at the main lot for 30 days.",
         "buyPackage": "Buy monthly pass",
         "topUpTitle": "Top up wallet",
-        "topUpDesc": "Fees are deducted automatically at the gate.",
+        "topUpDesc": "Fees are deducted automatically, nothing to do at the gate.",
         "topUp": "Top up {{amount}}",
-        "skip": "Skip, enter the app"
+        "skip": "Skip, go to app"
       },
       "welcome": {
-        "heading": "Welcome,\n{{name}}!",
-        "subtitle": "Your UniPark+ account is ready. Enjoy parking without the queue.",
+        "heading": "Welcome\n{{name}}!",
+        "subtitle": "Your UniPark+ account is ready. Enjoy fast, hassle-free parking.",
         "cta": "Get started"
       },
       "errors": {
         "fullNameRequired": "Please enter your full name",
-        "genderRequired": "Please select a gender",
         "birthDateRequired": "Please enter your date of birth",
-        "birthDateInvalid": "That date of birth is not valid",
+        "birthDateInvalid": "Invalid date of birth",
         "emailRequired": "Please enter your email",
-        "emailInvalid": "That email address is not valid",
+        "emailInvalid": "Invalid email format",
         "emailTaken": "This email is already registered"
       }
     }
@@ -197,7 +208,7 @@
       "buyPackage": "Buy pass"
     },
     "metrics": {
-      "reputation": "Reputation",
+      "reputation": "Trust score",
       "trips": "Trips this month",
       "reminders": "Reminders"
     },
@@ -205,88 +216,191 @@
       "title": "Current session",
       "parked": "Parked",
       "realtime": "Updated in real time",
-      "empty": "No vehicle of yours is in the lot",
-      "checkIn": "Check-in",
+      "empty": "No vehicle in the lot yet",
+      "checkIn": "Entered",
       "duration": "Duration",
-      "estimate": "Estimated",
+      "estimate": "Estimate",
       "slot": "Slot {{slot}} · {{zone}} · {{gate}}",
-      "correctSlot": "Parked correctly in slot {{slot}} · {{zone}}"
+      "correctSlot": "Parked correctly at {{slot}} · {{zone}}"
     },
     "attention": {
       "title": "Needs attention",
-      "violationTitle": "Crooked parking · Level {{level}}",
+      "violationTitle": "Misaligned parking · Level {{level}}",
       "violationDesc": "AI Vision · {{time}} · {{points}} points",
       "packageTitle": "Monthly pass ends in {{days}} days",
-      "packageDesc": "Renew now to keep the student price"
+      "packageDesc": "Renew to keep the student price"
     },
     "zones": {
-      "title": "Lot occupancy",
+      "title": "Lot availability",
       "openCount": "{{count}} zones open"
     },
     "quickAccess": {
       "title": "Quick access",
-      "qr": "Gate QR code",
-      "qrShort": "QR code",
+      "nfc": "Tap NFC at the gate",
+      "nfcShort": "Tap NFC",
       "rfid": "Paired RFID cards",
-      "rfidShort": "RFID",
+      "rfidShort": "RFID cards",
       "rfidValue": "{{count}} cards",
       "findCar": "Find my vehicle",
-      "findCarShort": "Find vehicle",
+      "findCarShort": "Find car",
       "complaint": "Submit a complaint",
       "complaintShort": "Complaint"
     },
-    "qrModal": {
-      "title": "Gate QR code",
-      "desc": "Show this code to the gate camera to check in or out without tapping an RFID card.",
-      "uid": "Identifier: {{uid}}"
+    "notifications": {
+      "title": "Notifications",
+      "subtitle": "{{count}} unread notifications",
+      "allRead": "You are all caught up",
+      "markAllRead": "Mark all read",
+      "empty": "No notifications yet",
+      "emptyDesc": "Gate events, wallet changes and trust reminders will show up here.",
+      "filterAll": "All",
+      "filterUnread": "Unread",
+      "justNow": "Just now",
+      "minutesAgo": "{{count}} min ago",
+      "hoursAgo": "{{count}}h ago",
+      "daysAgo": "{{count}}d ago",
+      "items": {
+        "gateIn": {
+          "title": "Vehicle {{plate}} entered the lot",
+          "body": "Gate {{gate}} recorded the entry at {{time}}. Suggested slot: {{slot}}."
+        },
+        "lowBalance": {
+          "title": "Wallet balance is running low",
+          "body": "You have {{amount}} left, about {{trips}} more trips. Top up to avoid being stopped at the gate."
+        },
+        "packageExpiring": {
+          "title": "Monthly pass ends in {{days}} days",
+          "body": "Renew before it expires to keep the student price."
+        },
+        "violation": {
+          "title": "Reminder: vehicle parked off the slot",
+          "body": "AI Vision detected a misaligned vehicle at {{time}}, {{points}} trust points."
+        },
+        "topupSuccess": {
+          "title": "Top-up successful",
+          "body": "{{amount}} has been added to your wallet."
+        },
+        "maintenance": {
+          "title": "Zone B maintenance tonight",
+          "body": "Zone B closes from 22:00 tonight until 05:00 tomorrow, please use Zone A."
+        }
+      }
     }
   },
   "wallet": {
-    "title": "Wallet & passes",
-    "subtitle": "Manage your balance and monthly parking passes",
+    "title": "Wallet & Passes",
+    "subtitle": "Your balance and monthly passes",
     "balanceLabel": "Wallet balance",
-    "balanceHint": "Fees are deducted at the gate unless a monthly pass is active",
+    "balanceHint": "Fees are deducted at the gate when no monthly pass is active",
     "quickTopUp": "Quick top up",
     "topUpSuccess": "{{amount}} added to your wallet",
+    "topUpCta": "Top up",
+    "estimateTrips": "≈ {{count}} parking trips",
+    "activePackage": "Active pass",
+    "activePackageDesc": "{{days}} days left · expires {{date}}",
+    "noPackage": "No monthly pass yet",
+    "noPackageDesc": "Buy a pass to skip per-trip payments at the gate",
     "packagesTitle": "Monthly passes",
-    "packageName": "Student parking pass (monthly)",
+    "packagesSubtitle": "Pick the pass that fits, then pay in one tap",
+    "packageName": "Student parking pass (Monthly)",
     "packagePrice": "50,000 đ / month",
-    "packageDesc": "Unlimited trips through the main lot for 30 days — the gate opens without per-trip payment.",
+    "packageDesc": "Unlimited entries at the main lot for 30 days; the gate opens without any per-trip payment.",
+    "perDuration": "/ {{count}} days",
+    "popular": "POPULAR",
+    "currentPlan": "ACTIVE",
     "buyPackage": "Buy / renew monthly pass",
     "buySuccess": "Monthly pass activated",
+    "renew": "Renew",
+    "choosePackage": "Checkout",
     "transferNote": "Transfer note",
     "topupTitle": "Top up by bank transfer",
-    "topupDesc": "Scan the VietQR code or transfer with the exact note below. Your balance updates automatically once the bank confirms."
+    "topupDesc": "Scan the VietQR code or transfer with the exact note below. The balance updates automatically once the bank confirms.",
+    "features": {
+      "unlimited": "Unlimited entries and exits",
+      "priority": "Priority Zone A slots at peak hours",
+      "noQueue": "Gate opens with no payment stop",
+      "support": "Free plate change during the term"
+    },
+    "checkout": {
+      "title": "Checkout",
+      "subtitle": "Review your order before confirming",
+      "orderTitle": "Order details",
+      "packageLabel": "Service pass",
+      "durationLabel": "Duration",
+      "startLabel": "Starts",
+      "startNow": "Right after payment",
+      "priceLabel": "Pass price",
+      "discountLabel": "Student discount",
+      "totalLabel": "Total due",
+      "methodTitle": "Payment method",
+      "methods": {
+        "wallet": "UniPark+ wallet",
+        "walletDesc": "Current balance {{balance}}",
+        "vietqr": "VietQR transfer",
+        "vietqrDesc": "Scan with your banking app, credited automatically",
+        "card": "ATM / Visa card",
+        "cardDesc": "Pay through the domestic and international card gateway"
+      },
+      "insufficient": "Not enough balance — top up or choose another method",
+      "payNow": "Pay {{amount}}",
+      "processing": "Processing payment…",
+      "note": "The pass activates as soon as payment succeeds and reminds you to renew 3 days ahead.",
+      "success": {
+        "title": "Payment successful",
+        "desc": "{{name}} is now active, valid until {{date}}.",
+        "cta": "Back to Wallet"
+      }
+    }
   },
   "history": {
     "title": "Parking history",
-    "subtitle": "Every gate event recorded automatically",
-    "checkIn": "Entered",
-    "checkOut": "Exited",
+    "subtitle": "Automatic gate activity log",
+    "checkIn": "Entry",
+    "checkOut": "Exit",
     "stillParked": "Still in the lot",
     "fee": "Fee",
     "pendingFee": "Pending",
+    "duration": "Duration",
     "status": {
       "active": "IN THE LOT",
       "completed": "COMPLETED"
     },
-    "empty": "No parking sessions yet"
+    "empty": "No parking trips yet",
+    "emptyFiltered": "No trips match this filter",
+    "overview": {
+      "activeTitle": "Currently parked",
+      "activeDesc": "Entered at {{time}} · {{zone}}",
+      "idleTitle": "No vehicle in the lot",
+      "idleDesc": "Tap NFC at the gate to start a new trip",
+      "trips": "Trips this month",
+      "hours": "Hours parked",
+      "spent": "Fees paid",
+      "saved": "Saved with pass"
+    },
+    "filter": {
+      "all": "All",
+      "active": "Parked",
+      "completed": "Completed"
+    },
+    "showMore": "Show {{count}} more trips",
+    "allLoaded": "That is the whole history",
+    "monthlyPass": "Monthly pass"
   },
   "vehicles": {
     "title": "My vehicles",
-    "subtitle": "Register your own licence plates for automatic gate access",
-    "addNew": "Register a new licence plate",
+    "subtitle": "Register your own plates for automatic gate access",
+    "addNew": "Register a new plate",
     "listTitle": "Registered ({{count}})",
-    "default": "DEFAULT",
-    "typeLabel": "Type",
-    "brandLabel": "Model",
-    "empty": "You have not registered a vehicle yet",
+    "default": "DEFAULT VEHICLE",
+    "typeLabel": "Vehicle type",
+    "brandLabel": "Brand",
+    "empty": "You have not registered any vehicle",
     "form": {
-      "title": "Register a vehicle",
-      "desc": "Enter the plate exactly as printed on your vehicle registration.",
-      "plateLabel": "Licence plate",
+      "title": "Vehicle details",
+      "desc": "Enter the plate exactly as printed on your registration papers.",
+      "plateLabel": "Plate number",
       "platePlaceholder": "e.g. 59F1-987.65",
-      "brandLabel": "Model / brand",
+      "brandLabel": "Vehicle name / brand",
       "brandPlaceholder": "e.g. Honda Future, VinFast Feliz",
       "typeLabel": "Vehicle type",
       "submit": "Save vehicle"
@@ -294,76 +408,175 @@
     "types": {
       "motorbike": "Motorbike",
       "electricMotorbike": "Electric motorbike",
-      "electricBike": "Electric bicycle",
+      "electricBike": "Electric bike",
       "car": "Car"
     },
     "errors": {
-      "plateRequired": "Please enter the licence plate",
-      "plateInvalid": "That licence plate is not valid"
+      "plateRequired": "Please enter the plate number",
+      "plateInvalid": "Invalid plate number"
     },
     "addSuccess": "Vehicle {{plate}} registered",
     "actions": {
       "setDefault": "Set as default vehicle",
       "remove": "Remove from account",
-      "removeConfirm": "The gate will no longer match this plate to your account. Past parking history is kept.",
+      "removeConfirm": "The gate will no longer recognise this vehicle for your account. Past trips are kept.",
       "title": "Vehicle options"
     }
   },
   "reputation": {
-    "title": "Reputation record",
-    "subtitle": "A transparent, append-only log of your reputation points",
+    "title": "Trust record",
+    "subtitle": "Append-only, fully transparent log",
     "score": "{{score}} / {{max}}",
-    "rank": "Rank: {{rank}}",
+    "scoreLabel": "Trust score",
+    "rank": "Trust rank: {{rank}}",
     "rankExcellent": "Excellent (Tier A)",
+    "rankGood": "Good (Tier B)",
+    "rankFair": "Fair (Tier C)",
+    "rankLow": "Needs work (Tier D)",
     "benefit": "Eligible for priority monthly passes and reduced parking fees",
+    "toNextRank": "{{points}} more points to reach {{rank}}",
+    "maxRank": "You are at the highest rank — keep it up!",
+    "stats": {
+      "earned": "Points earned",
+      "lost": "Points lost",
+      "streak": "Days without a violation"
+    },
     "logsTitle": "Event log",
-    "complaintBanner": "Report an incorrect AI Vision warning",
+    "logsSubtitle": "Recorded automatically by cameras and gates",
+    "tipsTitle": "How to keep a high score",
+    "tips": {
+      "one": "Park in the slot suggested by the app",
+      "two": "Exit with the plate you registered",
+      "three": "Prefer electric vehicles for green commute bonuses"
+    },
+    "complaintBanner": "Report an incorrect AI Vision alert",
     "complaint": {
-      "title": "Send a complaint to security",
-      "desc": "If you believe a parking warning or point deduction is wrong, send a note so security can review the footage.",
-      "inputLabel": "Complaint details",
-      "inputPlaceholder": "Describe what happened, when, and where you parked…",
-      "submit": "Send complaint",
-      "success": "Your complaint was sent to the on-duty security team",
-      "errorEmpty": "Please describe your complaint",
-      "note": "Complaints are recorded on this device for now; the backend endpoint is not available yet, so security will receive them once it ships."
+      "title": "Send a report to security",
+      "desc": "If you believe a parking alert or point deduction is wrong, send a note so security can review the camera footage.",
+      "inputLabel": "Your report",
+      "inputPlaceholder": "Describe what happened, the time and the parking spot…",
+      "submit": "Send report",
+      "success": "Your report was sent to the on-duty security team",
+      "errorEmpty": "Please describe the issue",
+      "note": "Reports are stored on the device for now; the backend endpoint is not available yet, so security will receive them once it ships."
     },
     "events": {
-      "violation_minor": "Reminder: parked outside the slot",
+      "violation_minor": "Reminder: parked off the slot",
       "violation_moderate": "Parking rule violation",
-      "violation_severe": "Serious parking violation",
+      "violation_severe": "Severe parking rule violation",
       "fraud_suspected": "Suspected identity fraud",
-      "green_commute": "Green commute reward"
+      "green_commute": "Green commute bonus"
+    }
+  },
+  "nfc": {
+    "title": "Tap NFC at the gate",
+    "subtitle": "Authenticate with your phone's NFC chip",
+    "idle": {
+      "title": "Hold your phone near the reader",
+      "desc": "Keep the back of your phone about 2cm from the NFC reader on the gate pole until it responds."
+    },
+    "scanning": {
+      "title": "Authenticating…",
+      "desc": "Hold still, do not move the phone away from the reader."
+    },
+    "success": {
+      "title": "Gate opened",
+      "desc": "Vehicle {{plate}} was recorded at {{gate}} at {{time}}."
+    },
+    "error": {
+      "title": "No signal received",
+      "desc": "The reader did not pick up the tag. Reposition your phone and tap again."
+    },
+    "start": "Start tapping",
+    "again": "Tap again",
+    "backHome": "Back to home",
+    "unsupported": "NFC is off on this device",
+    "unsupportedDesc": "Turn NFC on in system settings, or ask security to use the fallback reader at the gate.",
+    "cardTitle": "Your identity tag",
+    "uid": "Identifier: {{uid}}",
+    "vehicleLabel": "Default vehicle",
+    "tipsTitle": "Tips for a fast tap",
+    "tips": {
+      "one": "Put the upper back of the phone on the centre of the reader",
+      "two": "Remove very thick cases or wallet cases with bank cards",
+      "three": "Wait for the green light on the pole before pulling away"
+    },
+    "pendingApi": "Running in simulation mode: the native NFC module and the gate authentication endpoint are not available yet."
+  },
+  "profile": {
+    "title": "Profile",
+    "subtitle": "Your account and activity",
+    "memberSince": "Member since {{date}}",
+    "stats": {
+      "trips": "Parking trips",
+      "reputation": "Trust score",
+      "vehicles": "Vehicles"
+    },
+    "sections": {
+      "account": "Profile",
+      "activity": "Activity",
+      "app": "App"
+    },
+    "fields": {
+      "fullName": "Full name",
+      "email": "Campus email",
+      "phone": "Phone number",
+      "birthDate": "Date of birth",
+      "studentId": "Student ID",
+      "notProvided": "Not set"
     }
   },
   "settings": {
     "title": "Settings",
     "sections": {
       "appearance": "Appearance",
+      "quickAccess": "Quick access menu",
       "language": "Language",
       "account": "Account",
       "system": "System",
       "about": "About"
     },
     "uiStyle": {
-      "label": "Home screen style",
-      "hig": "iOS standard",
-      "higDesc": "Grouped lists, light background, Apple HIG",
+      "label": "Interface style",
+      "hig": "Apple HIG",
+      "higDesc": "Grouped lists, light background, standard Apple HIG",
       "liquidGlass": "Liquid Glass",
-      "liquidGlassDesc": "Dark background, frosted cards, floating tab bar"
+      "liquidGlassDesc": "Dark background, frosted glass cards, floating tab bar"
     },
     "theme": {
-      "label": "Accent colour",
-      "desc": "Changes the accent colour across the whole app",
+      "label": "Theme colour",
+      "desc": "Change the accent colour across the whole app",
       "descriptions": {
         "nature": "Fresh and natural",
-        "luxury": "Refined and premium",
-        "pastel": "Playful and bright",
-        "sunset": "Warm and energetic",
+        "luxury": "Elegant and premium",
+        "pastel": "Playful and creative",
+        "sunset": "Warm, energetic orange",
         "monochrome": "Minimal, distraction free",
-        "latte": "Earthy beige and brown",
-        "lavender": "Soft, elegant purple",
-        "solarized": "Classic, easy on the eyes"
+        "latte": "Soft, earthy brown",
+        "lavender": "Gentle, refined purple",
+        "solarized": "Classic, easy-on-the-eyes gold"
+      }
+    },
+    "quickAccess": {
+      "title": "Quick access menu",
+      "desc": "Pick up to {{max}} screens for the bottom bar. Home always stays first and cannot be removed.",
+      "currentTitle": "On the bar ({{count}}/{{max}})",
+      "availableTitle": "Available to add",
+      "allAdded": "Every available screen is already on the bar",
+      "full": "The bar already holds {{max}} slots — remove one before adding another",
+      "locked": "Pinned",
+      "moveUp": "Move earlier",
+      "moveDown": "Move later",
+      "remove": "Remove from bar",
+      "add": "Add to bar",
+      "reset": "Reset to default",
+      "items": {
+        "home": "Wallet, current session and lot overview",
+        "history": "Log of every gate entry and exit",
+        "wallet": "Balance, top-ups and monthly passes",
+        "reputation": "Trust score and event log",
+        "vehicles": "Plates you have registered",
+        "profile": "Personal profile and activity"
       }
     },
     "language": {
@@ -381,21 +594,21 @@
     },
     "system": {
       "serverUrl": "Server address",
-      "serverUrlDesc": "IP of the machine running the backend, e.g. http://192.168.1.10:3000",
+      "serverUrlDesc": "Enter the IP of the machine running the backend, e.g. http://192.168.1.10:3000",
       "serverUrlSaved": "Server address updated: {{url}}",
-      "bypass": "Bypass sign-in",
-      "bypassDesc": "Enter the app without calling the backend — development only"
+      "bypass": "Skip sign in",
+      "bypassDesc": "Enter the app without calling the backend – development only"
     },
     "about": {
       "version": "Version",
-      "terms": "Terms of Service",
-      "privacy": "Privacy Policy"
+      "terms": "Terms of service",
+      "privacy": "Privacy policy"
     }
   },
   "errors": {
-    "network": "Cannot reach the server. Check your connection or the backend address.",
+    "network": "Cannot reach the server. Check your network or the backend address.",
     "unknown": "Something went wrong, please try again",
-    "unauthorized": "Your session expired, please sign in again",
-    "tooManyRequests": "Too many attempts, please wait a few minutes"
+    "unauthorized": "Your session has expired, please sign in again",
+    "tooManyRequests": "Too many attempts, please try again in a few minutes"
   }
 }

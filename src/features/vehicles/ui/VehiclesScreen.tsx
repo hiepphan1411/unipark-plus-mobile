@@ -1,23 +1,25 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, ScrollView, Text, View } from 'react-native';
+import { Alert, Text, View } from 'react-native';
 import { useTranslation } from '../../../core/config/i18n';
 import { IOS_COLORS, useTheme } from '../../../core/config/theme';
-import type { RootStackScreenProps } from '../../../core/navigation/navigation.types';
+import type { MainTabScreenProps } from '../../../core/navigation/navigation.types';
 import { vehicleService } from '../../../shared/services/parking.service';
 import { useAuthStore } from '../../../shared/store/auth.store';
 import { getApiErrorMessage } from '../../../shared/utils/api-error.util';
 import { isValidPlate } from '../../../shared/utils/format.util';
 import type { Vehicle } from '../../../shared/models/user.model';
 import {
+  Appear,
   Badge,
   BikeIcon,
   Button,
+  CollapsibleScreen,
   EmptyState,
   Group,
+  GroupTitle,
+  HeaderIconButton,
   ListRow,
-  NavigationHeader,
   PlusIcon,
-  ScreenContainer,
   Sheet,
 } from '../../../shared/ui';
 import {
@@ -32,9 +34,9 @@ import {
 // và gỡ xe khỏi tài khoản.
 // ============================================================
 
-export function VehiclesScreen({ navigation }: RootStackScreenProps<'Vehicles'>) {
+export function VehiclesScreen({}: MainTabScreenProps<'Vehicles'>) {
   const { t, language } = useTranslation();
-  const { palette } = useTheme();
+  const { palette, isGlass } = useTheme();
   const isBypassMode = useAuthStore((s) => s.isBypassMode);
   const typeOptions = useVehicleTypeOptions();
 
@@ -67,6 +69,12 @@ export function VehiclesScreen({ navigation }: RootStackScreenProps<'Vehicles'>)
     typeOptions.find((option) => option.value === type)?.label ??
     t('vehicles.types.motorbike');
 
+  const openForm = () => {
+    setForm(DEFAULT_VEHICLE_VALUES);
+    setFormError('');
+    setSheetOpen(true);
+  };
+
   const handleSave = async () => {
     if (!isValidPlate(form.plate)) {
       setFormError(
@@ -86,10 +94,7 @@ export function VehiclesScreen({ navigation }: RootStackScreenProps<'Vehicles'>)
       setSheetOpen(false);
       setForm(DEFAULT_VEHICLE_VALUES);
       await load();
-      Alert.alert(
-        t('common.success'),
-        t('vehicles.addSuccess', { plate: created.plate })
-      );
+      Alert.alert(t('common.success'), t('vehicles.addSuccess', { plate: created.plate }));
     } catch (err) {
       setFormError(getApiErrorMessage(err, language));
     } finally {
@@ -149,38 +154,51 @@ export function VehiclesScreen({ navigation }: RootStackScreenProps<'Vehicles'>)
   };
 
   return (
-    <ScreenContainer>
-      <NavigationHeader
-        title={t('vehicles.title')}
-        subtitle={t('vehicles.subtitle')}
-        onBack={() => navigation.goBack()}
-      />
-
-      <ScrollView
-        contentContainerStyle={{ padding: 16, paddingBottom: 48 }}
-        showsVerticalScrollIndicator={false}
-      >
-        <Button
-          title={t('vehicles.addNew')}
-          leftIcon={<PlusIcon size={16} color={palette.onPrimary} strokeWidth={2.4} />}
-          onPress={() => {
-            setForm(DEFAULT_VEHICLE_VALUES);
-            setFormError('');
-            setSheetOpen(true);
-          }}
-        />
+    <CollapsibleScreen
+      title={t('vehicles.title')}
+      eyebrow={t('vehicles.subtitle')}
+      right={
+        <HeaderIconButton onPress={openForm}>
+          <PlusIcon
+            size={18}
+            color={isGlass ? '#ffffff' : palette.primary}
+            strokeWidth={2.4}
+          />
+        </HeaderIconButton>
+      }
+    >
+      <View className="px-4">
+        <Appear index={0}>
+          <Button
+            title={t('vehicles.addNew')}
+            leftIcon={
+              <PlusIcon
+                size={16}
+                color={isGlass ? palette.glassDeep : palette.onPrimary}
+                strokeWidth={2.4}
+              />
+            }
+            onPress={openForm}
+          />
+        </Appear>
 
         {vehicles.length === 0 ? (
-          <EmptyState
-            icon={<BikeIcon size={24} color={palette.primary} />}
-            title={isLoading ? t('common.loading') : t('vehicles.empty')}
-            description={isLoading ? undefined : t('vehicles.subtitle')}
-          />
+          <Appear index={1}>
+            <EmptyState
+              icon={
+                <BikeIcon
+                  size={26}
+                  color={isGlass ? '#ffffff' : palette.primary}
+                  strokeWidth={1.9}
+                />
+              }
+              title={isLoading ? t('common.loading') : t('vehicles.empty')}
+              description={isLoading ? undefined : t('vehicles.subtitle')}
+            />
+          </Appear>
         ) : (
-          <>
-            <Text className="mx-1 mb-[7px] mt-[26px] text-[13px] font-medium uppercase tracking-tight text-ios-secondary">
-              {t('vehicles.listTitle', { count: vehicles.length })}
-            </Text>
+          <Appear index={1}>
+            <GroupTitle>{t('vehicles.listTitle', { count: vehicles.length })}</GroupTitle>
             <Group>
               {vehicles.map((vehicle, index) => (
                 <ListRow
@@ -201,9 +219,18 @@ export function VehiclesScreen({ navigation }: RootStackScreenProps<'Vehicles'>)
                 />
               ))}
             </Group>
-          </>
+          </Appear>
         )}
-      </ScrollView>
+
+        <Text
+          className={[
+            'mt-5 px-1 text-[12px] leading-[17px]',
+            isGlass ? 'text-white/40' : 'text-ios-tertiary',
+          ].join(' ')}
+        >
+          {t('vehicles.form.desc')}
+        </Text>
+      </View>
 
       <Sheet
         visible={sheetOpen}
@@ -228,6 +255,6 @@ export function VehiclesScreen({ navigation }: RootStackScreenProps<'Vehicles'>)
           errors={{ plate: formError }}
         />
       </Sheet>
-    </ScreenContainer>
+    </CollapsibleScreen>
   );
 }

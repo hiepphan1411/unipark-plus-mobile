@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from '../../../core/config/i18n';
-import { IOS_COLORS } from '../../../core/config/theme';
+import { IOS_COLORS, useTheme } from '../../../core/config/theme';
 import type { RootStackScreenProps } from '../../../core/navigation/navigation.types';
 import { useAuthStore } from '../../../shared/store/auth.store';
 import { authService } from '../../../shared/services/auth.service';
@@ -10,11 +10,16 @@ import { isValidEmail } from '../../../shared/utils/format.util';
 import {
   AuthFooterNote,
   AuthScaffold,
+  BoltIcon,
   Button,
   FieldGroup,
   LockIcon,
+  LogoWordmark,
   MailIcon,
+  NfcIcon,
   OTP_LENGTH,
+  PressableScale,
+  ShieldIcon,
   TextButton,
   TextField,
 } from '../../../shared/ui';
@@ -29,8 +34,16 @@ import { ServerSettingsSheet } from './components/ServerSettingsSheet';
 
 type Step = 'credentials' | 'device-otp';
 
+/** Ba lời hứa ngắn của sản phẩm, thay cho danh sách các bước dài dòng cũ. */
+const HIGHLIGHTS = [
+  { key: 'nfc', Icon: NfcIcon },
+  { key: 'auto', Icon: BoltIcon },
+  { key: 'trust', Icon: ShieldIcon },
+] as const;
+
 export function LoginScreen({ navigation }: RootStackScreenProps<'Login'>) {
   const { t, language } = useTranslation();
+  const { palette, isGlass } = useTheme();
   const { login, applySession, isSubmitting } = useAuthStore();
 
   const [step, setStep] = useState<Step>('credentials');
@@ -110,23 +123,56 @@ export function LoginScreen({ navigation }: RootStackScreenProps<'Login'>) {
     );
   }
 
+  const iconColor = isGlass ? palette.primaryLight : palette.primary;
+
   return (
     <AuthScaffold
       showLogo
       heading={t('auth.login.heading')}
       subtitle={t('auth.login.subtitle')}
+      hero={
+        <View className="mt-6 flex-row gap-2">
+          {HIGHLIGHTS.map(({ key, Icon }) => (
+            <View
+              key={key}
+              className={[
+                'min-h-[74px] flex-1 justify-between rounded-[16px] p-[11px]',
+                isGlass
+                  ? 'border-[0.5px] border-white/20 bg-white/[0.10]'
+                  : 'border border-black/[0.05] bg-ios-card',
+              ].join(' ')}
+            >
+              <Icon size={19} color={iconColor} strokeWidth={2} />
+              <Text
+                numberOfLines={2}
+                className={[
+                  'text-[11.5px] font-semibold leading-[14px]',
+                  isGlass ? 'text-white/75' : 'text-ios-label',
+                ].join(' ')}
+              >
+                {t(`auth.login.highlights.${key}`)}
+              </Text>
+            </View>
+          ))}
+        </View>
+      }
       footer={
         <>
           <AuthFooterNote>{t('auth.login.terms')}</AuthFooterNote>
-          <Pressable
+          <PressableScale
             onPress={() => setServerSheetOpen(true)}
-            hitSlop={8}
-            className="mt-3 items-center active:opacity-60"
+            scaleTo={0.95}
+            className="mt-3 items-center py-1"
           >
-            <Text className="text-[11px] font-medium text-ios-tertiary">
+            <Text
+              className={[
+                'text-[11px] font-medium',
+                isGlass ? 'text-white/40' : 'text-ios-tertiary',
+              ].join(' ')}
+            >
               {t('settings.system.serverUrl')}
             </Text>
-          </Pressable>
+          </PressableScale>
         </>
       }
     >
@@ -134,7 +180,12 @@ export function LoginScreen({ navigation }: RootStackScreenProps<'Login'>) {
         <TextField
           embedded
           label={t('auth.login.emailLabel')}
-          leftIcon={<MailIcon size={20} color={IOS_COLORS.secondary} />}
+          leftIcon={
+            <MailIcon
+              size={20}
+              color={isGlass ? 'rgba(255,255,255,0.6)' : IOS_COLORS.secondary}
+            />
+          }
           value={email}
           onChangeText={(value) => {
             setEmail(value);
@@ -150,7 +201,12 @@ export function LoginScreen({ navigation }: RootStackScreenProps<'Login'>) {
         <TextField
           embedded
           label={t('auth.login.passwordLabel')}
-          leftIcon={<LockIcon size={20} color={IOS_COLORS.secondary} />}
+          leftIcon={
+            <LockIcon
+              size={20}
+              color={isGlass ? 'rgba(255,255,255,0.6)' : IOS_COLORS.secondary}
+            />
+          }
           value={password}
           onChangeText={(value) => {
             setPassword(value);
@@ -172,7 +228,7 @@ export function LoginScreen({ navigation }: RootStackScreenProps<'Login'>) {
         <Text className="ml-1 mt-3 text-[13px] font-medium text-ios-red">{error}</Text>
       )}
 
-      <View className="mt-3 flex-row justify-end">
+      <View className="mt-2 flex-row justify-end">
         <TextButton
           title={t('auth.login.forgotPassword')}
           onPress={() => navigation.navigate('ForgotPassword')}
@@ -184,33 +240,37 @@ export function LoginScreen({ navigation }: RootStackScreenProps<'Login'>) {
         isLoading={isSubmitting}
         disabled={!canSubmit}
         onPress={handleLogin}
-        className="mt-3"
+        className="mt-2"
       />
 
       <View className="mt-6 flex-row items-center gap-3">
-        <View className="h-[0.5px] flex-1 bg-black/15" />
-        <Text className="text-[12.5px] text-ios-secondary">{t('common.or')}</Text>
-        <View className="h-[0.5px] flex-1 bg-black/15" />
+        <View className={['h-[0.5px] flex-1', isGlass ? 'bg-white/20' : 'bg-black/15'].join(' ')} />
+        <Text
+          className={['text-[12.5px]', isGlass ? 'text-white/50' : 'text-ios-secondary'].join(' ')}
+        >
+          {t('common.or')}
+        </Text>
+        <View className={['h-[0.5px] flex-1', isGlass ? 'bg-white/20' : 'bg-black/15'].join(' ')} />
       </View>
 
-      <Button
-        title={t('auth.login.registerNow')}
-        variant="neutral"
-        onPress={() => navigation.navigate('Register')}
-        className="mt-5"
-      />
+      <View className="mt-5 items-center">
+        <Text
+          className={[
+            'mb-[10px] text-[13px]',
+            isGlass ? 'text-white/60' : 'text-ios-secondary',
+          ].join(' ')}
+        >
+          {t('auth.login.noAccount')}
+        </Text>
+        <Button
+          title={t('auth.login.registerNow')}
+          variant={isGlass ? 'secondary' : 'neutral'}
+          onPress={() => navigation.navigate('Register')}
+        />
+      </View>
 
-      <View className="mt-8 gap-[14px]">
-        {(['one', 'two', 'three'] as const).map((key, index) => (
-          <View key={key} className="flex-row items-center gap-3">
-            <View className="h-[26px] w-[26px] items-center justify-center rounded-full bg-primary/12">
-              <Text className="text-[12px] font-bold text-primary">{index + 1}</Text>
-            </View>
-            <Text className="flex-1 text-[14px] font-medium text-ios-label/80">
-              {t(`auth.login.steps.${key}`)}
-            </Text>
-          </View>
-        ))}
+      <View className="mt-8 items-center opacity-70">
+        <LogoWordmark size={26} tagline={t('common.tagline')} />
       </View>
 
       <ServerSettingsSheet

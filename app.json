@@ -6,7 +6,9 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.unipark.mobile"
@@ -16,15 +18,11 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#f0fdf4"
       },
-      "package": "com.unipark.mobile"
+      "package": "com.unipark.mobile",
+      "versionCode": 1
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    },
-    "extra": {
-      "eas": {
-        "projectId": "unipark-plus-mobile"
-      }
     },
     "plugins": [
       "expo-status-bar",
@@ -44,6 +42,17 @@
           }
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "e75803b3-ac09-4a51-897c-80f2abddc0aa"
+      }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/e75803b3-ac09-4a51-897c-80f2abddc0aa"
+    }
   }
 }

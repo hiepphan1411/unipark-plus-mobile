@@ -1,8 +1,13 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from '../../../../core/config/i18n';
-import { IOS_COLORS } from '../../../../core/config/theme';
-import { AuthScaffold, Button, LockIcon, TextField } from '../../../../shared/ui';
+import {
+  AuthScaffold,
+  Button,
+  LockIcon,
+  TextField,
+  useMutedIconColor,
+} from '../../../../shared/ui';
 
 // ============================================================
 // Bước 2b: đặt mật khẩu ngay sau khi OTP hợp lệ.
@@ -28,6 +33,7 @@ export function RegisterPasswordStep({
   progress: { current: number; total: number; label?: string };
 }) {
   const { t } = useTranslation();
+  const iconColor = useMutedIconColor();
   const [showPassword, setShowPassword] = useState(false);
 
   return (
@@ -40,7 +46,7 @@ export function RegisterPasswordStep({
       <View className="gap-3">
         <TextField
           label={t('auth.register.password.passwordLabel')}
-          leftIcon={<LockIcon size={20} color={IOS_COLORS.secondary} />}
+          leftIcon={<LockIcon size={20} color={iconColor} />}
           value={password}
           onChangeText={(value) => onChange({ password: value })}
           placeholder="••••••••"
@@ -52,7 +58,7 @@ export function RegisterPasswordStep({
         />
         <TextField
           label={t('auth.register.password.confirmLabel')}
-          leftIcon={<LockIcon size={20} color={IOS_COLORS.secondary} />}
+          leftIcon={<LockIcon size={20} color={iconColor} />}
           value={confirmPassword}
           onChangeText={(value) => onChange({ confirmPassword: value })}
           placeholder="••••••••"

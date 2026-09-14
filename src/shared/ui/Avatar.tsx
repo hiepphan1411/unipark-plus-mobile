@@ -1,5 +1,6 @@
 import React from 'react';
 import { Text, View } from 'react-native';
+import { useTheme } from '../../core/config/theme';
 
 // ============================================================
 // Avatar chữ cái đầu – dùng ở header, thẻ người dùng, danh sách tài khoản.
@@ -27,12 +28,14 @@ export function initialsOf(nameOrEmail?: string | null): string {
 export function Avatar({
   name,
   size = 30,
-  onDark = false,
+  onDark,
 }: {
   name?: string | null;
   size?: number;
   onDark?: boolean;
 }) {
+  const { isGlass } = useTheme();
+  const dark = onDark ?? isGlass;
   const fontSize = Math.round(size * 0.4);
 
   return (
@@ -40,14 +43,14 @@ export function Avatar({
       style={{ width: size, height: size, borderRadius: size / 2 }}
       className={[
         'items-center justify-center',
-        onDark ? 'border-[0.5px] border-white/35 bg-white/[0.14]' : 'bg-primary',
+        dark ? 'border-[0.5px] border-white/35 bg-white/[0.18]' : 'bg-primary',
       ].join(' ')}
     >
       <Text
         style={{ fontSize }}
         className={[
           'font-semibold tracking-tight',
-          onDark ? 'text-white' : 'text-on-primary',
+          dark ? 'text-white' : 'text-on-primary',
         ].join(' ')}
       >
         {initialsOf(name)}

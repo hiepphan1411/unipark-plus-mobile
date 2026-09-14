@@ -1,8 +1,9 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { BlurView } from './blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme, withAlpha } from '../../core/config/theme';
+import { PressableScale } from './motion';
 
 // ============================================================
 // Primitive cho phong cách "Liquid Glass": nền tối có các vệt sáng
@@ -127,9 +128,9 @@ export function GlassAlertCard({
     return content;
   }
   return (
-    <Pressable onPress={onPress} className="active:opacity-90">
+    <PressableScale onPress={onPress} scaleTo={0.985}>
       {content}
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -143,15 +144,16 @@ export function GlassButton({
   onPress?: () => void;
 }) {
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
+      scaleTo={0.92}
       className={[
-        'items-center justify-center rounded-[23px] border-[0.5px] border-white/35 bg-white/[0.16] active:bg-white/25',
+        'items-center justify-center rounded-[23px] border-[0.5px] border-white/35 bg-white/[0.16]',
         className,
       ].join(' ')}
     >
       {children}
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -214,9 +216,11 @@ export function GlassShortcut({
   onPress?: () => void;
 }) {
   return (
-    <Pressable
+    <PressableScale
+      grow
       onPress={onPress}
-      className="min-h-[78px] flex-1 items-center justify-center gap-2 overflow-hidden rounded-[22px] border-[0.5px] border-white/25 bg-white/[0.13] active:bg-white/20"
+      scaleTo={0.93}
+      className="min-h-[78px] items-center justify-center gap-2 overflow-hidden rounded-[22px] border-[0.5px] border-white/25 bg-white/[0.13]"
     >
       {icon}
       <Text
@@ -225,6 +229,6 @@ export function GlassShortcut({
       >
         {label}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }

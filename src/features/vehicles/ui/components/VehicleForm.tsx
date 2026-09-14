@@ -1,7 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import { useTranslation } from '../../../../core/config/i18n';
-import { IOS_COLORS } from '../../../../core/config/theme';
+import { IOS_COLORS, useTheme } from '../../../../core/config/theme';
 import type { VehicleType } from '../../../../shared/models/user.model';
 import {
   BikeIcon,
@@ -48,7 +48,10 @@ export function VehicleForm({
   errors?: { plate?: string };
 }) {
   const { t } = useTranslation();
+  const { isGlass } = useTheme();
   const typeOptions = useVehicleTypeOptions();
+
+  const iconColor = isGlass ? 'rgba(255,255,255,0.6)' : IOS_COLORS.secondary;
 
   return (
     <View>
@@ -56,7 +59,7 @@ export function VehicleForm({
         <TextField
           embedded
           label={t('vehicles.form.plateLabel')}
-          leftIcon={<BikeIcon size={20} color={IOS_COLORS.secondary} />}
+          leftIcon={<BikeIcon size={20} color={iconColor} />}
           value={values.plate}
           onChangeText={(plate) => onChange({ plate: plate.toUpperCase() })}
           placeholder={t('vehicles.form.platePlaceholder')}
@@ -67,7 +70,7 @@ export function VehicleForm({
         <TextField
           embedded
           label={t('vehicles.form.brandLabel')}
-          leftIcon={<CardIcon size={20} color={IOS_COLORS.secondary} />}
+          leftIcon={<CardIcon size={20} color={iconColor} />}
           value={values.brandName}
           onChangeText={(brandName) => onChange({ brandName })}
           placeholder={t('vehicles.form.brandPlaceholder')}

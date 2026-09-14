@@ -10,7 +10,7 @@ import {
   isValidEmail,
   isValidPassword,
 } from '../../../shared/utils/format.util';
-import type { Gender, ServicePackage } from '../../../shared/models/user.model';
+import type { ServicePackage } from '../../../shared/models/user.model';
 import { OTP_LENGTH } from '../../../shared/ui';
 import {
   DEFAULT_VEHICLE_VALUES,
@@ -60,7 +60,6 @@ export function RegisterScreen({ navigation }: RootStackScreenProps<'Register'>)
 
   const [info, setInfo] = useState<RegisterInfoValues>({
     fullName: '',
-    gender: null,
     birthDate: '',
     email: '',
   });
@@ -87,9 +86,6 @@ export function RegisterScreen({ navigation }: RootStackScreenProps<'Register'>)
     if (info.fullName.trim().length < 2) {
       nextErrors.fullName = t('auth.register.errors.fullNameRequired');
     }
-    if (!info.gender) {
-      nextErrors.gender = t('auth.register.errors.genderRequired');
-    }
     if (!isoBirthDate) {
       nextErrors.birthDate = t('auth.register.errors.birthDateInvalid');
     }
@@ -98,7 +94,7 @@ export function RegisterScreen({ navigation }: RootStackScreenProps<'Register'>)
     }
 
     setFieldErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0 || !isoBirthDate || !info.gender) {
+    if (Object.keys(nextErrors).length > 0 || !isoBirthDate) {
       return;
     }
 
@@ -108,7 +104,10 @@ export function RegisterScreen({ navigation }: RootStackScreenProps<'Register'>)
       const result = await authService.startRegistration({
         email: info.email,
         fullName: info.fullName,
-        gender: info.gender as Gender,
+        // Form không hỏi giới tính nữa, nhưng StartRegistrationDto của
+        // unipark-plus-core vẫn khai @IsEnum(Gender) bắt buộc nên phải gửi kèm
+        // giá trị trung tính. Bỏ dòng này khi Backend cho phép để trống.
+        gender: 'other',
         dateOfBirth: isoBirthDate,
       });
       setMaskedEmail(result.maskedEmail);

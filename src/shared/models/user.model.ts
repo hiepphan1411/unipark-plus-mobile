@@ -168,6 +168,11 @@ export interface ParkingHistoryItem {
   checkOutAt: string | null;
   fee: number | null;
   isMonthlyPass: boolean;
+  /** Khu và ô đỗ do cổng ghi nhận; chưa có API thì để trống. */
+  zone?: string;
+  slot?: string;
+  gateIn?: string;
+  gateOut?: string;
 }
 
 export interface ReputationEvent {

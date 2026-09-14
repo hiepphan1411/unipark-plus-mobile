@@ -4,6 +4,10 @@
 // Màu nhấn (primary*) đọc từ CSS variable do ThemeProvider bơm vào runtime
 // nên đổi theme trong Cài đặt là toàn bộ app đổi theo, không cần reload.
 // Nền/chữ giữ hệ màu iOS (HIG) cố định ở mọi theme.
+//
+// LƯU Ý về độ mờ: thang `opacity` mặc định của Tailwind chỉ có bội số của 5,
+// nên `bg-primary/12` KHÔNG sinh ra CSS nào và phần tử mất luôn nền (nhìn như
+// ô trắng trên thẻ sáng). Mức lẻ phải viết dạng arbitrary: `bg-primary/[0.12]`.
 // ============================================================
 const themed = (name) => `rgb(var(${name}) / <alpha-value>)`;
 

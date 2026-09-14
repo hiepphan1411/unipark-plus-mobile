@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from '../../../../core/config/i18n';
 import { useTheme } from '../../../../core/config/theme';
 import {
+  Appear,
   Button,
   CheckIcon,
   LogoMark,
@@ -25,7 +26,7 @@ export function WelcomeIntro({
   onStart: () => void;
 }) {
   const { t } = useTranslation();
-  const { palette } = useTheme();
+  const { palette, isGlass } = useTheme();
   const insets = useSafeAreaInsets();
 
   return (
@@ -34,23 +35,55 @@ export function WelcomeIntro({
         style={{ paddingTop: insets.top + 40, paddingBottom: insets.bottom + 24 }}
         className="flex-1 px-6"
       >
-        <LogoMark size={84} />
+        <Appear index={0}>
+          <LogoMark size={84} />
+        </Appear>
 
-        <Text className="mt-7 text-[34px] font-bold leading-[38px] tracking-tighter text-ios-label">
-          {t('auth.register.welcome.heading', { name })}
-        </Text>
-        <Text className="mt-[10px] text-[15px] leading-[22px] text-ios-secondary">
-          {t('auth.register.welcome.subtitle')}
-        </Text>
+        <Appear index={1}>
+          <Text
+            className={[
+              'mt-7 text-[34px] font-bold leading-[38px] tracking-tighter',
+              isGlass ? 'text-white' : 'text-ios-label',
+            ].join(' ')}
+          >
+            {t('auth.register.welcome.heading', { name })}
+          </Text>
+          <Text
+            className={[
+              'mt-[10px] text-[15px] leading-[22px]',
+              isGlass ? 'text-white/65' : 'text-ios-secondary',
+            ].join(' ')}
+          >
+            {t('auth.register.welcome.subtitle')}
+          </Text>
+        </Appear>
 
         <View className="mt-8 gap-[14px]">
-          {completedSteps.map((step) => (
-            <View key={step} className="flex-row items-center gap-3">
-              <View className="h-[26px] w-[26px] items-center justify-center rounded-full bg-primary">
-                <CheckIcon size={14} color={palette.onPrimary} strokeWidth={3} />
+          {completedSteps.map((step, index) => (
+            <Appear key={step} index={2 + index}>
+              <View className="flex-row items-center gap-3">
+                <View
+                  className={[
+                    'h-[26px] w-[26px] items-center justify-center rounded-full',
+                    isGlass ? 'bg-white' : 'bg-primary',
+                  ].join(' ')}
+                >
+                  <CheckIcon
+                    size={14}
+                    color={isGlass ? palette.glassDeep : palette.onPrimary}
+                    strokeWidth={3}
+                  />
+                </View>
+                <Text
+                  className={[
+                    'flex-1 text-[14px] font-medium',
+                    isGlass ? 'text-white/80' : 'text-ios-label/80',
+                  ].join(' ')}
+                >
+                  {step}
+                </Text>
               </View>
-              <Text className="flex-1 text-[14px] font-medium text-ios-label/80">{step}</Text>
-            </View>
+            </Appear>
           ))}
         </View>
 

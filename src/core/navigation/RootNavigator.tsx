@@ -13,15 +13,20 @@ import { ForgotPasswordScreen } from '../../features/auth/ui/ForgotPasswordScree
 import { HomeScreen } from '../../features/home/ui/HomeScreen';
 import { ParkingHistoryScreen } from '../../features/parking-history/ui/ParkingHistoryScreen';
 import { WalletScreen } from '../../features/wallet/ui/WalletScreen';
+import { CheckoutScreen } from '../../features/wallet/ui/CheckoutScreen';
 import { ReputationScreen } from '../../features/reputation/ui/ReputationScreen';
 import { VehiclesScreen } from '../../features/vehicles/ui/VehiclesScreen';
+import { ProfileScreen } from '../../features/profile/ui/ProfileScreen';
 import { SettingsScreen } from '../../features/settings/ui/SettingsScreen';
-import { QrCodeScreen } from '../../features/qr/ui/QrCodeScreen';
+import { NfcGateScreen } from '../../features/nfc/ui/NfcGateScreen';
 
 // ============================================================
 // Điều hướng gốc: chưa đăng nhập thì ở nhánh xác thực, đã đăng nhập thì
-// vào bộ tab chính. Thanh tab là AppTabBar tự vẽ (có nút quét mã ở giữa)
-// nên đổi phong cách giao diện là thanh tab đổi theo.
+// vào bộ tab chính.
+//
+// Bộ tab luôn khai đủ 6 màn có thể gắn lên thanh dưới; AppTabBar mới là nơi
+// lọc theo lựa chọn của người dùng. Nhờ vậy đổi menu truy cập nhanh không
+// bao giờ làm gãy một lời gọi navigate nào.
 // ============================================================
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -34,18 +39,17 @@ function MainTabNavigator() {
   return (
     <Tab.Navigator
       initialRouteName={onboardingTarget ?? 'Home'}
-      screenOptions={{ headerShown: false }}
+      screenOptions={{ headerShown: false, animation: 'shift' }}
       tabBar={(props) => (
-        <AppTabBar
-          {...props}
-          onScan={() => props.navigation.navigate('QrCode' as never)}
-        />
+        <AppTabBar {...props} onScan={() => props.navigation.navigate('NfcGate' as never)} />
       )}
     >
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="ParkingHistory" component={ParkingHistoryScreen} />
       <Tab.Screen name="Wallet" component={WalletScreen} />
       <Tab.Screen name="Reputation" component={ReputationScreen} />
+      <Tab.Screen name="Vehicles" component={VehiclesScreen} />
+      <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
   );
 }
@@ -53,18 +57,30 @@ function MainTabNavigator() {
 export function RootNavigator() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const isInitializing = useAuthStore((s) => s.isInitializing);
-  const { palette } = useTheme();
+  const { palette, isGlass } = useTheme();
 
   if (isInitializing) {
     return (
-      <View className="flex-1 items-center justify-center bg-ios-bg">
-        <ActivityIndicator size="large" color={palette.primary} />
+      <View
+        className={['flex-1 items-center justify-center', isGlass ? 'bg-glass-deep' : 'bg-ios-bg'].join(
+          ' '
+        )}
+      >
+        <ActivityIndicator size="large" color={isGlass ? '#ffffff' : palette.primary} />
       </View>
     );
   }
 
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <Stack.Navigator
+      screenOptions={{
+        headerShown: false,
+        // Đẩy/kéo ngang kiểu iOS cho mọi màn con, vuốt mép trái để quay lại.
+        animation: 'slide_from_right',
+        gestureEnabled: true,
+        animationDuration: 320,
+      }}
+    >
       {!isAuthenticated ? (
         <>
           <Stack.Screen name="Login" component={LoginScreen} />
@@ -73,13 +89,17 @@ export function RootNavigator() {
         </>
       ) : (
         <>
-          <Stack.Screen name="MainTabs" component={MainTabNavigator} />
-          <Stack.Screen name="Settings" component={SettingsScreen} />
-          <Stack.Screen name="Vehicles" component={VehiclesScreen} />
           <Stack.Screen
-            name="QrCode"
-            component={QrCodeScreen}
-            options={{ presentation: 'modal' }}
+            name="MainTabs"
+            component={MainTabNavigator}
+            options={{ animation: 'fade' }}
+          />
+          <Stack.Screen name="Settings" component={SettingsScreen} />
+          <Stack.Screen name="Checkout" component={CheckoutScreen} />
+          <Stack.Screen
+            name="NfcGate"
+            component={NfcGateScreen}
+            options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
           />
         </>
       )}

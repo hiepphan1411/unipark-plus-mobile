@@ -66,13 +66,16 @@ export function LogoMark({ size = 76 }: { size?: number }) {
 
 export function LogoWordmark({
   size = 36,
-  onDark = false,
+  onDark,
   tagline,
 }: {
   size?: number;
   onDark?: boolean;
   tagline?: string;
 }) {
+  const { isGlass } = useTheme();
+  const dark = onDark ?? isGlass;
+
   return (
     <View className="flex-row items-center gap-[10px]">
       <LogoMark size={size} />
@@ -81,16 +84,17 @@ export function LogoWordmark({
           style={{ fontSize: size * 0.5 }}
           className={[
             'font-extrabold tracking-tighter',
-            onDark ? 'text-white' : 'text-ios-label',
+            dark ? 'text-white' : 'text-ios-label',
           ].join(' ')}
         >
-          UniPark<Text className="text-primary">+</Text>
+          UniPark
+          <Text className={dark ? 'text-primary-light' : 'text-primary'}>+</Text>
         </Text>
         {!!tagline && (
           <Text
             className={[
               'text-[10px] font-semibold tracking-tight',
-              onDark ? 'text-white/60' : 'text-ios-secondary',
+              dark ? 'text-white/60' : 'text-ios-secondary',
             ].join(' ')}
           >
             {tagline}

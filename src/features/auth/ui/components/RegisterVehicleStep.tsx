@@ -1,6 +1,7 @@
 import React from 'react';
 import { Text } from 'react-native';
 import { useTranslation } from '../../../../core/config/i18n';
+import { useTheme } from '../../../../core/config/theme';
 import { AuthScaffold, Button, TextButton } from '../../../../shared/ui';
 import {
   VehicleForm,
@@ -29,6 +30,7 @@ export function RegisterVehicleStep({
   progress: { current: number; total: number; label?: string };
 }) {
   const { t } = useTranslation();
+  const { isGlass } = useTheme();
 
   return (
     <AuthScaffold
@@ -54,7 +56,12 @@ export function RegisterVehicleStep({
         className="mt-5"
       />
 
-      <Text className="mt-3 px-1 text-center text-[12.5px] leading-[18px] text-ios-secondary">
+      <Text
+        className={[
+          'mt-3 px-1 text-center text-[12.5px] leading-[18px]',
+          isGlass ? 'text-white/55' : 'text-ios-secondary',
+        ].join(' ')}
+      >
         {t('vehicles.form.desc')}
       </Text>
     </AuthScaffold>
