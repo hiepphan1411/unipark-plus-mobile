@@ -41,6 +41,13 @@
             "usesCleartextTraffic": true
           }
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Cho phép UniPark+ truy cập thư viện ảnh để chọn ảnh biển số xe.",
+          "cameraPermission": "Cho phép UniPark+ dùng camera để chụp ảnh biển số xe."
+        }
       ]
     ],
     "extra": {

@@ -1,6 +1,7 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
 import { useTranslation } from '../../../../core/config/i18n';
+import { useTheme } from '../../../../core/config/theme';
 import { formatBirthDateInput, isValidEmail } from '../../../../shared/utils/format.util';
 import {
   AuthScaffold,
@@ -8,6 +9,7 @@ import {
   CalendarIcon,
   FieldGroup,
   MailIcon,
+  PressableScale,
   TextField,
   UserIcon,
   useMutedIconColor,
@@ -31,6 +33,7 @@ export function RegisterInfoStep({
   onChange,
   onSubmit,
   onBack,
+  onOpenServerSettings,
   errors,
   isSubmitting,
   progress,
@@ -39,11 +42,13 @@ export function RegisterInfoStep({
   onChange: (patch: Partial<RegisterInfoValues>) => void;
   onSubmit: () => void;
   onBack: () => void;
+  onOpenServerSettings: () => void;
   errors: Partial<Record<keyof RegisterInfoValues, string>> & { form?: string };
   isSubmitting: boolean;
   progress: { current: number; total: number; label?: string };
 }) {
   const { t } = useTranslation();
+  const { isGlass } = useTheme();
   const iconColor = useMutedIconColor();
 
   const canSubmit =
@@ -57,6 +62,22 @@ export function RegisterInfoStep({
       progress={progress}
       heading={t('auth.register.info.heading')}
       subtitle={t('auth.register.info.subtitle')}
+      footer={
+        <PressableScale
+          onPress={onOpenServerSettings}
+          scaleTo={0.95}
+          className="items-center py-1"
+        >
+          <Text
+            className={[
+              'text-[11px] font-medium',
+              isGlass ? 'text-white/40' : 'text-ios-tertiary',
+            ].join(' ')}
+          >
+            {t('settings.system.serverUrl')}
+          </Text>
+        </PressableScale>
+      }
     >
       <FieldGroup>
         <TextField

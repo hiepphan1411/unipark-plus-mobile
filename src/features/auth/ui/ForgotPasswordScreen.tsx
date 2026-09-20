@@ -4,6 +4,7 @@ import { useTranslation } from '../../../core/config/i18n';
 import type { RootStackScreenProps } from '../../../core/navigation/navigation.types';
 import { authService } from '../../../shared/services/auth.service';
 import { useAuthStore } from '../../../shared/store/auth.store';
+import { useLoadingStore } from '../../../shared/store/loading.store';
 import { getApiErrorMessage } from '../../../shared/utils/api-error.util';
 import { isValidEmail, isValidPassword } from '../../../shared/utils/format.util';
 import type { AccountSummary } from '../../../shared/models/user.model';
@@ -72,7 +73,9 @@ export function ForgotPasswordScreen({
     setIsBusy(true);
     setError('');
     try {
-      const found = await authService.lookupAccounts(email);
+      const found = await useLoadingStore
+        .getState()
+        .withLoading(() => authService.lookupAccounts(email), t('common.loading'));
       setAccounts(found);
       setSelectedRef(found.length === 1 ? found[0].accountRef : null);
       setStep('accounts');
@@ -91,7 +94,12 @@ export function ForgotPasswordScreen({
     setIsBusy(true);
     setError('');
     try {
-      const result = await authService.sendPasswordResetOtp(selectedRef);
+      const result = await useLoadingStore
+        .getState()
+        .withLoading(
+          () => authService.sendPasswordResetOtp(selectedRef),
+          t('common.loading')
+        );
       setMaskedEmail(result.maskedEmail);
       setOtp('');
       setStep('otp');
@@ -106,7 +114,13 @@ export function ForgotPasswordScreen({
     if (!selectedRef) {
       return;
     }
-    await authService.sendPasswordResetOtp(selectedRef).catch(() => undefined);
+    await useLoadingStore
+      .getState()
+      .withLoading(
+        () => authService.sendPasswordResetOtp(selectedRef),
+        t('common.loading')
+      )
+      .catch(() => undefined);
   };
 
   const handleCompleteReset = async () => {
@@ -125,11 +139,17 @@ export function ForgotPasswordScreen({
     setIsBusy(true);
     setError('');
     try {
-      const session = await authService.completePasswordReset({
-        accountRef: selectedRef,
-        otp,
-        newPassword: password,
-      });
+      const session = await useLoadingStore
+        .getState()
+        .withLoading(
+          () =>
+            authService.completePasswordReset({
+              accountRef: selectedRef,
+              otp,
+              newPassword: password,
+            }),
+          t('common.loading')
+        );
       await applySession(session);
     } catch (err) {
       setError(getApiErrorMessage(err, language));

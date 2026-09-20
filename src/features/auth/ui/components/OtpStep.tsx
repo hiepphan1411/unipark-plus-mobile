@@ -80,7 +80,15 @@ export function OtpStep({
       heading={heading ?? t('auth.otp.heading')}
       subtitle={subtitle ?? t('auth.otp.sentTo', { length: OTP_LENGTH, email })}
     >
-      <OtpInput value={otp} onChange={onChangeOtp} onComplete={onSubmit} />
+      <OtpInput
+        value={otp}
+        onChange={onChangeOtp}
+        onComplete={() => {
+          if (!isSubmitting) {
+            onSubmit();
+          }
+        }}
+      />
 
       {!!error && (
         <Text className="ml-1 mt-3 text-[13px] font-medium text-ios-red">{error}</Text>

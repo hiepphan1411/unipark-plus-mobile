@@ -405,6 +405,21 @@
       "typeLabel": "Vehicle type",
       "submit": "Save vehicle"
     },
+    "scan": {
+      "chooseAiOption": "Take a photo (AI)",
+      "chooseAiOptionDesc": "The system reads the plate from your photo, you just confirm it.",
+      "chooseManualOption": "Enter manually",
+      "takePhoto": "Take photo",
+      "pickFromLibrary": "Choose from library",
+      "submit": "Send photo",
+      "recognizing": "Recognising plate…",
+      "confirmDesc": "Check the plate the AI recognised, edit if needed, then confirm.",
+      "retake": "Retake photo",
+      "manualEntry": "Enter manually instead",
+      "permissionDeniedTitle": "Permission needed",
+      "permissionDenied": "Please allow camera/photo library access in Settings to use this feature.",
+      "failedTitle": "Could not recognise the plate, please retake a clearer photo."
+    },
     "types": {
       "motorbike": "Motorbike",
       "electricMotorbike": "Electric motorbike",

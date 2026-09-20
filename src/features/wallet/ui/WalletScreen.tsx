@@ -9,6 +9,7 @@ import {
   TOPUP_QUICK_AMOUNTS,
 } from '../../../shared/services/parking.service';
 import { useAuthStore } from '../../../shared/store/auth.store';
+import { useLoadingStore } from '../../../shared/store/loading.store';
 import { getApiErrorMessage } from '../../../shared/utils/api-error.util';
 import type { TopupResult } from '../../../shared/models/user.model';
 import { DEMO_WALLET_BALANCE } from '../../home/libs/home.demo';
@@ -93,7 +94,10 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
 
     setIsCreatingTopup(true);
     try {
-      setTopup(await paymentService.createTopup(amount));
+      const res = await useLoadingStore
+        .getState()
+        .withLoading(() => paymentService.createTopup(amount), t('common.loading'));
+      setTopup(res);
     } catch (err) {
       Alert.alert(t('common.error'), getApiErrorMessage(err, language));
     } finally {

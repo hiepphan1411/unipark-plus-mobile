@@ -112,6 +112,15 @@ export interface RegisterVehicleRequest {
   isDefault?: boolean;
 }
 
+// Kết quả nhận diện biển số từ ảnh - khớp BE PlateRecognitionResponseDto
+// (POST /vehicle-checkin/vehicles/recognize-plate). Chưa lưu gì, chỉ để hiển thị xác nhận.
+export interface PlateRecognitionResult {
+  plate: string;
+  confidence: number;
+  annotatedImage: string | null;
+  attemptsUsed: number;
+}
+
 // ------------------------------------------------------------
 // Ví & gói dịch vụ
 // ------------------------------------------------------------

@@ -5,6 +5,7 @@ import { IOS_COLORS, useTheme } from '../../../core/config/theme';
 import type { MainTabScreenProps } from '../../../core/navigation/navigation.types';
 import { vehicleService } from '../../../shared/services/parking.service';
 import { useAuthStore } from '../../../shared/store/auth.store';
+import { useLoadingStore } from '../../../shared/store/loading.store';
 import { getApiErrorMessage } from '../../../shared/utils/api-error.util';
 import { isValidPlate } from '../../../shared/utils/format.util';
 import type { Vehicle } from '../../../shared/models/user.model';
@@ -13,12 +14,15 @@ import {
   Badge,
   BikeIcon,
   Button,
+  CameraIcon,
+  CardIcon,
   CollapsibleScreen,
   EmptyState,
   Group,
   GroupTitle,
   HeaderIconButton,
   ListRow,
+  OptionCard,
   PlusIcon,
   Sheet,
 } from '../../../shared/ui';
@@ -28,6 +32,9 @@ import {
   useVehicleTypeOptions,
   type VehicleFormValues,
 } from './components/VehicleForm';
+import { MethodIcon, PlateScanFlow } from './components/PlateScanFlow';
+
+type AddVehicleMethod = 'choose' | 'scan' | 'manual';
 
 // ============================================================
 // Xe của tôi: danh sách xe đã khai báo, thêm xe mới, đặt xe mặc định
@@ -39,10 +46,12 @@ export function VehiclesScreen({}: MainTabScreenProps<'Vehicles'>) {
   const { palette, isGlass } = useTheme();
   const isBypassMode = useAuthStore((s) => s.isBypassMode);
   const typeOptions = useVehicleTypeOptions();
+  const iconColor = isGlass ? '#ffffff' : palette.primary;
 
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [addMethod, setAddMethod] = useState<AddVehicleMethod>('choose');
   const [form, setForm] = useState<VehicleFormValues>(DEFAULT_VEHICLE_VALUES);
   const [formError, setFormError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
@@ -72,27 +81,28 @@ export function VehiclesScreen({}: MainTabScreenProps<'Vehicles'>) {
   const openForm = () => {
     setForm(DEFAULT_VEHICLE_VALUES);
     setFormError('');
+    setAddMethod('choose');
     setSheetOpen(true);
   };
 
-  const handleSave = async () => {
-    if (!isValidPlate(form.plate)) {
-      setFormError(
-        form.plate.trim() ? t('vehicles.errors.plateInvalid') : t('vehicles.errors.plateRequired')
-      );
-      return;
-    }
-
+  const saveVehicle = async (values: VehicleFormValues) => {
     setIsSaving(true);
     setFormError('');
     try {
-      const created = await vehicleService.registerVehicle({
-        plate: form.plate,
-        vehicleType: form.vehicleType,
-        brandName: form.brandName || undefined,
-      });
+      const created = await useLoadingStore
+        .getState()
+        .withLoading(
+          () =>
+            vehicleService.registerVehicle({
+              plate: values.plate,
+              vehicleType: values.vehicleType,
+              brandName: values.brandName || undefined,
+            }),
+          t('common.loading')
+        );
       setSheetOpen(false);
       setForm(DEFAULT_VEHICLE_VALUES);
+      setAddMethod('choose');
       await load();
       Alert.alert(t('common.success'), t('vehicles.addSuccess', { plate: created.plate }));
     } catch (err) {
@@ -102,9 +112,21 @@ export function VehiclesScreen({}: MainTabScreenProps<'Vehicles'>) {
     }
   };
 
+  const handleManualSave = () => {
+    if (!isValidPlate(form.plate)) {
+      setFormError(
+        form.plate.trim() ? t('vehicles.errors.plateInvalid') : t('vehicles.errors.plateRequired')
+      );
+      return;
+    }
+    void saveVehicle(form);
+  };
+
   const handleSetDefault = async (vehicle: Vehicle) => {
     try {
-      await vehicleService.setDefaultVehicle(vehicle.id);
+      await useLoadingStore
+        .getState()
+        .withLoading(() => vehicleService.setDefaultVehicle(vehicle.id), t('common.loading'));
       await load();
     } catch (err) {
       Alert.alert(t('common.error'), getApiErrorMessage(err, language));
@@ -119,7 +141,9 @@ export function VehiclesScreen({}: MainTabScreenProps<'Vehicles'>) {
         style: 'destructive',
         onPress: async () => {
           try {
-            await vehicleService.removeVehicle(vehicle.id);
+            await useLoadingStore
+              .getState()
+              .withLoading(() => vehicleService.removeVehicle(vehicle.id), t('common.loading'));
             await load();
           } catch (err) {
             Alert.alert(t('common.error'), getApiErrorMessage(err, language));
@@ -238,22 +262,59 @@ export function VehiclesScreen({}: MainTabScreenProps<'Vehicles'>) {
         title={t('vehicles.form.title')}
         description={t('vehicles.form.desc')}
         footer={
-          <Button
-            title={t('vehicles.form.submit')}
-            isLoading={isSaving}
-            disabled={!form.plate.trim()}
-            onPress={handleSave}
-          />
+          addMethod === 'manual' ? (
+            <Button
+              title={t('vehicles.form.submit')}
+              isLoading={isSaving}
+              disabled={!form.plate.trim()}
+              onPress={handleManualSave}
+            />
+          ) : undefined
         }
       >
-        <VehicleForm
-          values={form}
-          onChange={(patch) => {
-            setForm((current) => ({ ...current, ...patch }));
-            setFormError('');
-          }}
-          errors={{ plate: formError }}
-        />
+        {addMethod === 'choose' && (
+          <View className="gap-3">
+            <OptionCard
+              title={t('vehicles.scan.chooseAiOption')}
+              subtitle={t('vehicles.scan.chooseAiOptionDesc')}
+              leading={
+                <MethodIcon>
+                  <CameraIcon size={19} color={iconColor} strokeWidth={2} />
+                </MethodIcon>
+              }
+              onPress={() => setAddMethod('scan')}
+            />
+            <OptionCard
+              title={t('vehicles.scan.chooseManualOption')}
+              leading={
+                <MethodIcon>
+                  <CardIcon size={19} color={iconColor} strokeWidth={2} />
+                </MethodIcon>
+              }
+              onPress={() => setAddMethod('manual')}
+            />
+          </View>
+        )}
+
+        {addMethod === 'scan' && (
+          <PlateScanFlow
+            onConfirmed={saveVehicle}
+            onManualFallback={() => setAddMethod('manual')}
+            isSaving={isSaving}
+            saveError={formError}
+          />
+        )}
+
+        {addMethod === 'manual' && (
+          <VehicleForm
+            values={form}
+            onChange={(patch) => {
+              setForm((current) => ({ ...current, ...patch }));
+              setFormError('');
+            }}
+            errors={{ plate: formError }}
+          />
+        )}
       </Sheet>
     </CollapsibleScreen>
   );

@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
-import type { PressableProps } from 'react-native';
+import type { GestureResponderEvent, PressableProps } from 'react-native';
 import { useTheme } from '../../core/config/theme';
+import { useLoadingStore } from '../store/loading.store';
 import { PressableScale } from './motion';
 
 // ============================================================
@@ -125,13 +126,25 @@ export function Button({
   fullWidth = true,
   disabled,
   className = '',
+  onPress,
   ...pressableProps
 }: ButtonProps) {
   const { palette, isGlass } = useTheme();
-  const isDisabled = disabled || isLoading;
+  const isGlobalLoading = useLoadingStore((s) => s.isLoading);
+  const isDisabled = disabled || isLoading || isGlobalLoading;
+  const lastPressRef = useRef(0);
 
   const containerClass = isGlass ? DARK_CONTAINER[variant] : LIGHT_CONTAINER[variant];
   const textClass = isGlass ? DARK_TEXT[variant] : LIGHT_TEXT[variant];
+
+  const handlePress = (e: GestureResponderEvent) => {
+    const now = Date.now();
+    if (now - lastPressRef.current < 500) {
+      return;
+    }
+    lastPressRef.current = now;
+    onPress?.(e);
+  };
 
   return (
     <PressableScale
@@ -149,6 +162,7 @@ export function Button({
       ]
         .filter(Boolean)
         .join(' ')}
+      onPress={handlePress}
       {...pressableProps}
     >
       {isLoading ? (
@@ -178,11 +192,17 @@ export function TextButton({
   title,
   tone = 'primary',
   className = '',
+  disabled,
+  onPress,
   ...pressableProps
 }: Omit<ButtonProps, 'variant' | 'size' | 'isLoading' | 'fullWidth'> & {
   tone?: 'primary' | 'muted' | 'danger' | 'onGlass';
+  disabled?: boolean;
 }) {
   const { isGlass } = useTheme();
+  const isGlobalLoading = useLoadingStore((s) => s.isLoading);
+  const isDisabled = disabled || isGlobalLoading;
+  const lastPressRef = useRef(0);
 
   const toneClass =
     tone === 'muted'
@@ -195,12 +215,23 @@ export function TextButton({
           ? 'text-primary-light'
           : 'text-primary';
 
+  const handlePress = (e: GestureResponderEvent) => {
+    const now = Date.now();
+    if (now - lastPressRef.current < 500) {
+      return;
+    }
+    lastPressRef.current = now;
+    onPress?.(e);
+  };
+
   return (
     <PressableScale
       accessibilityRole="button"
+      disabled={isDisabled}
       scaleTo={0.94}
       dimTo={0.6}
-      className={['py-2', className].filter(Boolean).join(' ')}
+      className={['py-2', isDisabled ? 'opacity-40' : '', className].filter(Boolean).join(' ')}
+      onPress={handlePress}
       {...pressableProps}
     >
       <View>
@@ -211,3 +242,4 @@ export function TextButton({
     </PressableScale>
   );
 }
+

@@ -405,6 +405,21 @@
       "typeLabel": "Loại phương tiện",
       "submit": "Lưu phương tiện"
     },
+    "scan": {
+      "chooseAiOption": "Chụp ảnh biển số (AI)",
+      "chooseAiOptionDesc": "Hệ thống tự nhận diện biển số từ ảnh, bạn chỉ cần xác nhận lại.",
+      "chooseManualOption": "Nhập tay",
+      "takePhoto": "Chụp ảnh",
+      "pickFromLibrary": "Chọn từ thư viện",
+      "submit": "Gửi ảnh",
+      "recognizing": "Đang nhận diện biển số…",
+      "confirmDesc": "Kiểm tra lại biển số AI nhận diện được, sửa nếu cần rồi xác nhận.",
+      "retake": "Chụp lại",
+      "manualEntry": "Nhập tay thay vì chụp ảnh",
+      "permissionDeniedTitle": "Chưa được cấp quyền",
+      "permissionDenied": "Vui lòng cấp quyền camera/thư viện ảnh trong Cài đặt để dùng tính năng này.",
+      "failedTitle": "Không nhận diện được biển số, vui lòng chụp lại ảnh rõ nét hơn."
+    },
     "types": {
       "motorbike": "Xe máy",
       "electricMotorbike": "Xe máy điện",

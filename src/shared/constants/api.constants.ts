@@ -1,28 +1,85 @@
+import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-// Key lưu cấu hình IP Backend tùy chỉnh trong Storage
 export const CUSTOM_API_URL_STORAGE_KEY = '@unipark_custom_backend_url';
 
-// Dynamic Backend URL resolver tùy thuộc platform & IP mạng máy chủ
+const BACKEND_PORT = '3000';
+
+function normalizeBaseUrl(url: string): string {
+  return url.trim().replace(/\/+$/, '');
+}
+
+function getEnvBackendUrl(): string | null {
+  const configuredUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
+  return configuredUrl ? normalizeBaseUrl(configuredUrl) : null;
+}
+
+function extractHostFromExpoHostUri(hostUri: string): string | null {
+  const withoutProtocol = hostUri.trim().replace(/^(exp|http|https):\/\//, '');
+  const host = withoutProtocol.split('/')[0]?.split(':')[0]?.trim();
+  return host || null;
+}
+
+function getExpoDevBackendUrl(): string | null {
+  const hostUri = Constants.expoConfig?.hostUri;
+  if (!hostUri) {
+    return null;
+  }
+
+  const host = extractHostFromExpoHostUri(hostUri);
+  if (!host) {
+    return null;
+  }
+
+  // On native devices, localhost points back to the phone/emulator, not the dev PC.
+  if (Platform.OS !== 'web' && (host === 'localhost' || host === '127.0.0.1')) {
+    return null;
+  }
+
+  return `http://${host}:${BACKEND_PORT}`;
+}
+
+function getLanFallbackBackendUrl(): string | null {
+  const lanIp = process.env.EXPO_PUBLIC_DEFAULT_LAN_IP?.trim();
+  if (!lanIp) {
+    return null;
+  }
+
+  if (lanIp.startsWith('http://') || lanIp.startsWith('https://')) {
+    return normalizeBaseUrl(lanIp);
+  }
+
+  return `http://${lanIp}:${BACKEND_PORT}`;
+}
+
 export function getDefaultBackendUrl(): string {
-  // Nếu có biến môi trường EXPO_PUBLIC_API_URL chỉ định sẵn
-  if (process.env.EXPO_PUBLIC_API_URL && !process.env.EXPO_PUBLIC_API_URL.includes('localhost')) {
-    return process.env.EXPO_PUBLIC_API_URL;
+  const envUrl = getEnvBackendUrl();
+  if (envUrl) {
+    return envUrl;
+  }
+
+  const expoDevUrl = getExpoDevBackendUrl();
+  if (expoDevUrl) {
+    return expoDevUrl;
+  }
+
+  const lanFallbackUrl = getLanFallbackBackendUrl();
+  if (lanFallbackUrl) {
+    return lanFallbackUrl;
   }
 
   if (Platform.OS === 'web' && typeof window !== 'undefined' && window.location) {
     const hostname = window.location.hostname || 'localhost';
-    return `http://${hostname}:3000`;
+    return `http://${hostname}:${BACKEND_PORT}`;
   }
 
   if (Platform.OS === 'android') {
-    // Android emulator dùng 10.0.2.2 để gọi localhost máy host
-    return 'http://10.0.2.2:3000';
+    // Android emulator uses 10.0.2.2 to reach the host machine.
+    return `http://10.0.2.2:${BACKEND_PORT}`;
   }
 
-  // iOS Simulator hoặc thiết bị thật
-  return 'http://localhost:3000';
+  return `http://localhost:${BACKEND_PORT}`;
 }
 
 let activeBaseUrl = getDefaultBackendUrl();
@@ -32,21 +89,19 @@ export function getActiveBaseUrl(): string {
 }
 
 export function setActiveBaseUrl(newUrl: string): void {
-  activeBaseUrl = newUrl.replace(/\/$/, '');
+  activeBaseUrl = normalizeBaseUrl(newUrl);
   AsyncStorage.setItem(CUSTOM_API_URL_STORAGE_KEY, activeBaseUrl).catch(() => {});
 }
 
-// Khôi phục URL tùy chỉnh từ Storage khi khởi động
 AsyncStorage.getItem(CUSTOM_API_URL_STORAGE_KEY)
   .then((savedUrl) => {
     if (savedUrl) {
-      activeBaseUrl = savedUrl.replace(/\/$/, '');
+      activeBaseUrl = normalizeBaseUrl(savedUrl);
     }
   })
   .catch(() => {});
 
 export const API_ENDPOINTS = {
-  // Auth cơ bản
   LOGIN: '/auth/login',
   LOGIN_VERIFY_DEVICE_OTP: '/auth/login/verify-device-otp',
   REFRESH_TOKEN: '/auth/refresh',
@@ -55,27 +110,23 @@ export const API_ENDPOINTS = {
   CHANGE_PASSWORD: '/auth/change-password',
   TRUSTED_DEVICES: '/auth/trusted-devices',
 
-  // Quên mật khẩu (tìm tài khoản -> gửi OTP -> đổi mật khẩu & đăng nhập)
   ACCOUNT_LOOKUP: '/auth/account-lookup',
   PASSWORD_RESET_SEND_OTP: '/auth/password-reset/send-otp',
   PASSWORD_RESET_COMPLETE: '/auth/password-reset/complete',
 
-  // Đăng ký nhiều bước
   REGISTRATION_START: '/auth/registration/start',
   REGISTRATION_VERIFY_OTP: '/auth/registration/verify-otp',
   REGISTRATION_COMPLETE: '/auth/registration/complete',
   RESEND_VERIFICATION_OTP: '/auth/resend-verification-otp',
 
-  // Phương tiện của tôi
   MY_VEHICLES: '/vehicle-checkin/vehicles',
+  RECOGNIZE_PLATE: '/vehicle-checkin/vehicles/recognize-plate',
 
-  // Ví & gói dịch vụ
   WALLET: '/payment/wallet',
   PACKAGES: '/payment/packages',
   TOPUP: '/payment/topup',
   TRANSACTIONS: '/payment/transactions',
 
-  // Uy tín
   REPUTATION: '/reputation',
 } as const;
 

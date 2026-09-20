@@ -4,6 +4,7 @@ import type { RootStackScreenProps } from '../../../core/navigation/navigation.t
 import { authService } from '../../../shared/services/auth.service';
 import { paymentService, vehicleService } from '../../../shared/services/parking.service';
 import { useAuthStore } from '../../../shared/store/auth.store';
+import { useLoadingStore } from '../../../shared/store/loading.store';
 import { getApiErrorMessage, isHttpStatus } from '../../../shared/utils/api-error.util';
 import {
   birthDateToIso,
@@ -21,6 +22,7 @@ import { RegisterInfoStep, type RegisterInfoValues } from './components/Register
 import { RegisterOfferStep } from './components/RegisterOfferStep';
 import { RegisterPasswordStep } from './components/RegisterPasswordStep';
 import { RegisterVehicleStep } from './components/RegisterVehicleStep';
+import { ServerSettingsSheet } from './components/ServerSettingsSheet';
 import { WelcomeIntro } from './components/WelcomeIntro';
 
 // ============================================================
@@ -54,6 +56,7 @@ export function RegisterScreen({ navigation }: RootStackScreenProps<'Register'>)
   const [step, setStep] = useState<Step>('info');
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState('');
+  const [serverSheetOpen, setServerSheetOpen] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<
     Partial<Record<keyof RegisterInfoValues, string>>
   >({});
@@ -101,15 +104,18 @@ export function RegisterScreen({ navigation }: RootStackScreenProps<'Register'>)
     setIsBusy(true);
     setError('');
     try {
-      const result = await authService.startRegistration({
-        email: info.email,
-        fullName: info.fullName,
-        // Form không hỏi giới tính nữa, nhưng StartRegistrationDto của
-        // unipark-plus-core vẫn khai @IsEnum(Gender) bắt buộc nên phải gửi kèm
-        // giá trị trung tính. Bỏ dòng này khi Backend cho phép để trống.
-        gender: 'other',
-        dateOfBirth: isoBirthDate,
-      });
+      const result = await useLoadingStore
+        .getState()
+        .withLoading(
+          () =>
+            authService.startRegistration({
+              email: info.email,
+              fullName: info.fullName,
+              gender: 'other',
+              dateOfBirth: isoBirthDate,
+            }),
+          t('common.loading')
+        );
       setMaskedEmail(result.maskedEmail);
       setOtp('');
       setStep('otp');
@@ -126,6 +132,9 @@ export function RegisterScreen({ navigation }: RootStackScreenProps<'Register'>)
 
   // --- Bước 2a: OTP ---
   const handleVerifyOtp = async () => {
+    if (isBusy) {
+      return;
+    }
     if (otp.length !== OTP_LENGTH) {
       setError(t('auth.otp.errors.incomplete', { length: OTP_LENGTH }));
       return;
@@ -134,7 +143,12 @@ export function RegisterScreen({ navigation }: RootStackScreenProps<'Register'>)
     setIsBusy(true);
     setError('');
     try {
-      const token = await authService.verifyRegistrationOtp(info.email, otp);
+      const token = await useLoadingStore
+        .getState()
+        .withLoading(
+          () => authService.verifyRegistrationOtp(info.email, otp),
+          t('common.loading')
+        );
       setRegistrationToken(token);
       setStep('password');
     } catch (err) {
@@ -158,10 +172,16 @@ export function RegisterScreen({ navigation }: RootStackScreenProps<'Register'>)
     setIsBusy(true);
     setError('');
     try {
-      const session = await authService.completeRegistration({
-        registrationToken,
-        password,
-      });
+      const session = await useLoadingStore
+        .getState()
+        .withLoading(
+          () =>
+            authService.completeRegistration({
+              registrationToken,
+              password,
+            }),
+          t('common.loading')
+        );
       // activate=false: giữ màn đăng ký để đi tiếp bước 3 và 4.
       await applySession(session, false);
       void loadPackages();
@@ -182,15 +202,21 @@ export function RegisterScreen({ navigation }: RootStackScreenProps<'Register'>)
   };
 
   // --- Bước 3: khai báo xe ---
-  const handleAddVehicle = async () => {
+  const saveVehicle = async (input: VehicleFormValues) => {
     setIsBusy(true);
     setError('');
     try {
-      await vehicleService.registerVehicle({
-        plate: vehicle.plate,
-        vehicleType: vehicle.vehicleType,
-        brandName: vehicle.brandName || undefined,
-      });
+      await useLoadingStore
+        .getState()
+        .withLoading(
+          () =>
+            vehicleService.registerVehicle({
+              plate: input.plate,
+              vehicleType: input.vehicleType,
+              brandName: input.brandName || undefined,
+            }),
+          t('common.loading')
+        );
       setAddedVehicle(true);
       setStep('offer');
     } catch (err) {
@@ -199,6 +225,8 @@ export function RegisterScreen({ navigation }: RootStackScreenProps<'Register'>)
       setIsBusy(false);
     }
   };
+
+  const handleAddVehicle = () => void saveVehicle(vehicle);
 
   // --- Bước 4 -> màn chào mừng ---
   const handleChooseOffer = () => {
@@ -220,19 +248,26 @@ export function RegisterScreen({ navigation }: RootStackScreenProps<'Register'>)
   switch (step) {
     case 'info':
       return (
-        <RegisterInfoStep
-          values={info}
-          onChange={(patch) => {
-            setInfo((current) => ({ ...current, ...patch }));
-            setFieldErrors({});
-            setError('');
-          }}
-          onSubmit={handleStartRegistration}
-          onBack={() => navigation.goBack()}
-          errors={{ ...fieldErrors, form: error }}
-          isSubmitting={isBusy}
-          progress={progress(1)}
-        />
+        <>
+          <RegisterInfoStep
+            values={info}
+            onChange={(patch) => {
+              setInfo((current) => ({ ...current, ...patch }));
+              setFieldErrors({});
+              setError('');
+            }}
+            onSubmit={handleStartRegistration}
+            onBack={() => navigation.goBack()}
+            onOpenServerSettings={() => setServerSheetOpen(true)}
+            errors={{ ...fieldErrors, form: error }}
+            isSubmitting={isBusy}
+            progress={progress(1)}
+          />
+          <ServerSettingsSheet
+            visible={serverSheetOpen}
+            onClose={() => setServerSheetOpen(false)}
+          />
+        </>
       );
 
     case 'otp':
@@ -286,6 +321,7 @@ export function RegisterScreen({ navigation }: RootStackScreenProps<'Register'>)
             setError('');
           }}
           onSubmit={handleAddVehicle}
+          onSubmitScanned={saveVehicle}
           onSkip={() => setStep('offer')}
           error={error}
           isSubmitting={isBusy}

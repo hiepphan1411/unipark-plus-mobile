@@ -255,6 +255,32 @@ export const CardIcon = ({
   </Frame>
 );
 
+export const CameraIcon = ({
+  size,
+  color = "#fff",
+  strokeWidth = 2,
+}: IconProps) => (
+  <Frame size={size}>
+    <Path
+      d="M4 8h2.5l1.2-2h8.6l1.2 2H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"
+      {...stroke(color, strokeWidth)}
+    />
+    <Circle cx="12" cy="13" r="3.3" {...stroke(color, strokeWidth)} />
+  </Frame>
+);
+
+export const ImageIcon = ({
+  size,
+  color = "#fff",
+  strokeWidth = 2,
+}: IconProps) => (
+  <Frame size={size}>
+    <Rect x="3" y="4" width="18" height="16" rx="2.5" {...stroke(color, strokeWidth)} />
+    <Circle cx="9" cy="10" r="1.6" {...stroke(color, strokeWidth)} />
+    <Path d="m5 18 5.2-5.5a1.6 1.6 0 0 1 2.3-.05L15 15.5m2-2 1.6-1.7a1.6 1.6 0 0 1 2.3 0L21 12" {...stroke(color, strokeWidth)} />
+  </Frame>
+);
+
 export const PinIcon = ({
   size,
   color = "#fff",

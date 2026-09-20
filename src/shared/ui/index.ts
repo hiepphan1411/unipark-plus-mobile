@@ -62,3 +62,5 @@ export {
 export { useMutedIconColor } from './tint';
 export { LogoMark, LogoWordmark } from './Logo';
 export { AppTabBar } from './TabBar';
+export { LoadingOverlay } from './LoadingOverlay';
+

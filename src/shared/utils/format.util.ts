@@ -13,10 +13,12 @@ export function isValidPassword(password: string): boolean {
   return password.length >= MIN_PASSWORD_LENGTH;
 }
 
-/** Biển số Việt Nam: 2 số + 1-2 chữ/số + 4-5 số, chấp nhận dấu '-' và '.'. */
+/** Biển số Việt Nam: hỗ trợ cả xe máy và ô tô (29-Y3036.58, 29-Y3-036.58, 59F1-987.65, 30A-123.45...). */
 export function isValidPlate(plate: string): boolean {
-  return /^[0-9]{2}[A-Z]{1,2}[0-9]?-?[0-9]{3}\.?[0-9]{2}$/.test(
-    plate.trim().toUpperCase().replace(/\s+/g, '')
+  const cleaned = plate.trim().toUpperCase().replace(/\s+/g, '');
+  return (
+    /^[0-9]{2}-?[A-Z]{1,2}[0-9]?-?[0-9]{3,4}\.?[0-9]{2}$/.test(cleaned) ||
+    /^[0-9]{2}[A-Z]{1,2}-?[0-9]{4,5}$/.test(cleaned)
   );
 }
 

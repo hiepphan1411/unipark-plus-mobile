@@ -9,6 +9,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider, useSettingsStore } from './config/theme';
 import { useAuthStore } from '../shared/store/auth.store';
 import { RootNavigator } from './navigation/RootNavigator';
+import { LoadingOverlay } from '../shared/ui';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -41,6 +42,7 @@ export default function App() {
           <NavigationContainer>
             <RootNavigator />
           </NavigationContainer>
+          <LoadingOverlay />
         </ThemeProvider>
       </QueryClientProvider>
     </SafeAreaProvider>

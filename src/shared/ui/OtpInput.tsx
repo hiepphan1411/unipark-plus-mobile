@@ -31,11 +31,18 @@ export function OtpInput({
   const { isGlass } = useTheme();
   const dark = onDark ?? isGlass;
 
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
+  const lastSubmittedRef = useRef<string>('');
+
   useEffect(() => {
-    if (value.length === length) {
-      onComplete?.(value);
+    if (value.length === length && lastSubmittedRef.current !== value) {
+      lastSubmittedRef.current = value;
+      onCompleteRef.current?.(value);
+    } else if (value.length < length) {
+      lastSubmittedRef.current = '';
     }
-  }, [value, length, onComplete]);
+  }, [value, length]);
 
   const handleChange = (text: string) => {
     onChange(text.replace(/\D/g, '').slice(0, length));

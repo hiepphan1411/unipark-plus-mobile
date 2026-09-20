@@ -4,6 +4,7 @@ import { useTranslation } from '../../../core/config/i18n';
 import { IOS_COLORS, useTheme } from '../../../core/config/theme';
 import type { RootStackScreenProps } from '../../../core/navigation/navigation.types';
 import { useAuthStore } from '../../../shared/store/auth.store';
+import { useLoadingStore } from '../../../shared/store/loading.store';
 import { authService } from '../../../shared/services/auth.service';
 import { getApiErrorMessage } from '../../../shared/utils/api-error.util';
 import { isValidEmail } from '../../../shared/utils/format.util';
@@ -71,7 +72,9 @@ export function LoginScreen({ navigation }: RootStackScreenProps<'Login'>) {
     }
 
     try {
-      const result = await login(email, password);
+      const result = await useLoadingStore
+        .getState()
+        .withLoading(() => login(email, password), t('common.loading'));
       if (result.status === 'NEW_DEVICE_OTP_REQUIRED') {
         setLoginSessionId(result.loginSessionId);
         setOtp('');
@@ -84,6 +87,9 @@ export function LoginScreen({ navigation }: RootStackScreenProps<'Login'>) {
   };
 
   const handleVerifyOtp = async () => {
+    if (isVerifying) {
+      return;
+    }
     if (otp.length !== OTP_LENGTH) {
       setError(t('auth.otp.errors.incomplete', { length: OTP_LENGTH }));
       return;
@@ -92,7 +98,12 @@ export function LoginScreen({ navigation }: RootStackScreenProps<'Login'>) {
     setIsVerifying(true);
     setError('');
     try {
-      const session = await authService.verifyDeviceOtp(loginSessionId, otp);
+      const session = await useLoadingStore
+        .getState()
+        .withLoading(
+          () => authService.verifyDeviceOtp(loginSessionId, otp),
+          t('common.loading')
+        );
       await applySession(session);
     } catch (err) {
       setError(getApiErrorMessage(err, language));
