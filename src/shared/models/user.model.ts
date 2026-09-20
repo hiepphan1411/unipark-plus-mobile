@@ -47,9 +47,16 @@ export interface AuthSession {
 
 export interface AccountSummary {
   accountRef: string;
-  fullName: string | null;
+  email: string;
   maskedEmail: string;
-  role: UserRole;
+  fullName: string | null;
+  role: string;
+}
+
+export interface TrustedDevice {
+  id: number;
+  deviceName: string | null;
+  lastUsedAt: string;
   createdAt: string;
 }
 

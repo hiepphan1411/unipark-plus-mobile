@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { useAuthStore } from '../../../shared/store/auth.store';
 import {
   parseMoney,
@@ -39,6 +40,7 @@ export function useHomeData() {
 
   const [walletBalance, setWalletBalance] = useState(DEMO_WALLET_BALANCE);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [currentSession, setCurrentSession] = useState<any | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const load = useCallback(async () => {
@@ -47,9 +49,10 @@ export function useHomeData() {
     }
 
     // Mỗi nguồn hỏng thì chỉ khối đó giữ giá trị cũ, không làm trắng cả trang chủ.
-    const [wallet, myVehicles] = await Promise.all([
+    const [wallet, myVehicles, sessionData] = await Promise.all([
       paymentService.getWallet().catch(() => null),
       vehicleService.listMyVehicles().catch(() => null),
+      vehicleService.getCurrentSession().catch(() => null),
     ]);
 
     if (wallet) {
@@ -58,11 +61,16 @@ export function useHomeData() {
     if (myVehicles) {
       setVehicles(myVehicles);
     }
+    if (sessionData !== undefined) { // allow null to clear session if no active session
+      setCurrentSession(sessionData);
+    }
   }, [isBypassMode]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load])
+  );
 
   const refresh = useCallback(async () => {
     setIsRefreshing(true);
@@ -83,11 +91,20 @@ export function useHomeData() {
     reminders: DEMO_METRICS.reminders,
     rfidCards: DEMO_METRICS.rfidCards,
     vehicles,
-    // Chưa có API phiên đỗ: hiện phiên mẫu theo xe mặc định, chưa khai xe thì để trống.
-    session: defaultVehicle
-      ? { ...DEMO_SESSION, plate: defaultVehicle.plate }
+    session: currentSession
+      ? {
+          plate: currentSession.entryPlate,
+          slot: 'A12',
+          zone: 'Khu A',
+          gate: 'Cổng 1',
+          checkInTime: currentSession.entryTime,
+          durationMinutes: Math.floor((new Date().getTime() - new Date(currentSession.entryTime).getTime()) / 60000),
+          estimatedFee: currentSession.feeToBePaid ?? 0,
+        }
       : isBypassMode
-        ? DEMO_SESSION
+        ? defaultVehicle
+          ? { ...DEMO_SESSION, plate: defaultVehicle.plate }
+          : DEMO_SESSION
         : null,
     zones: DEMO_ZONES,
     attention: DEMO_ATTENTION,

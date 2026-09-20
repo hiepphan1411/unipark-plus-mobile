@@ -162,13 +162,13 @@ export function SettingsScreen({ navigation }: RootStackScreenProps<'Settings'>)
               tint={IOS_COLORS.orange}
               icon={<LockIcon size={17} color="#ffffff" strokeWidth={2.1} />}
               title={t('settings.account.changePassword')}
-              onPress={notifyComingSoon}
+              onPress={() => navigation.navigate('ChangePassword')}
             />
             <ListRow
               tint={IOS_COLORS.indigo}
               icon={<ShieldIcon size={17} color="#ffffff" strokeWidth={2.1} />}
               title={t('settings.account.devices')}
-              onPress={notifyComingSoon}
+              onPress={() => navigation.navigate('TrustedDevices')}
             />
             <ListRow
               tint={IOS_COLORS.red}

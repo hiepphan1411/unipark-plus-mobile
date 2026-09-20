@@ -31,14 +31,14 @@ export function OtpInput({
   const { isGlass } = useTheme();
   const dark = onDark ?? isGlass;
 
-  useEffect(() => {
-    if (value.length === length) {
-      onComplete?.(value);
-    }
-  }, [value, length, onComplete]);
-
   const handleChange = (text: string) => {
-    onChange(text.replace(/\D/g, '').slice(0, length));
+    const newVal = text.replace(/\D/g, '').slice(0, length);
+    onChange(newVal);
+    
+    // Gửi tự động khi đủ số thay vì dùng useEffect (tránh vòng lặp re-render)
+    if (newVal.length === length && value.length !== length) {
+      onComplete?.(newVal);
+    }
   };
 
   return (

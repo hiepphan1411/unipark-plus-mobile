@@ -36,6 +36,18 @@ export const vehicleService = {
   async removeVehicle(vehicleId: number): Promise<void> {
     await http.delete(`${API_ENDPOINTS.MY_VEHICLES}/${vehicleId}`);
   },
+
+  async getCurrentSession(): Promise<any | null> {
+    const res = await http.get(API_ENDPOINTS.SESSION_CURRENT);
+    return res.data;
+  },
+
+  async getSessionHistory(page: number = 1, limit: number = 10): Promise<any> {
+    const res = await http.get(API_ENDPOINTS.SESSION_HISTORY, {
+      params: { page, limit },
+    });
+    return res.data;
+  },
 };
 
 /** Giới hạn nạp tiền của Backend (payment.constants.ts). */
@@ -61,6 +73,10 @@ export const paymentService = {
 
   async purchasePackage(packageId: number): Promise<void> {
     await http.post(`${API_ENDPOINTS.PACKAGES}/${packageId}/purchase`);
+  },
+
+  async simulateTopupWebhook(referenceCode: string): Promise<void> {
+    await http.post('/payment/dev/simulate-topup', { referenceCode });
   },
 };
 

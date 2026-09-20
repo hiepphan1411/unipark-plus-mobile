@@ -11,6 +11,9 @@ import {
 import { formatCurrency, useTranslation } from '../../../core/config/i18n';
 import { IOS_COLORS, useTheme } from '../../../core/config/theme';
 import type { Language } from '../../../core/config/i18n';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { notificationApi } from '../api/notification.api';
+import { useAuthStore } from '../../../shared/store/auth.store';
 import {
   Animated,
   BellIcon,
@@ -29,7 +32,6 @@ import {
   ArrowDownLeftIcon,
 } from '../../../shared/ui';
 import type { AppNotification, NotificationTone } from '../libs/notifications.demo';
-import { DEMO_NOTIFICATIONS } from '../libs/notifications.demo';
 
 // ============================================================
 // Trung tâm thông báo: bảng nổi thả xuống từ nút chuông trên header.
@@ -110,7 +112,7 @@ export function NotificationCenter({
   const insets = useSafeAreaInsets();
 
   const [mounted, setMounted] = useState(visible);
-  const [filter, setFilter] = useState<'all' | 'unread'>('all');
+  const [filter, setFilter] = useState<'all' | 'unread'>('unread');
   const progress = useSharedValue(0);
 
   useEffect(() => {
@@ -399,17 +401,42 @@ function ListFooterRule({ count }: { count: number }) {
 
 /** Trạng thái thông báo tách riêng để trang chủ và header dùng chung. */
 export function useNotifications() {
-  const [items, setItems] = useState<AppNotification[]>(DEMO_NOTIFICATIONS);
+  const queryClient = useQueryClient();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 
-  const unreadCount = items.filter((item) => !item.read).length;
+  const { data } = useQuery({
+    queryKey: ['notifications'],
+    queryFn: () => notificationApi.listMyNotifications({ page: 1, limit: 50 }),
+    enabled: isAuthenticated,
+  });
 
-  const markAllRead = () =>
-    setItems((current) => current.map((item) => ({ ...item, read: true })));
+  const markAllAsReadMutation = useMutation({
+    mutationFn: () => notificationApi.markAllAsRead(),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    },
+  });
 
-  const toggleRead = (id: string) =>
-    setItems((current) =>
-      current.map((item) => (item.id === id ? { ...item, read: !item.read } : item))
-    );
+  const markAsReadMutation = useMutation({
+    mutationFn: (id: string) => notificationApi.markAsRead(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    },
+  });
+
+  const items = data?.items || [];
+  const unreadCount = data?.unreadCount || 0;
+
+  const markAllRead = () => {
+    markAllAsReadMutation.mutate();
+  };
+
+  const toggleRead = (id: string) => {
+    const item = items.find((i: AppNotification) => i.id === id);
+    if (item && !item.read) {
+      markAsReadMutation.mutate(id);
+    }
+  };
 
   return { items, unreadCount, markAllRead, toggleRead };
 }

@@ -12,7 +12,8 @@ export type ThemeId =
   | 'monochrome'
   | 'latte'
   | 'lavender'
-  | 'solarized';
+  | 'solarized'
+  | 'liquid-glass';
 
 /** Phong cách trình bày màn hình chính. */
 export type UiStyle = 'hig' | 'liquid-glass';
@@ -115,6 +116,16 @@ export const THEME_PALETTES: Record<ThemeId, ThemePalette> = {
     onPrimary: '#ffffff',
     glassBase: '#2b2410',
     glassDeep: '#191507',
+  },
+  'liquid-glass': {
+    id: 'liquid-glass',
+    name: 'Liquid Glass',
+    primary: '#007AFF',
+    primaryDark: '#0056CC',
+    primaryLight: '#64D2FF',
+    onPrimary: '#ffffff',
+    glassBase: '#1C1C1E',
+    glassDeep: '#0A0A0C',
   },
 };
 

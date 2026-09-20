@@ -68,6 +68,8 @@ export const API_ENDPOINTS = {
 
   // Phương tiện của tôi
   MY_VEHICLES: '/vehicle-checkin/vehicles',
+  SESSION_CURRENT: '/vehicle-checkin/sessions/current',
+  SESSION_HISTORY: '/vehicle-checkin/sessions/my-history',
 
   // Ví & gói dịch vụ
   WALLET: '/payment/wallet',

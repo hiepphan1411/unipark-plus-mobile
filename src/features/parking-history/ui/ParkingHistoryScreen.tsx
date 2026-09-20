@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { Text, View } from 'react-native';
 import {
   formatCurrency,
@@ -10,6 +11,7 @@ import { IOS_COLORS, useTheme } from '../../../core/config/theme';
 import type { MainTabScreenProps } from '../../../core/navigation/navigation.types';
 import type { ParkingHistoryItem } from '../../../shared/models/user.model';
 import { formatDuration } from '../../../shared/utils/format.util';
+import { vehicleService } from '../../../shared/services/parking.service';
 import {
   Appear,
   ArrowDownLeftIcon,
@@ -54,8 +56,37 @@ export function ParkingHistoryScreen({}: MainTabScreenProps<'ParkingHistory'>) {
 
   const [filter, setFilter] = useState<Filter>('all');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [historyItems, setHistoryItems] = useState<any[]>(DEMO_HISTORY);
 
-  const items = DEMO_HISTORY;
+  useFocusEffect(
+    useCallback(() => {
+      async function load() {
+        try {
+          const res = await vehicleService.getSessionHistory(1, 100);
+          if (res && res.data) {
+            const mapped = res.data.map((s: any) => ({
+              id: s.id.toString(),
+              plate: s.entryPlate,
+              checkInAt: s.entryTime,
+              checkOutAt: s.exitTime,
+              zone: 'Khu A',
+              slot: 'A12',
+              gateIn: 'Cổng 1',
+              gateOut: s.exitTime ? 'Cổng 1' : undefined,
+              fee: s.feeToBePaid ?? 3000,
+              isMonthlyPass: false,
+            }));
+            setHistoryItems(mapped.length > 0 ? mapped : DEMO_HISTORY);
+          }
+        } catch (err) {
+          // keep demo data
+        }
+      }
+      void load();
+    }, [])
+  );
+
+  const items = historyItems;
   const activeSession = items.find((item) => !item.checkOutAt) ?? null;
   const summary = useMemo(() => summarizeHistory(items), [items]);
 

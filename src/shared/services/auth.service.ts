@@ -47,6 +47,22 @@ export const authService = {
     await http.post(API_ENDPOINTS.LOGOUT).catch(() => {});
   },
 
+  async changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    await http.post(API_ENDPOINTS.CHANGE_PASSWORD, {
+      currentPassword,
+      newPassword,
+    });
+  },
+
+  async listTrustedDevices(): Promise<import('../models/user.model').TrustedDevice[]> {
+    const res = await http.get<import('../models/user.model').TrustedDevice[]>(API_ENDPOINTS.TRUSTED_DEVICES);
+    return res.data;
+  },
+
+  async revokeTrustedDevice(deviceId: number): Promise<void> {
+    await http.delete(`${API_ENDPOINTS.TRUSTED_DEVICES}/${deviceId}`);
+  },
+
   // ----------------------------------------------------------
   // Quên mật khẩu
   // ----------------------------------------------------------

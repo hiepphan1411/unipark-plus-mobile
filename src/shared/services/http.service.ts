@@ -9,6 +9,32 @@ import { getActiveBaseUrl, API_ENDPOINTS } from '../constants/api.constants';
 export const ACCESS_TOKEN_KEY = '@unipark_access_token';
 export const REFRESH_TOKEN_KEY = '@unipark_refresh_token';
 
+function unwrapEnvelope<T>(body: unknown): T {
+  if (
+    body !== null &&
+    typeof body === 'object' &&
+    'success' in body &&
+    typeof (body as any).code === 'number'
+  ) {
+    const response = body as unknown as { data: T; pagination: any };
+    // Nếu có pagination, ta mix pagination data vào lại data chính (nếu data là array thì rất khó gộp, 
+    // nhưng mobile thường expect array trực tiếp, ta sẽ giả lập lại form cũ `items, total...` nếu cần.
+    // Thực tế mobile chỉ parse response trực tiếp, nếu có pagination, mobile có thể đang expect { items, total... }
+    if (response.pagination) {
+       const dataObj = Array.isArray(response.data) ? { items: response.data } : (response.data as object);
+       return {
+         ...dataObj,
+         total: response.pagination.totalItems,
+         page: response.pagination.currentPage,
+         limit: response.pagination.pageSize,
+       } as T;
+    }
+    
+    return response.data;
+  }
+  return body as T;
+}
+
 export const http: AxiosInstance = axios.create({
   headers: {
     'Content-Type': 'application/json',
@@ -48,7 +74,10 @@ const processQueue = (error: unknown, token: string | null = null) => {
 };
 
 http.interceptors.response.use(
-  (response: AxiosResponse) => response,
+  (response: AxiosResponse) => {
+    response.data = unwrapEnvelope(response.data);
+    return response;
+  },
   async (error: { config?: InternalAxiosRequestConfig; response?: AxiosResponse }) => {
     const originalRequest = error.config;
 
@@ -85,8 +114,9 @@ http.interceptors.response.use(
           { headers: { 'Content-Type': 'application/json' } }
         );
 
-        const newAccessToken = refreshRes.data.accessToken;
-        const newRefreshToken = refreshRes.data.refreshToken;
+        // Gọi bằng axios trần (không qua interceptor ở trên) nên phải tự bóc envelope.
+        const { accessToken: newAccessToken, refreshToken: newRefreshToken } =
+          unwrapEnvelope<{ accessToken: string; refreshToken?: string }>(refreshRes.data);
 
         await AsyncStorage.setItem(ACCESS_TOKEN_KEY, newAccessToken);
         if (newRefreshToken) {

@@ -9,6 +9,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider, useSettingsStore } from './config/theme';
 import { useAuthStore } from '../shared/store/auth.store';
 import { RootNavigator } from './navigation/RootNavigator';
+import { usePushNotifications } from '../features/notifications/hooks/usePushNotifications';
+import { notificationApi } from '../features/notifications/api/notification.api';
+import * as Device from 'expo-device';
+import { Platform } from 'react-native';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -18,6 +22,27 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+function PushNotificationHandler() {
+  const { expoPushToken } = usePushNotifications();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+
+  useEffect(() => {
+    if (isAuthenticated && expoPushToken) {
+      notificationApi
+        .registerFcmToken({
+          fcmToken: expoPushToken,
+          deviceName: Device.deviceName || 'Unknown Device',
+          platform: Platform.OS.toUpperCase() as 'ANDROID' | 'IOS',
+        })
+        .catch((err) => {
+          console.error('Failed to register FCM token:', err);
+        });
+    }
+  }, [isAuthenticated, expoPushToken]);
+
+  return null;
+}
 
 export default function App() {
   const initializeAuth = useAuthStore((s) => s.initialize);
@@ -40,6 +65,7 @@ export default function App() {
         <ThemeProvider>
           <NavigationContainer>
             <RootNavigator />
+            <PushNotificationHandler />
           </NavigationContainer>
         </ThemeProvider>
       </QueryClientProvider>

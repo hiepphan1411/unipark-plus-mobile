@@ -126,8 +126,9 @@ export function LoginScreen({ navigation }: RootStackScreenProps<'Login'>) {
   const iconColor = isGlass ? palette.primaryLight : palette.primary;
 
   return (
-    <AuthScaffold
-      showLogo
+    <>
+      <AuthScaffold
+        showLogo
       heading={t('auth.login.heading')}
       subtitle={t('auth.login.subtitle')}
       hero={
@@ -272,11 +273,12 @@ export function LoginScreen({ navigation }: RootStackScreenProps<'Login'>) {
       <View className="mt-8 items-center opacity-70">
         <LogoWordmark size={26} tagline={t('common.tagline')} />
       </View>
-
-      <ServerSettingsSheet
-        visible={serverSheetOpen}
-        onClose={() => setServerSheetOpen(false)}
-      />
     </AuthScaffold>
+
+    <ServerSettingsSheet
+      visible={serverSheetOpen}
+      onClose={() => setServerSheetOpen(false)}
+    />
+    </>
   );
 }

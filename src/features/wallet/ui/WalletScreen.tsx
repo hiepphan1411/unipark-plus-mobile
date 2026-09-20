@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { Alert, Image, RefreshControl, Text, View } from 'react-native';
 import { formatCurrency, formatShortDate, useTranslation } from '../../../core/config/i18n';
 import { IOS_COLORS, useTheme } from '../../../core/config/theme';
@@ -72,9 +73,11 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
     }
   }, [isBypassMode]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load])
+  );
 
   const refresh = async () => {
     setIsRefreshing(true);
@@ -93,7 +96,20 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
 
     setIsCreatingTopup(true);
     try {
-      setTopup(await paymentService.createTopup(amount));
+      const topupResult = await paymentService.createTopup(amount);
+      setTopup(topupResult);
+      
+      // Tự động gọi giả lập Webhook để nạp tiền thành công ngay lập tức
+      await paymentService.simulateTopupWebhook(topupResult.referenceCode);
+      Alert.alert(
+        t('common.success'),
+        t('wallet.topupSuccess')
+      );
+      
+      // Đóng sheet QR và load lại ví
+      setTopup(null);
+      void load();
+      
     } catch (err) {
       Alert.alert(t('common.error'), getApiErrorMessage(err, language));
     } finally {
