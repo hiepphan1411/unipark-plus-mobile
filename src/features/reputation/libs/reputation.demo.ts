@@ -1,11 +1,13 @@
 import type {
+  ReputationComplaint,
   ReputationEntry,
   ReputationEventType,
+  ReputationSummary,
 } from '../../../shared/services/reputation.service';
 
 // ============================================================
-// Nhật ký uy tín mẫu, chỉ dùng ở chế độ bỏ qua đăng nhập.
-// Khi chạy thật, dữ liệu lấy từ GET /reputation/me.
+// Dữ liệu mẫu, chỉ dùng ở chế độ bỏ qua đăng nhập.
+// Khi chạy thật lấy từ GET /reputation/me, /reputation/me/history, /reputation/complaints/me.
 // ============================================================
 
 function daysAgo(days: number): string {
@@ -14,50 +16,64 @@ function daysAgo(days: number): string {
   return date.toISOString();
 }
 
+export const DEMO_REPUTATION_SUMMARY: ReputationSummary = {
+  diemUyTin: 91,
+  nhanTinhTrang: 'Xuất sắc',
+  soNgayThongKe: 30,
+  viPham: { mucNhe: 1, mucTrungBinh: 1, mucNghiemTrong: 0 },
+};
+
 export const DEMO_REPUTATION_EVENTS: ReputationEntry[] = [
   {
     id: 'demo-1',
-    userId: 'bypass-user-001',
-    cameraId: null,
-    points: 5,
-    eventType: 'green_commute',
-    evidenceUrl: null,
-    reason: null,
-    createdAt: daysAgo(2),
+    loaiSuKien: 'CHECKIN_CLEAN',
+    nhanSuKien: 'Gửi xe đúng quy định',
+    diemAnhHuong: 1,
+    diemTruocKhi: 90,
+    diemSauKhi: 91,
+    anhMinhChung: null,
+    ghiChu: null,
+    thoiGian: daysAgo(1),
   },
   {
     id: 'demo-2',
-    userId: 'bypass-user-001',
-    cameraId: null,
-    points: -3,
-    eventType: 'violation_minor',
-    evidenceUrl: null,
-    reason: null,
-    createdAt: daysAgo(9),
+    loaiSuKien: 'VIOLATION_MODERATE',
+    nhanSuKien: 'Vi phạm mức 2 (trung bình)',
+    diemAnhHuong: -7,
+    diemTruocKhi: 97,
+    diemSauKhi: 90,
+    anhMinhChung: null,
+    ghiChu: null,
+    thoiGian: daysAgo(6),
   },
   {
     id: 'demo-3',
-    userId: 'bypass-user-001',
-    cameraId: null,
-    points: 2,
-    eventType: 'green_commute',
-    evidenceUrl: null,
-    reason: null,
-    createdAt: daysAgo(21),
-  },
-  {
-    id: 'demo-4',
-    userId: 'bypass-user-001',
-    cameraId: null,
-    points: 3,
-    eventType: 'green_commute',
-    evidenceUrl: null,
-    reason: null,
-    createdAt: daysAgo(34),
+    loaiSuKien: 'VIOLATION_MINOR',
+    nhanSuKien: 'Vi phạm mức 1 (nhẹ)',
+    diemAnhHuong: -3,
+    diemTruocKhi: 100,
+    diemSauKhi: 97,
+    anhMinhChung: null,
+    ghiChu: null,
+    thoiGian: daysAgo(12),
   },
 ];
 
-/** Tên hiển thị của loại sự kiện khi bản ghi không kèm lý do cụ thể. */
+export const DEMO_REPUTATION_COMPLAINTS: ReputationComplaint[] = [
+  {
+    id: 'demo-complaint-1',
+    suKienGocId: 'demo-3',
+    lyDoKhieuNai: 'Xe tôi đậu đúng ô, camera bị che khuất',
+    anhDinhKem: null,
+    trangThai: 'PENDING',
+    ketQua: null,
+    thoiGianGui: daysAgo(11),
+    thoiGianXuLy: null,
+    suKienGoc: DEMO_REPUTATION_EVENTS[2],
+  },
+];
+
+/** Tên hiển thị của loại sự kiện theo ngôn ngữ app. */
 export function reputationEventTitleKey(eventType: ReputationEventType): string {
   return `reputation.events.${eventType}`;
 }
@@ -70,7 +86,7 @@ interface RankStep {
   labelKey: string;
 }
 
-/** Bốn bậc uy tín, xếp từ cao xuống thấp để tra bằng find. */
+/** Bốn bậc uy tín khớp ngưỡng BE (90/70/50), xếp từ cao xuống thấp để tra bằng find. */
 const RANKS: RankStep[] = [
   { min: 90, labelKey: 'reputation.rankExcellent' },
   { min: 70, labelKey: 'reputation.rankGood' },
@@ -93,31 +109,4 @@ export function resolveRank(score: number): RankInfo {
     labelKey: current.labelKey,
     next: higher ? { labelKey: higher.labelKey, missing: higher.min - score } : null,
   };
-}
-
-export interface ReputationSummary {
-  earned: number;
-  lost: number;
-  /** Số ngày kể từ lần trừ điểm gần nhất. */
-  streakDays: number;
-}
-
-export function summarizeReputation(events: ReputationEntry[]): ReputationSummary {
-  const earned = events
-    .filter((event) => event.points > 0)
-    .reduce((sum, event) => sum + event.points, 0);
-  const lost = events
-    .filter((event) => event.points < 0)
-    .reduce((sum, event) => sum + Math.abs(event.points), 0);
-
-  const lastViolation = events
-    .filter((event) => event.points < 0)
-    .map((event) => new Date(event.createdAt).getTime())
-    .sort((a, b) => b - a)[0];
-
-  const streakDays = lastViolation
-    ? Math.max(0, Math.round((Date.now() - lastViolation) / 86_400_000))
-    : 0;
-
-  return { earned, lost, streakDays };
 }

@@ -51,6 +51,8 @@ interface AuthState {
   onboardingTarget: 'Wallet' | null;
   setOnboardingTarget: (target: 'Wallet' | null) => void;
   refreshUser: () => Promise<void>;
+  /** Màn Sổ uy tín vừa tải điểm mới - cập nhật tại chỗ để Home/Hồ sơ khớp, không gọi lại /auth/me */
+  setReputationPoint: (points: number) => void;
   logout: () => Promise<void>;
   updateServerUrl: (newUrl: string) => void;
 }
@@ -147,6 +149,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       set({ user });
     } catch {
       // Giữ nguyên thông tin cũ nếu không gọi được - interceptor 401 sẽ lo phần hết phiên.
+    }
+  },
+
+  setReputationPoint: (reputationPoint) => {
+    const user = get().user;
+    if (user) {
+      set({ user: { ...user, reputationPoint } });
     }
   },
 

@@ -431,41 +431,57 @@
     "rank": "Hạng uy tín: {{rank}}",
     "rankExcellent": "Xuất sắc (Cấp A)",
     "rankGood": "Tốt (Cấp B)",
-    "rankFair": "Trung bình (Cấp C)",
-    "rankLow": "Cần cải thiện (Cấp D)",
+    "rankFair": "Cần cải thiện (Cấp C)",
+    "rankLow": "Cảnh báo (Cấp D)",
     "benefit": "Đủ điều kiện ưu tiên mua gói tháng và giảm phí gửi xe",
     "toNextRank": "Còn {{points}} điểm nữa để lên hạng {{rank}}",
     "maxRank": "Bạn đang ở hạng cao nhất, giữ vững nhé!",
-    "stats": {
-      "earned": "Điểm cộng",
-      "lost": "Điểm trừ",
-      "streak": "Ngày không vi phạm"
-    },
     "logsTitle": "Nhật ký sự kiện",
-    "logsSubtitle": "Ghi nhận tự động từ camera và cổng ra vào",
+    "logsSubtitle": "Ghi nhận tự động từ camera và cổng ra vào - chạm vào dòng vi phạm để khiếu nại",
     "tipsTitle": "Cách giữ điểm cao",
     "tips": {
       "one": "Đỗ đúng ô được gợi ý trên app",
       "two": "Ra cổng đúng biển số đã khai báo",
-      "three": "Ưu tiên xe điện để được thưởng di chuyển xanh"
+      "three": "Mỗi lượt gửi xe đúng quy định được cộng 1 điểm"
     },
-    "complaintBanner": "Gửi khiếu nại cảnh báo AI Vision sai lệch",
+    "complaintBanner": "Thấy vi phạm bị ghi nhận sai? Chạm vào dòng vi phạm trong nhật ký để gửi khiếu nại tới bảo vệ.",
+    "stats": {
+      "minor": "Vi phạm nhẹ",
+      "moderate": "Vi phạm trung bình",
+      "severe": "Vi phạm nghiêm trọng",
+      "window": "{{days}} ngày gần nhất"
+    },
+    "loadMore": "Xem thêm",
     "complaint": {
-      "title": "Gửi khiếu nại tới Bảo vệ",
-      "desc": "Nếu bạn cho rằng cảnh báo đỗ xe hoặc trừ điểm chưa chính xác, hãy gửi phản hồi để bảo vệ kiểm tra lại camera.",
+      "title": "Khiếu nại vi phạm",
+      "desc": "Bảo vệ sẽ đối chiếu lại ảnh camera. Nếu khiếu nại được chấp nhận, số điểm đã trừ được hoàn lại.",
       "inputLabel": "Nội dung khiếu nại",
       "inputPlaceholder": "Mô tả sự việc, thời gian và vị trí đỗ xe…",
       "submit": "Gửi khiếu nại",
       "success": "Khiếu nại đã được gửi tới bảo vệ trực bãi",
       "errorEmpty": "Vui lòng nhập nội dung khiếu nại",
-      "note": "Khiếu nại hiện được ghi nhận tại máy; Backend chưa có endpoint tiếp nhận nên bảo vệ sẽ nhận được khi tính năng này được bật."
+      "action": "Khiếu nại",
+      "evidence": "Ảnh camera ghi nhận",
+      "onlyOnce": "Mỗi vi phạm chỉ được khiếu nại một lần."
+    },
+    "complaints": {
+      "title": "Khiếu nại của tôi",
+      "subtitle": "Theo dõi kết quả xử lý từ bảo vệ",
+      "result": "Kết quả: {{text}}",
+      "status": {
+        "PENDING": "Chờ xử lý",
+        "ESCALATED": "Đang chờ Admin",
+        "ACCEPTED": "Đã chấp nhận",
+        "REJECTED": "Bị từ chối"
+      }
     },
     "events": {
-      "violation_minor": "Nhắc nhở đỗ xe chưa đúng ô",
-      "violation_moderate": "Vi phạm quy định đỗ xe",
-      "violation_severe": "Vi phạm nghiêm trọng quy định bãi xe",
-      "fraud_suspected": "Nghi vấn gian lận định danh",
-      "green_commute": "Thưởng di chuyển xanh"
+      "VIOLATION_MINOR": "Vi phạm mức 1 - đậu lệch nhẹ",
+      "VIOLATION_MODERATE": "Vi phạm mức 2 - đậu sai ô",
+      "VIOLATION_SEVERE": "Vi phạm mức 3 - chặn lối đi",
+      "FRAUD_SUSPECTED": "Nghi vấn gian lận định danh",
+      "CHECKIN_CLEAN": "Gửi xe đúng quy định",
+      "COMPLAINT_ACCEPTED": "Hoàn điểm do khiếu nại được chấp nhận"
     }
   },
   "nfc": {
