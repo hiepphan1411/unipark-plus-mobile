@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { useAuthStore } from '../../../shared/store/auth.store';
 import {
   parseMoney,
@@ -87,9 +88,11 @@ export function useHomeData() {
     }
   }, [isBypassMode]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load])
+  );
 
   const refresh = useCallback(async () => {
     setIsRefreshing(true);

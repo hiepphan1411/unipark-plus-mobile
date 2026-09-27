@@ -257,7 +257,7 @@ export function ProfileScreen({ navigation }: MainTabScreenProps<'Profile'>) {
               tint={IOS_COLORS.orange}
               icon={<LockIcon size={17} color="#ffffff" strokeWidth={2.1} />}
               title={t('settings.account.changePassword')}
-              onPress={notifyComingSoon}
+              onPress={() => navigation.navigate('ChangePassword')}
             />
             <ListRow
               tint={IOS_COLORS.red}

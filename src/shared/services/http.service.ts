@@ -9,12 +9,18 @@ import { getActiveBaseUrl, API_ENDPOINTS } from '../constants/api.constants';
 export const ACCESS_TOKEN_KEY = '@unipark_access_token';
 export const REFRESH_TOKEN_KEY = '@unipark_refresh_token';
 
+type PaginationMeta = {
+  totalItems: number;
+  currentPage: number;
+  pageSize: number;
+};
+
 type ApiEnvelope<T> = {
   success: boolean;
   code: number;
   message?: string;
   data: T;
-  pagination?: unknown;
+  pagination?: PaginationMeta | null;
 };
 
 type RefreshTokenResponse = {
@@ -29,11 +35,26 @@ const isApiEnvelope = (payload: unknown): payload is ApiEnvelope<unknown> =>
   'code' in payload &&
   Object.prototype.hasOwnProperty.call(payload, 'data');
 
+/**
+ * Bóc envelope { success, code, data, pagination } của BE.
+ * Response phân trang: BE tách { items, total, page, limit } thành data + pagination - dựng lại
+ * đúng dạng cũ để màn hình đọc được `total/page/limit` (vd notification.api cần cả unreadCount).
+ */
 export const unwrapApiResponseData = <T>(payload: T | ApiEnvelope<T>): T => {
-  if (isApiEnvelope(payload)) {
-    return payload.data as T;
+  if (!isApiEnvelope(payload)) {
+    return payload as T;
   }
-  return payload as T;
+  const { data, pagination } = payload;
+  if (!pagination) {
+    return data as T;
+  }
+  const base = Array.isArray(data) ? { items: data } : (data as object);
+  return {
+    ...base,
+    total: pagination.totalItems,
+    page: pagination.currentPage,
+    limit: pagination.pageSize,
+  } as T;
 };
 
 export const http: AxiosInstance = axios.create({
@@ -115,6 +136,7 @@ http.interceptors.response.use(
           { headers: { 'Content-Type': 'application/json' } }
         );
 
+        // Gọi bằng axios trần (không qua interceptor ở trên) nên phải tự bóc envelope.
         const refreshPayload = unwrapApiResponseData<RefreshTokenResponse>(refreshRes.data);
         const newAccessToken = refreshPayload.accessToken;
         const newRefreshToken = refreshPayload.refreshToken;

@@ -11,15 +11,16 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.unipark.mobile"
+      "bundleIdentifier": "com.unipark.plus"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#f0fdf4"
       },
-      "package": "com.unipark.mobile",
-      "versionCode": 1
+      "package": "com.unipark.plus",
+      "versionCode": 1,
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -48,7 +49,8 @@
           "photosPermission": "Cho phép UniPark+ truy cập thư viện ảnh để chọn ảnh biển số xe.",
           "cameraPermission": "Cho phép UniPark+ dùng camera để chụp ảnh biển số xe."
         }
-      ]
+      ],
+      "expo-notifications"
     ],
     "extra": {
       "eas": {

@@ -44,6 +44,7 @@ export function OtpInput({
     }
   }, [value, length]);
 
+  // onComplete chỉ gọi từ effect phía trên (có chặn gửi trùng) - gọi thêm ở đây sẽ gửi OTP 2 lần
   const handleChange = (text: string) => {
     onChange(text.replace(/\D/g, '').slice(0, length));
   };

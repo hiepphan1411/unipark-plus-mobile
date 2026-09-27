@@ -19,6 +19,8 @@ import { VehiclesScreen } from '../../features/vehicles/ui/VehiclesScreen';
 import { ProfileScreen } from '../../features/profile/ui/ProfileScreen';
 import { SettingsScreen } from '../../features/settings/ui/SettingsScreen';
 import { NfcGateScreen } from '../../features/nfc/ui/NfcGateScreen';
+import { ChangePasswordScreen } from '../../features/auth/ui/ChangePasswordScreen';
+import { TrustedDevicesScreen } from '../../features/auth/ui/TrustedDevicesScreen';
 
 // ============================================================
 // Điều hướng gốc: chưa đăng nhập thì ở nhánh xác thực, đã đăng nhập thì
@@ -95,6 +97,8 @@ export function RootNavigator() {
             options={{ animation: 'fade' }}
           />
           <Stack.Screen name="Settings" component={SettingsScreen} />
+          <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
+          <Stack.Screen name="TrustedDevices" component={TrustedDevicesScreen} />
           <Stack.Screen name="Checkout" component={CheckoutScreen} />
           <Stack.Screen
             name="NfcGate"

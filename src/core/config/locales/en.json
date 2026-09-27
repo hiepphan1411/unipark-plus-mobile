@@ -569,7 +569,8 @@
         "monochrome": "Minimal, distraction free",
         "latte": "Soft, earthy brown",
         "lavender": "Gentle, refined purple",
-        "solarized": "Classic, easy-on-the-eyes gold"
+        "solarized": "Classic, easy-on-the-eyes gold",
+        "liquid-glass": "Transparent glass, iOS style"
       }
     },
     "quickAccess": {

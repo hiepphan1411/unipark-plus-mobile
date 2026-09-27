@@ -19,6 +19,8 @@ export type RootStackParamList = {
   Settings: undefined;
   NfcGate: undefined;
   Checkout: { packageId: string };
+  ChangePassword: undefined;
+  TrustedDevices: undefined;
 };
 
 export type MainTabParamList = {
