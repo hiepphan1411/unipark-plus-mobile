@@ -56,7 +56,7 @@ export const authService = {
       API_ENDPOINTS.ACCOUNT_LOOKUP,
       { email: email.trim() }
     );
-    return res.data.accounts;
+    return res.data.accounts ?? [];
   },
 
   async sendPasswordResetOtp(accountRef: string): Promise<OtpSentResult> {

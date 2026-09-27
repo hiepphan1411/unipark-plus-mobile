@@ -121,11 +121,14 @@ export const API_ENDPOINTS = {
 
   MY_VEHICLES: '/vehicle-checkin/vehicles',
   RECOGNIZE_PLATE: '/vehicle-checkin/vehicles/recognize-plate',
+  CURRENT_SESSION: '/vehicle-checkin/sessions/current',
+  MY_SESSION_HISTORY: '/vehicle-checkin/sessions/my-history',
 
   WALLET: '/payment/wallet',
   PACKAGES: '/payment/packages',
   TOPUP: '/payment/topup',
   TRANSACTIONS: '/payment/transactions',
+  PAY_PARKING_FEE: '/payment/parking-fees',
 
   REPUTATION: '/reputation',
 } as const;

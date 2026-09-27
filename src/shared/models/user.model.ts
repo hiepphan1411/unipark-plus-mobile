@@ -149,6 +149,56 @@ export interface ServicePackage {
   durationDays: number;
 }
 
+export type ParkingSessionStatus =
+  | 'checked_in'
+  | 'checked_out'
+  | 'awaiting_payment';
+
+export type CheckoutPaymentMethod =
+  | 'ACTIVE_PACKAGE'
+  | 'WALLET_DEDUCTED'
+  | 'WALLET_DEBT'
+  | 'SEPAY_PENDING';
+
+export interface ParkingSessionResponse {
+  id: string | number;
+  userId: number | null;
+  vehicleId: number;
+  packageId?: string | null;
+  entryTime: string;
+  exitTime: string | null;
+  entryPlate: string;
+  exitPlate: string | null;
+  entryImage: string | null;
+  exitImage: string | null;
+  status: ParkingSessionStatus;
+  feeToBePaid: number | null;
+  feeCharged?: string | null;
+  checkoutPaymentMethod?: CheckoutPaymentMethod | null;
+  paymentTransactionId?: number | null;
+  durationMinutes?: number | null;
+}
+
+export type PaymentTransactionType =
+  | 'TOPUP'
+  | 'PARKING_FEE'
+  | 'PACKAGE_PURCHASE'
+  | 'REFUND';
+
+export type PaymentTransactionStatus = 'PENDING' | 'SUCCESS' | 'FAILED';
+
+export interface PaymentTransaction {
+  id: number;
+  walletId: number;
+  amount: string;
+  type: PaymentTransactionType;
+  status: PaymentTransactionStatus;
+  referenceCode: string | null;
+  userId?: number | null;
+  method?: string | null;
+  createdAt: string;
+}
+
 // ------------------------------------------------------------
 // Dữ liệu hiển thị ở trang chủ (phần chưa có API thì dùng số liệu mẫu)
 // ------------------------------------------------------------
@@ -177,6 +227,9 @@ export interface ParkingHistoryItem {
   checkOutAt: string | null;
   fee: number | null;
   isMonthlyPass: boolean;
+  paymentMethod?: CheckoutPaymentMethod | null;
+  paymentTransactionId?: number | null;
+  paymentStatus?: PaymentTransactionStatus | null;
   /** Khu và ô đỗ do cổng ghi nhận; chưa có API thì để trống. */
   zone?: string;
   slot?: string;

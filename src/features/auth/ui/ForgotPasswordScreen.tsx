@@ -76,8 +76,11 @@ export function ForgotPasswordScreen({
       const found = await useLoadingStore
         .getState()
         .withLoading(() => authService.lookupAccounts(email), t('common.loading'));
-      setAccounts(found);
-      setSelectedRef(found.length === 1 ? found[0].accountRef : null);
+      const foundAccounts = Array.isArray(found) ? found : [];
+      setAccounts(foundAccounts);
+      setSelectedRef(
+        foundAccounts.length === 1 ? foundAccounts[0].accountRef : null
+      );
       setStep('accounts');
     } catch (err) {
       setError(getApiErrorMessage(err, language));

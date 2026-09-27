@@ -2,6 +2,8 @@ import { Platform } from 'react-native';
 import { http } from './http.service';
 import { API_ENDPOINTS } from '../constants/api.constants';
 import type {
+  ParkingSessionResponse,
+  PaymentTransaction,
   PlateRecognitionResult,
   RegisterVehicleRequest,
   ServicePackage,
@@ -73,6 +75,45 @@ export const vehicleService = {
   },
 };
 
+function unwrapList<T>(payload: unknown): T[] {
+  if (Array.isArray(payload)) {
+    return payload as T[];
+  }
+  if (payload && typeof payload === 'object') {
+    const record = payload as { items?: unknown; data?: unknown };
+    if (Array.isArray(record.items)) {
+      return record.items as T[];
+    }
+    if (Array.isArray(record.data)) {
+      return record.data as T[];
+    }
+  }
+  return [];
+}
+
+export const parkingSessionService = {
+  async getCurrentSession(): Promise<ParkingSessionResponse | null> {
+    try {
+      const res = await http.get<ParkingSessionResponse>(
+        API_ENDPOINTS.CURRENT_SESSION
+      );
+      return res.data;
+    } catch (error) {
+      const status = (error as { response?: { status?: number } }).response
+        ?.status;
+      if (status === 404) {
+        return null;
+      }
+      throw error;
+    }
+  },
+
+  async listMyHistory(): Promise<ParkingSessionResponse[]> {
+    const res = await http.get<unknown>(API_ENDPOINTS.MY_SESSION_HISTORY);
+    return unwrapList<ParkingSessionResponse>(res.data);
+  },
+};
+
 /** Giới hạn nạp tiền của Backend (payment.constants.ts). */
 export const MIN_TOPUP_AMOUNT = 10_000;
 export const TOPUP_QUICK_AMOUNTS = [20_000, 50_000, 100_000, 200_000];
@@ -96,6 +137,27 @@ export const paymentService = {
 
   async purchasePackage(packageId: number): Promise<void> {
     await http.post(`${API_ENDPOINTS.PACKAGES}/${packageId}/purchase`);
+  },
+
+  async listTransactions(): Promise<PaymentTransaction[]> {
+    const res = await http.get<unknown>(API_ENDPOINTS.TRANSACTIONS);
+    return unwrapList<PaymentTransaction>(res.data);
+  },
+
+  async payParkingFeeDebt(transactionId: number): Promise<PaymentTransaction> {
+    const res = await http.post<PaymentTransaction>(
+      `${API_ENDPOINTS.PAY_PARKING_FEE}/${transactionId}/pay`
+    );
+    return res.data;
+  },
+
+  async getParkingFeeDebtQr(
+    transactionId: number
+  ): Promise<TopupResult & { transactionId: number }> {
+    const res = await http.post<TopupResult & { transactionId: number }>(
+      `${API_ENDPOINTS.PAY_PARKING_FEE}/${transactionId}/qr`
+    );
+    return res.data;
   },
 };
 

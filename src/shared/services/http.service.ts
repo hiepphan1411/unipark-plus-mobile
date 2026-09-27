@@ -9,6 +9,33 @@ import { getActiveBaseUrl, API_ENDPOINTS } from '../constants/api.constants';
 export const ACCESS_TOKEN_KEY = '@unipark_access_token';
 export const REFRESH_TOKEN_KEY = '@unipark_refresh_token';
 
+type ApiEnvelope<T> = {
+  success: boolean;
+  code: number;
+  message?: string;
+  data: T;
+  pagination?: unknown;
+};
+
+type RefreshTokenResponse = {
+  accessToken: string;
+  refreshToken?: string;
+};
+
+const isApiEnvelope = (payload: unknown): payload is ApiEnvelope<unknown> =>
+  typeof payload === 'object' &&
+  payload !== null &&
+  'success' in payload &&
+  'code' in payload &&
+  Object.prototype.hasOwnProperty.call(payload, 'data');
+
+export const unwrapApiResponseData = <T>(payload: T | ApiEnvelope<T>): T => {
+  if (isApiEnvelope(payload)) {
+    return payload.data as T;
+  }
+  return payload as T;
+};
+
 export const http: AxiosInstance = axios.create({
   headers: {
     'Content-Type': 'application/json',
@@ -48,7 +75,10 @@ const processQueue = (error: unknown, token: string | null = null) => {
 };
 
 http.interceptors.response.use(
-  (response: AxiosResponse) => response,
+  (response: AxiosResponse) => {
+    response.data = unwrapApiResponseData(response.data);
+    return response;
+  },
   async (error: { config?: InternalAxiosRequestConfig; response?: AxiosResponse }) => {
     const originalRequest = error.config;
 
@@ -85,8 +115,13 @@ http.interceptors.response.use(
           { headers: { 'Content-Type': 'application/json' } }
         );
 
-        const newAccessToken = refreshRes.data.accessToken;
-        const newRefreshToken = refreshRes.data.refreshToken;
+        const refreshPayload = unwrapApiResponseData<RefreshTokenResponse>(refreshRes.data);
+        const newAccessToken = refreshPayload.accessToken;
+        const newRefreshToken = refreshPayload.refreshToken;
+
+        if (!newAccessToken) {
+          throw new Error('Refresh response missing access token');
+        }
 
         await AsyncStorage.setItem(ACCESS_TOKEN_KEY, newAccessToken);
         if (newRefreshToken) {

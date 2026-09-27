@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Alert } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { useTranslation } from '../../../core/config/i18n';
 import { useSettingsStore } from '../../../core/config/theme';
 import type { MainTabScreenProps } from '../../../core/navigation/navigation.types';
@@ -27,6 +28,12 @@ export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
 
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const { items, unreadCount, markAllRead, toggleRead } = useNotifications();
+
+  useFocusEffect(
+    React.useCallback(() => {
+      void refresh();
+    }, [refresh])
+  );
 
   const userName =
     user?.fullName?.trim() || user?.email?.split('@')[0] || t('roles.student');

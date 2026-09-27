@@ -11,7 +11,11 @@ import {
 import { useAuthStore } from '../../../shared/store/auth.store';
 import { useLoadingStore } from '../../../shared/store/loading.store';
 import { getApiErrorMessage } from '../../../shared/utils/api-error.util';
-import type { TopupResult } from '../../../shared/models/user.model';
+import { usePaymentSocket } from '../../../shared/hooks/use-payment-socket';
+import type {
+  PaymentTransaction,
+  TopupResult,
+} from '../../../shared/models/user.model';
 import { DEMO_WALLET_BALANCE } from '../../home/libs/home.demo';
 import {
   Appear,
@@ -45,6 +49,31 @@ import {
 // sách dòng như trước; bấm "Thanh toán" là sang màn Checkout riêng.
 // ============================================================
 
+function transactionTitle(item: PaymentTransaction, language: string): string {
+  const vi = language === 'vi';
+  if (item.type === 'PARKING_FEE') {
+    return item.status === 'PENDING'
+      ? vi
+        ? 'Nợ phí gửi xe'
+        : 'Parking fee due'
+      : vi
+        ? 'Phí gửi xe'
+        : 'Parking fee';
+  }
+  if (item.type === 'TOPUP') return vi ? 'Nạp ví' : 'Wallet top-up';
+  if (item.type === 'PACKAGE_PURCHASE') {
+    return vi ? 'Mua gói tháng' : 'Package purchase';
+  }
+  return vi ? 'Hoàn tiền' : 'Refund';
+}
+
+function transactionStatus(item: PaymentTransaction, language: string): string {
+  const vi = language === 'vi';
+  if (item.status === 'PENDING') return vi ? 'Đang chờ' : 'Pending';
+  if (item.status === 'FAILED') return vi ? 'Thất bại' : 'Failed';
+  return vi ? 'Hoàn tất' : 'Done';
+}
+
 export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
   const { t, language } = useTranslation();
   const { palette, isGlass } = useTheme();
@@ -52,17 +81,23 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
 
   const [balance, setBalance] = useState(DEMO_WALLET_BALANCE);
   const [packages, setPackages] = useState<PackageOffer[]>(DEMO_PACKAGES);
+  const [transactions, setTransactions] = useState<PaymentTransaction[]>([]);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [topup, setTopup] = useState<TopupResult | null>(null);
   const [isCreatingTopup, setIsCreatingTopup] = useState(false);
+
+  // Kết nối WebSocket /ws/wallet CHỈ trong lúc Sheet chờ chuyển khoản đang mở - tự đóng Sheet +
+  // cập nhật số dư ngay khi webhook SePay báo về, không cần người dùng tự kéo-làm-mới nữa.
+  const { latestEvent: walletUpdate } = usePaymentSocket(!!topup);
 
   const load = useCallback(async () => {
     if (isBypassMode) {
       return;
     }
-    const [wallet, packageList] = await Promise.all([
+    const [wallet, packageList, transactionList] = await Promise.all([
       paymentService.getWallet().catch(() => null),
       paymentService.listPackages().catch(() => null),
+      paymentService.listTransactions().catch(() => null),
     ]);
     if (wallet) {
       setBalance(parseMoney(wallet.balance));
@@ -70,6 +105,9 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
     // Danh mục rỗng thì giữ gói mẫu, tránh màn hình trống trơn lúc demo.
     if (packageList && packageList.length > 0) {
       setPackages(packageList.map(toPackageOffer));
+    }
+    if (transactionList) {
+      setTransactions(transactionList);
     }
   }, [isBypassMode]);
 
@@ -104,6 +142,26 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
       setIsCreatingTopup(false);
     }
   };
+
+  // Khớp đúng referenceCode để tránh nhận nhầm cập nhật của 1 giao dịch khác (vd ghi nợ phí gửi
+  // xe) đang cùng lúc bắn qua cùng socket của user này.
+  useEffect(() => {
+    if (
+      !walletUpdate ||
+      !topup ||
+      walletUpdate.transaction.type !== 'TOPUP' ||
+      walletUpdate.transaction.referenceCode !== topup.referenceCode
+    ) {
+      return;
+    }
+
+    setTopup(null);
+    void load();
+    Alert.alert(
+      t('common.success'),
+      t('wallet.topUpSuccess', { amount: formatCurrency(topup.amount, language) })
+    );
+  }, [walletUpdate, topup, load, t, language]);
 
   const estimatedTrips = useMemo(
     () => Math.max(0, Math.floor(balance / FLAT_FEE_PER_TRIP)),
@@ -252,6 +310,26 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
             ))}
           </View>
         </Appear>
+
+        {transactions.length > 0 && (
+          <Appear index={3}>
+            <SectionTitle
+              title={language === 'vi' ? 'Giao dịch gần đây' : 'Recent transactions'}
+            />
+            <Group>
+              {transactions.slice(0, 5).map((item, index, arr) => (
+                <ListRow
+                  key={item.id}
+                  title={transactionTitle(item, language)}
+                  subtitle={transactionStatus(item, language)}
+                  value={formatCurrency(parseMoney(item.amount), language)}
+                  showChevron={false}
+                  last={index === arr.length - 1}
+                />
+              ))}
+            </Group>
+          </Appear>
+        )}
 
         <Text
           className={[
