@@ -3,7 +3,7 @@ import { Alert, Text, View } from 'react-native';
 import { formatShortDate, useTranslation } from '../../../core/config/i18n';
 import { IOS_COLORS, useTheme } from '../../../core/config/theme';
 import type { MainTabScreenProps } from '../../../core/navigation/navigation.types';
-import { vehicleService } from '../../../shared/services/parking.service';
+import { parkingSessionService, vehicleService } from '../../../shared/services/parking.service';
 import { useAuthStore } from '../../../shared/store/auth.store';
 import { isoToBirthDate } from '../../../shared/utils/format.util';
 import { DEMO_METRICS } from '../../home/libs/home.demo';
@@ -35,8 +35,8 @@ import {
 // Hồ sơ cá nhân: thẻ người dùng, số liệu hoạt động và lối tắt sang các màn
 // liên quan. Màn này cũng nằm trong danh mục có thể gắn lên thanh dưới.
 //
-// Backend đã có GET /users/me (qua auth store) và danh sách xe; số lượt gửi
-// xe theo tháng vẫn dùng DEMO_METRICS vì chưa có endpoint thống kê.
+// Số lượt gửi xe trong tháng đếm từ lịch sử phiên (GET /vehicle-checkin/sessions/my-history);
+// DEMO_METRICS chỉ còn dùng ở chế độ bỏ qua đăng nhập.
 // ============================================================
 
 export function ProfileScreen({ navigation }: MainTabScreenProps<'Profile'>) {
@@ -45,6 +45,9 @@ export function ProfileScreen({ navigation }: MainTabScreenProps<'Profile'>) {
   const { user, logout, isBypassMode } = useAuthStore();
 
   const [vehicleCount, setVehicleCount] = useState(0);
+  const [tripsThisMonth, setTripsThisMonth] = useState(
+    isBypassMode ? DEMO_METRICS.tripsThisMonth : 0
+  );
 
   useEffect(() => {
     if (isBypassMode) {
@@ -53,6 +56,20 @@ export function ProfileScreen({ navigation }: MainTabScreenProps<'Profile'>) {
     void vehicleService
       .listMyVehicles()
       .then((list) => setVehicleCount(list.length))
+      .catch(() => undefined);
+    void parkingSessionService
+      .listMyHistory(100)
+      .then((sessions) => {
+        const now = new Date();
+        setTripsThisMonth(
+          sessions.filter((item) => {
+            const entry = new Date(item.entryTime);
+            return (
+              entry.getFullYear() === now.getFullYear() && entry.getMonth() === now.getMonth()
+            );
+          }).length
+        );
+      })
       .catch(() => undefined);
   }, [isBypassMode]);
 
@@ -139,7 +156,7 @@ export function ProfileScreen({ navigation }: MainTabScreenProps<'Profile'>) {
           <View className="mt-3 flex-row gap-[10px]">
             <StatTile
               icon={<TicketIcon size={17} color={IOS_COLORS.orange} strokeWidth={2} />}
-              value={DEMO_METRICS.tripsThisMonth}
+              value={tripsThisMonth}
               label={t('profile.stats.trips')}
               onPress={() => navigation.navigate('ParkingHistory')}
             />

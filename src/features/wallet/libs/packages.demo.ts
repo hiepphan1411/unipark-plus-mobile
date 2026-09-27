@@ -1,4 +1,4 @@
-import type { ServicePackage } from '../../../shared/models/user.model';
+import type { ActivePackage, ServicePackage } from '../../../shared/models/user.model';
 
 // ============================================================
 // Danh mục gói tháng.
@@ -63,10 +63,14 @@ export function toPackageOffer(servicePackage: ServicePackage, index: number): P
   };
 }
 
-/** Gói đang có hiệu lực - Backend chưa có endpoint nên dùng dữ liệu mẫu. */
-export const DEMO_ACTIVE_PACKAGE = {
+/** Gói đang dùng ở chế độ bỏ qua đăng nhập - chạy thật thì lấy từ GET /payment/packages/me. */
+export const DEMO_ACTIVE_PACKAGE: ActivePackage = {
   packageId: 1,
   name: 'Gói tháng Sinh viên',
+  purchasedAt: new Date().toISOString(),
+  activeCount: 1,
+  autoRenew: true,
+  renewable: false,
   daysLeft: 6,
   expiresAt: (() => {
     const date = new Date();

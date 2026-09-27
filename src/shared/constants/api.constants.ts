@@ -126,6 +126,8 @@ export const API_ENDPOINTS = {
 
   WALLET: '/payment/wallet',
   PACKAGES: '/payment/packages',
+  MY_ACTIVE_PACKAGE: '/payment/packages/me',
+  MY_PACKAGE_AUTO_RENEW: '/payment/packages/me/auto-renew',
   TOPUP: '/payment/topup',
   TRANSACTIONS: '/payment/transactions',
   PAY_PARKING_FEE: '/payment/parking-fees',

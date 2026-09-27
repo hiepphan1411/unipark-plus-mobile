@@ -188,6 +188,23 @@ export interface ParkingSessionResponse {
   checkoutPaymentMethod?: CheckoutPaymentMethod | null;
   paymentTransactionId?: number | null;
   durationMinutes?: number | null;
+  /** Chỉ có ở phiên hiện tại: phí nếu lấy xe ngay bây giờ (0 khi có gói tháng). */
+  estimatedFee?: number;
+  coveredByPackage?: boolean;
+}
+
+/** Gói tháng đang dùng - GET /payment/packages/me (null khi không còn gói nào). */
+export interface ActivePackage {
+  packageId: number;
+  name: string;
+  purchasedAt: string;
+  expiresAt: string;
+  daysLeft: number;
+  activeCount: number;
+  /** Hết hạn thì BE tự trừ ví mua lại gói này. */
+  autoRenew: boolean;
+  /** BE cho gia hạn (còn <= 2 ngày) - chỉ lúc này mới hiện nút "Gia hạn". */
+  renewable: boolean;
 }
 
 export type PaymentTransactionType =
@@ -215,13 +232,28 @@ export interface PaymentTransaction {
 // ------------------------------------------------------------
 
 export interface ParkingSessionSummary {
+  /** Khoá của hiệu ứng mở thẻ - đổi phiên là chạy lại hiệu ứng. */
+  id: string;
   plate: string;
-  slot: string;
-  zone: string;
-  gate: string;
+  /** ISO - để trang chủ tự tính lại thời lượng mỗi nhịp mà không cần gọi API. */
+  entryTime: string;
   checkInTime: string;
   durationMinutes: number;
   estimatedFee: number;
+  /** Đang có gói tháng nên lượt này miễn phí. */
+  coveredByPackage: boolean;
+  /** Cổng/ô đỗ: BE chưa ghi nhận vị trí trong phiên nên hiện chỉ có ở dữ liệu mẫu. */
+  slot?: string;
+  zone?: string;
+  gate?: string;
+}
+
+/** Khối "Cần chú ý" - mỗi dòng null thì ẩn dòng đó, cả khối trống thì ẩn luôn khối. */
+export interface HomeAttention {
+  violation: { titleKey: string; time: string; points: number } | null;
+  /** Số ngày còn lại khi gói đã tới lúc gia hạn; null = không cần nhắc. */
+  packageDaysLeft: number | null;
+  packageAutoRenew: boolean;
 }
 
 export interface ParkingZone {

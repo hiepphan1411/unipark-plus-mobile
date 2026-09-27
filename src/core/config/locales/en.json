@@ -221,14 +221,19 @@
       "duration": "Duration",
       "estimate": "Estimate",
       "slot": "Slot {{slot}} · {{zone}} · {{gate}}",
-      "correctSlot": "Parked correctly at {{slot}} · {{zone}}"
+      "correctSlot": "Parked correctly at {{slot}} · {{zone}}",
+      "since": "Parked since {{time}}",
+      "coveredByPackage": "Free with your monthly pass",
+      "packageBadge": "MONTHLY PASS",
+      "free": "Free"
     },
     "attention": {
       "title": "Needs attention",
       "violationTitle": "Misaligned parking · Level {{level}}",
-      "violationDesc": "AI Vision · {{time}} · {{points}} points",
+      "violationDesc": "{{time}} · {{points}} reputation points",
       "packageTitle": "Monthly pass ends in {{days}} days",
-      "packageDesc": "Renew to keep the student price"
+      "packageDesc": "Renew to keep the student price",
+      "packageAutoRenewDesc": "Will renew automatically from your wallet"
     },
     "zones": {
       "title": "Lot availability",
@@ -304,7 +309,7 @@
     "packagesSubtitle": "Pick the pass that fits, then pay in one tap",
     "packageName": "Student parking pass (Monthly)",
     "packagePrice": "50,000 đ / month",
-    "packageDesc": "Unlimited entries at the main lot for 30 days; the gate opens without any per-trip payment.",
+    "packageDesc": "The package starts as soon as you pay. Renew in the last 1-2 days: the new period starts right after the current one, so no days are lost.",
     "perDuration": "/ {{count}} days",
     "popular": "POPULAR",
     "currentPlan": "ACTIVE",
@@ -339,20 +344,47 @@
         "vietqr": "VietQR transfer",
         "vietqrDesc": "Scan with your banking app, credited automatically",
         "card": "ATM / Visa card",
-        "cardDesc": "Pay through the domestic and international card gateway"
+        "cardDesc": "Pay through the domestic and international card gateway",
+        "vietqrTopupDesc": "Transfer the missing {{amount}} - the package activates once it arrives",
+        "cardUnavailable": "Not supported yet - please use the wallet or VietQR"
       },
       "insufficient": "Not enough balance — top up or choose another method",
       "payNow": "Pay {{amount}}",
       "processing": "Processing payment…",
-      "note": "The pass activates as soon as payment succeeds and reminds you to renew 3 days ahead.",
+      "note": "The package starts once you pay. If you still have one, the new period starts right after it, so no days are lost.",
       "success": {
         "title": "Payment successful",
         "desc": "{{name}} is now active, valid until {{date}}.",
         "cta": "Back to Wallet"
-      }
+      },
+      "qrTitle": "Transfer to buy the package",
+      "qrDesc": "Scan with your banking app and keep the amount and note unchanged. The package activates as soon as the money reaches your wallet.",
+      "qrAmount": "Amount to transfer",
+      "startAfter": "Right after {{date}}"
     },
     "noPackages": "No packages are available for you right now.",
-    "packageUnavailable": "This package is no longer available or not offered to your account type."
+    "packageUnavailable": "This package is no longer available or not offered to your account type.",
+    "waitingTransfer": "Waiting for the bank to confirm - this screen updates as soon as the money arrives.",
+    "devSimulate": "Simulate transfer received (dev)",
+    "transactions": {
+      "title": "Recent transactions",
+      "types": {
+        "TOPUP": "Wallet top-up",
+        "PARKING_FEE": "Parking fee",
+        "PARKING_FEE_DEBT": "Parking fee due",
+        "PACKAGE_PURCHASE": "Package purchase",
+        "REFUND": "Refund"
+      },
+      "status": {
+        "PENDING": "Pending",
+        "SUCCESS": "Completed",
+        "FAILED": "Failed"
+      }
+    },
+    "inUse": "In use",
+    "autoRenew": "Auto-renew",
+    "autoRenewOnDesc": "Your wallet is charged to renew this package when it expires",
+    "autoRenewOffDesc": "Off - the package simply ends, nothing is charged"
   },
   "history": {
     "title": "Parking history",

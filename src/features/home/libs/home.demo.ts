@@ -1,19 +1,20 @@
 import type {
+  HomeAttention,
   ParkingSessionSummary,
   ParkingZone,
 } from '../../../shared/models/user.model';
 
 // ============================================================
-// Số liệu mẫu cho những khối chưa có API ở unipark-plus-core.
-// Tách riêng ra đây để khi Backend bổ sung endpoint thì chỉ cần thay
-// nguồn dữ liệu trong use-home-data, không phải sửa giao diện.
-//
-// Đã có API: ví điện tử, danh sách xe, hồ sơ người dùng.
-// Chưa có API: phiên đỗ đang diễn ra, sức chứa từng khu, nhắc nhở vi phạm.
+// Số liệu mẫu cho chế độ bỏ qua đăng nhập (isBypassMode) - chạy thật thì use-home-data lấy từ
+// API. Riêng sức chứa từng khu (DEMO_ZONES) và số thẻ RFID: BE chưa có endpoint cho người dùng
+// nên khi chạy thật hai khối này được ẩn/để trống thay vì hiện số giả.
 // ============================================================
 
 export const DEMO_SESSION: ParkingSessionSummary = {
+  id: 'demo-session',
   plate: '59F1-987.65',
+  entryTime: new Date(Date.now() - 192 * 60_000).toISOString(),
+  coveredByPackage: false,
   slot: 'A-12',
   zone: 'Cụm Khối A',
   gate: 'GATE_IN_01',
@@ -35,11 +36,10 @@ export const DEMO_METRICS = {
   walletChangeToday: 200000,
 };
 
-export const DEMO_ATTENTION = {
-  violationLevel: 1,
-  violationTime: '14:20',
-  violationPoints: -3,
-  packageDaysLeft: 6,
+export const DEMO_ATTENTION: HomeAttention = {
+  violation: { titleKey: 'reputation.events.VIOLATION_MINOR', time: '14:20', points: -3 },
+  packageDaysLeft: 2,
+  packageAutoRenew: true,
 };
 
 /** Số dư hiển thị khi chạy ở chế độ bỏ qua đăng nhập (chưa có Backend). */

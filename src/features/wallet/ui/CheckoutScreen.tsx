@@ -1,12 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Alert, Image, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { formatCurrency, formatShortDate, useTranslation } from '../../../core/config/i18n';
 import { IOS_COLORS, useTheme } from '../../../core/config/theme';
 import type { RootStackScreenProps } from '../../../core/navigation/navigation.types';
-import { parseMoney, paymentService } from '../../../shared/services/parking.service';
+import {
+  MIN_TOPUP_AMOUNT,
+  parseMoney,
+  paymentService,
+} from '../../../shared/services/parking.service';
 import { useAuthStore } from '../../../shared/store/auth.store';
+import { useLoadingStore } from '../../../shared/store/loading.store';
+import { usePaymentSocket } from '../../../shared/hooks/use-payment-socket';
+import type { TopupResult } from '../../../shared/models/user.model';
 import { DEMO_WALLET_BALANCE } from '../../home/libs/home.demo';
 import {
   Animated,
@@ -23,6 +30,7 @@ import {
   OptionCard,
   ScreenContainer,
   Separator,
+  Sheet,
   TicketIcon,
   WalletIcon,
 } from '../../../shared/ui';
@@ -33,10 +41,11 @@ import { getApiErrorMessage } from '../../../shared/utils/api-error.util';
 // ============================================================
 // Thanh toán gói dịch vụ.
 //
-// Cổng thanh toán thật chưa có ở unipark-plus-core (chỉ có
-// POST /payment/packages/:id/purchase trừ thẳng vào ví), nên hai phương thức
-// VietQR và thẻ hiện chạy ở dạng mô phỏng: bấm thanh toán là chuyển sang màn
-// thành công. Khi có cổng thật thì chỉ thay phần handlePay.
+// BE chỉ có 1 cách mua gói: POST /payment/packages/:id/purchase trừ thẳng vào ví. Vì vậy:
+//  - Ví: mua luôn.
+//  - VietQR: nạp đúng phần còn thiếu qua SePay (tối thiểu MIN_TOPUP_AMOUNT), chờ /ws/wallet báo
+//    tiền đã vào rồi tự gọi mua gói - người dùng chỉ quét 1 lần.
+//  - Thẻ: BE chưa có cổng thẻ nên để "chưa hỗ trợ", không cho chọn.
 // ============================================================
 
 type Method = 'wallet' | 'vietqr' | 'card';
@@ -56,6 +65,13 @@ export function CheckoutScreen({ navigation, route }: RootStackScreenProps<'Chec
   const [isPaying, setIsPaying] = useState(false);
   const [isPaid, setIsPaid] = useState(false);
   const [payError, setPayError] = useState('');
+  const [paidExpiresAt, setPaidExpiresAt] = useState<Date | null>(null);
+  // Còn gói thì gói mới nối tiếp sau hạn này (BE cộng dồn), null = bắt đầu ngay
+  const [currentExpiry, setCurrentExpiry] = useState<Date | null>(null);
+  const [topup, setTopup] = useState<TopupResult | null>(null);
+  const [isSimulating, setIsSimulating] = useState(false);
+
+  const { latestEvent: walletUpdate } = usePaymentSocket(!!topup);
 
   const packageId = Number(route.params.packageId);
 
@@ -68,10 +84,12 @@ export function CheckoutScreen({ navigation, route }: RootStackScreenProps<'Chec
       return;
     }
     void (async () => {
-      const [wallet, packageList] = await Promise.all([
+      const [wallet, packageList, active] = await Promise.all([
         paymentService.getWallet().catch(() => null),
         paymentService.listPackages().catch(() => null),
+        paymentService.getActivePackage().catch(() => null),
       ]);
+      setCurrentExpiry(active ? new Date(active.expiresAt) : null);
       if (wallet) {
         setBalance(parseMoney(wallet.balance));
       }
@@ -88,25 +106,25 @@ export function CheckoutScreen({ navigation, route }: RootStackScreenProps<'Chec
 
   const price = offer ? parseMoney(offer.price) : 0;
   const total = Math.max(0, price - STUDENT_DISCOUNT);
-  const insufficient = method === 'wallet' && balance < total;
+  const shortfall = Math.max(0, total - balance);
+  const insufficient = method === 'wallet' && shortfall > 0;
+  // Số tiền cần chuyển khoản khi chọn VietQR (BE không nhận lệnh nạp dưới mức tối thiểu)
+  const topupAmount = shortfall > 0 ? Math.max(shortfall, MIN_TOPUP_AMOUNT) : 0;
 
   const expiresAt = useMemo(() => {
-    const date = new Date();
+    const date = new Date(currentExpiry ?? Date.now());
     date.setDate(date.getDate() + (offer?.durationDays ?? 30));
     return date;
-  }, [offer?.durationDays]);
+  }, [offer?.durationDays, currentExpiry]);
 
-  const handlePay = async () => {
-    if (!offer || insufficient) {
-      return;
-    }
-
+  // Mua gói từ số dư ví rồi đọc lại hạn thật từ BE (không tự cộng ngày ở client)
+  const completePurchase = async (packageId: number) => {
     setIsPaying(true);
     setPayError('');
     try {
-      if (!isBypassMode && method === 'wallet') {
-        await paymentService.purchasePackage(offer.id);
-      }
+      await paymentService.purchasePackage(packageId);
+      const active = await paymentService.getActivePackage().catch(() => null);
+      setPaidExpiresAt(active ? new Date(active.expiresAt) : null);
       setIsPaid(true);
     } catch (error) {
       // Không nuốt lỗi: hết tiền, gói bị ẩn, sai đối tượng... phải báo đúng cho người dùng
@@ -116,11 +134,67 @@ export function CheckoutScreen({ navigation, route }: RootStackScreenProps<'Chec
     }
   };
 
+  const handlePay = async () => {
+    if (!offer || insufficient) {
+      return;
+    }
+    if (isBypassMode) {
+      setIsPaid(true);
+      return;
+    }
+    if (method === 'vietqr' && topupAmount > 0) {
+      setPayError('');
+      try {
+        const res = await useLoadingStore
+          .getState()
+          .withLoading(() => paymentService.createTopup(topupAmount), t('common.loading'));
+        setTopup(res);
+      } catch (error) {
+        setPayError(getApiErrorMessage(error, language));
+      }
+      return;
+    }
+    // Ví, hoặc VietQR nhưng số dư đã đủ - không cần chuyển khoản thêm
+    await completePurchase(offer.id);
+  };
+
+  // Tiền nạp đã vào ví (khớp đúng referenceCode của lần nạp này) -> mua gói luôn
+  useEffect(() => {
+    if (
+      !walletUpdate ||
+      !topup ||
+      !offer ||
+      walletUpdate.transaction.type !== 'TOPUP' ||
+      walletUpdate.transaction.referenceCode !== topup.referenceCode
+    ) {
+      return;
+    }
+    setTopup(null);
+    setBalance(parseMoney(walletUpdate.balance));
+    void completePurchase(offer.id);
+    // completePurchase chỉ đọc offer/language đã có trong deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [walletUpdate, topup, offer]);
+
+  const simulatePaid = async () => {
+    if (!topup) {
+      return;
+    }
+    setIsSimulating(true);
+    try {
+      await paymentService.simulateTopupWebhook(topup.referenceCode);
+    } catch (error) {
+      Alert.alert(t('common.error'), getApiErrorMessage(error, language));
+    } finally {
+      setIsSimulating(false);
+    }
+  };
+
   if (isPaid && offer) {
     return (
       <PaymentSuccess
         name={offer.name}
-        expiresAt={formatShortDate(expiresAt, language)}
+        expiresAt={formatShortDate(paidExpiresAt ?? expiresAt, language)}
         onDone={() => navigation.goBack()}
       />
     );
@@ -179,7 +253,13 @@ export function CheckoutScreen({ navigation, route }: RootStackScreenProps<'Chec
 
             <ListRow
               title={t('wallet.checkout.startLabel')}
-              value={t('wallet.checkout.startNow')}
+              value={
+                currentExpiry
+                  ? t('wallet.checkout.startAfter', {
+                      date: formatShortDate(currentExpiry, language),
+                    })
+                  : t('wallet.checkout.startNow')
+              }
               showChevron={false}
             />
             <ListRow
@@ -240,7 +320,13 @@ export function CheckoutScreen({ navigation, route }: RootStackScreenProps<'Chec
             />
             <OptionCard
               title={t('wallet.checkout.methods.vietqr')}
-              subtitle={t('wallet.checkout.methods.vietqrDesc')}
+              subtitle={
+                topupAmount > 0
+                  ? t('wallet.checkout.methods.vietqrTopupDesc', {
+                      amount: formatCurrency(topupAmount, language),
+                    })
+                  : t('wallet.checkout.methods.vietqrDesc')
+              }
               leading={
                 <MethodIcon tone="blue">
                   <BankIcon size={19} color={IOS_COLORS.blue} strokeWidth={2} />
@@ -251,7 +337,8 @@ export function CheckoutScreen({ navigation, route }: RootStackScreenProps<'Chec
             />
             <OptionCard
               title={t('wallet.checkout.methods.card')}
-              subtitle={t('wallet.checkout.methods.cardDesc')}
+              subtitle={t('wallet.checkout.methods.cardUnavailable')}
+              disabled
               leading={
                 <MethodIcon tone="indigo">
                   <CardIcon size={19} color={IOS_COLORS.indigo} strokeWidth={2} />
@@ -297,10 +384,73 @@ export function CheckoutScreen({ navigation, route }: RootStackScreenProps<'Chec
               : t('wallet.checkout.payNow', { amount: formatCurrency(total, language) })
           }
           isLoading={isPaying}
-          disabled={insufficient || !offer}
+          disabled={insufficient || !offer || method === 'card'}
           onPress={handlePay}
         />
       </View>
+
+      {/* Mã VietQR nạp phần còn thiếu - tiền vào là tự mua gói */}
+      <Sheet
+        visible={!!topup}
+        onClose={() => setTopup(null)}
+        title={t('wallet.checkout.qrTitle')}
+        description={t('wallet.checkout.qrDesc')}
+        footer={
+          <View className="gap-2">
+            <Text
+              className={[
+                'text-center text-[12.5px]',
+                isGlass ? 'text-white/60' : 'text-ios-secondary',
+              ].join(' ')}
+            >
+              {t('wallet.waitingTransfer')}
+            </Text>
+            {__DEV__ && (
+              <Button
+                title={t('wallet.devSimulate')}
+                variant="secondary"
+                isLoading={isSimulating}
+                onPress={simulatePaid}
+              />
+            )}
+            <Button title={t('common.close')} onPress={() => setTopup(null)} />
+          </View>
+        }
+      >
+        {!!topup && (
+          <View className="items-center">
+            <View className="rounded-[18px] bg-white p-4">
+              <Image
+                source={{ uri: topup.qrCode }}
+                style={{ width: 220, height: 220 }}
+                resizeMode="contain"
+              />
+            </View>
+            <View className="mt-4 w-full">
+              <Group>
+                <ListRow
+                  tint={IOS_COLORS.blue}
+                  icon={<BankIcon size={17} color="#ffffff" strokeWidth={2} />}
+                  title={topup.bankAccountName}
+                  subtitle={topup.bankAccountNumber}
+                  showChevron={false}
+                />
+                <ListRow
+                  title={t('wallet.checkout.qrAmount')}
+                  value={formatCurrency(topup.amount, language)}
+                  showChevron={false}
+                />
+                <ListRow
+                  title={t('wallet.transferNote')}
+                  value={topup.referenceCode}
+                  showChevron={false}
+                  last
+                />
+              </Group>
+            </View>
+          </View>
+        )}
+      </Sheet>
     </ScreenContainer>
   );
 }

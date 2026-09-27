@@ -38,6 +38,7 @@ import {
   ZoneBar,
 } from '../../../shared/ui';
 import type { HomeActions } from './home.types';
+import { SessionReveal } from './SessionReveal';
 
 // ============================================================
 // Trang chủ bản chuẩn HIG: tiêu đề lớn co giãn, danh sách nhóm bo góc,
@@ -170,6 +171,11 @@ export function HomeHIG({
             }
           />
           <Group>
+            <SessionReveal
+              revealKey={data.session?.id ?? 'empty'}
+              doorColor={palette.primary}
+              seamColor={palette.onPrimary}
+            >
             {data.session ? (
               <>
                 <PressableScale
@@ -186,11 +192,9 @@ export function HomeHIG({
                       {data.session.plate}
                     </Text>
                     <Text numberOfLines={1} className="mt-[1px] text-[13px] text-ios-secondary">
-                      {t('home.session.slot', {
-                        slot: data.session.slot,
-                        zone: data.session.zone,
-                        gate: data.session.gate,
-                      })}
+                      {data.session.coveredByPackage
+                        ? t('home.session.coveredByPackage')
+                        : t('home.session.since', { time: data.session.checkInTime })}
                     </Text>
                   </View>
                   <ChevronRightIcon />
@@ -225,7 +229,9 @@ export function HomeHIG({
                       {t('home.session.estimate')}
                     </Text>
                     <Text className="mt-[2px] text-[15px] font-semibold text-ios-label">
-                      {formatCurrency(data.session.estimatedFee, language)}
+                      {data.session.coveredByPackage
+                        ? t('home.session.free')
+                        : formatCurrency(data.session.estimatedFee, language)}
                     </Text>
                   </View>
                 </View>
@@ -240,39 +246,50 @@ export function HomeHIG({
                 last
               />
             )}
+            </SessionReveal>
           </Group>
         </Appear>
 
         {/* Cần chú ý */}
-        <Appear index={2}>
-          <GroupTitle>{t('home.attention.title')}</GroupTitle>
-          <Group>
-            <ListRow
-              tint={IOS_COLORS.orange}
-              icon={<WarnIcon size={17} color="#ffffff" strokeWidth={2.3} />}
-              title={t('home.attention.violationTitle', {
-                level: data.attention.violationLevel,
-              })}
-              subtitle={t('home.attention.violationDesc', {
-                time: data.attention.violationTime,
-                points: data.attention.violationPoints,
-              })}
-              onPress={actions.onOpenReputation}
-            />
-            <ListRow
-              tint={IOS_COLORS.blue}
-              icon={<CardIcon size={17} color="#ffffff" strokeWidth={2.3} />}
-              title={t('home.attention.packageTitle', {
-                days: data.attention.packageDaysLeft,
-              })}
-              subtitle={t('home.attention.packageDesc')}
-              onPress={actions.onBuyPackage}
-              last
-            />
-          </Group>
-        </Appear>
+        {(data.attention.violation || data.attention.packageDaysLeft !== null) && (
+          <Appear index={2}>
+            <GroupTitle>{t('home.attention.title')}</GroupTitle>
+            <Group>
+              {data.attention.violation && (
+                <ListRow
+                  tint={IOS_COLORS.orange}
+                  icon={<WarnIcon size={17} color="#ffffff" strokeWidth={2.3} />}
+                  title={t(data.attention.violation.titleKey)}
+                  subtitle={t('home.attention.violationDesc', {
+                    time: data.attention.violation.time,
+                    points: data.attention.violation.points,
+                  })}
+                  onPress={actions.onOpenReputation}
+                  last={data.attention.packageDaysLeft === null}
+                />
+              )}
+              {data.attention.packageDaysLeft !== null && (
+                <ListRow
+                  tint={IOS_COLORS.blue}
+                  icon={<CardIcon size={17} color="#ffffff" strokeWidth={2.3} />}
+                  title={t('home.attention.packageTitle', {
+                    days: data.attention.packageDaysLeft,
+                  })}
+                  subtitle={
+                    data.attention.packageAutoRenew
+                      ? t('home.attention.packageAutoRenewDesc')
+                      : t('home.attention.packageDesc')
+                  }
+                  onPress={actions.onBuyPackage}
+                  last
+                />
+              )}
+            </Group>
+          </Appear>
+        )}
 
         {/* Tình trạng bãi xe */}
+        {data.zones.length > 0 && (
         <Appear index={3}>
           <SectionTitle
             title={t('home.zones.title')}
@@ -298,6 +315,7 @@ export function HomeHIG({
             ))}
           </Group>
         </Appear>
+        )}
 
         {/* Truy cập nhanh */}
         <Appear index={4}>
@@ -313,7 +331,11 @@ export function HomeHIG({
               tint={IOS_COLORS.indigo}
               icon={<CardIcon size={17} color="#ffffff" strokeWidth={2.2} />}
               title={t('home.quickAccess.rfid')}
-              value={t('home.quickAccess.rfidValue', { count: data.rfidCards })}
+              value={
+                data.rfidCards === null
+                  ? undefined
+                  : t('home.quickAccess.rfidValue', { count: data.rfidCards })
+              }
               onPress={actions.onOpenRfid}
             />
             <ListRow

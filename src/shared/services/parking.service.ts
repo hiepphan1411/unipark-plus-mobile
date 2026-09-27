@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import { http } from './http.service';
 import { API_ENDPOINTS } from '../constants/api.constants';
 import type {
+  ActivePackage,
   ParkingSessionResponse,
   PaymentTransaction,
   PlateRecognitionResult,
@@ -108,8 +109,11 @@ export const parkingSessionService = {
     }
   },
 
-  async listMyHistory(): Promise<ParkingSessionResponse[]> {
-    const res = await http.get<unknown>(API_ENDPOINTS.MY_SESSION_HISTORY);
+  /** BE mặc định limit=10 - thống kê theo tháng ở trang chủ cần lấy rộng hơn. */
+  async listMyHistory(limit = 50): Promise<ParkingSessionResponse[]> {
+    const res = await http.get<unknown>(API_ENDPOINTS.MY_SESSION_HISTORY, {
+      params: { page: 1, limit },
+    });
     return unwrapList<ParkingSessionResponse>(res.data);
   },
 };
@@ -135,12 +139,36 @@ export const paymentService = {
     return res.data;
   },
 
+  /**
+   * CHỈ DÙNG KHI DEV (nút trong Sheet nạp tiền hiện theo __DEV__): giả lập SePay báo có tiền vào.
+   * BE trả 403 ở production. Kết quả vẫn về qua WebSocket /ws/wallet như chuyển khoản thật.
+   */
+  async simulateTopupWebhook(referenceCode: string): Promise<void> {
+    await http.post('/payment/dev/simulate-topup', { referenceCode });
+  },
+
+  async getActivePackage(): Promise<ActivePackage | null> {
+    const res = await http.get<ActivePackage | null>(API_ENDPOINTS.MY_ACTIVE_PACKAGE);
+    return res.data ?? null;
+  },
+
+  /** Bật/tắt tự gia hạn cho các gói còn hạn - trả gói đang dùng sau khi cập nhật. */
+  async setAutoRenew(autoRenew: boolean): Promise<ActivePackage> {
+    const res = await http.patch<ActivePackage>(API_ENDPOINTS.MY_PACKAGE_AUTO_RENEW, {
+      autoRenew,
+    });
+    return res.data;
+  },
+
   async purchasePackage(packageId: number): Promise<void> {
     await http.post(`${API_ENDPOINTS.PACKAGES}/${packageId}/purchase`);
   },
 
-  async listTransactions(): Promise<PaymentTransaction[]> {
-    const res = await http.get<unknown>(API_ENDPOINTS.TRANSACTIONS);
+  /** Mới nhất trước. BE giới hạn tối đa MAX_TRANSACTIONS_LIMIT (payment.constants.ts). */
+  async listTransactions(limit = 20): Promise<PaymentTransaction[]> {
+    const res = await http.get<unknown>(API_ENDPOINTS.TRANSACTIONS, {
+      params: { page: 1, limit },
+    });
     return unwrapList<PaymentTransaction>(res.data);
   },
 

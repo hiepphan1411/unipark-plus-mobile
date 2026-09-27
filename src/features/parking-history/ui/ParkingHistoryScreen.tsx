@@ -29,6 +29,7 @@ import {
   paymentService,
 } from '../../../shared/services/parking.service';
 import { useAuthStore } from '../../../shared/store/auth.store';
+import { useRealtimeStore } from '../../../shared/store/realtime.store';
 import { getApiErrorMessage } from '../../../shared/utils/api-error.util';
 import { formatDuration } from '../../../shared/utils/format.util';
 import { usePaymentSocket } from '../../../shared/hooks/use-payment-socket';
@@ -191,9 +192,11 @@ export function ParkingHistoryScreen({
     }
   }, [isBypassMode]);
 
+  // Tải lần đầu + mỗi khi BE báo xe vào/ra (WebSocket/push qua use-realtime-sync)
+  const sessionVersion = useRealtimeStore((s) => s.sessionVersion);
   useEffect(() => {
     void load();
-  }, [load]);
+  }, [load, sessionVersion]);
 
   const refresh = useCallback(async () => {
     setIsRefreshing(true);

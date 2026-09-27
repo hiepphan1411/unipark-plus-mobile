@@ -40,6 +40,7 @@ import {
   ZoneBar,
 } from '../../../shared/ui';
 import type { HomeActions } from './home.types';
+import { SessionReveal } from './SessionReveal';
 
 // ============================================================
 // Trang chủ bản Liquid Glass: nền tối có quầng sáng, thẻ kính mờ.
@@ -185,6 +186,11 @@ export function HomeLiquidGlass({
           />
 
           <GlassCard intensity={26} className="mt-[10px]">
+            <SessionReveal
+              revealKey={data.session?.id ?? 'empty'}
+              doorColor={palette.primary}
+              seamColor={palette.primaryLight}
+            >
             {data.session ? (
               <View className="p-4">
                 <View className="flex-row items-center justify-between">
@@ -194,11 +200,13 @@ export function HomeLiquidGlass({
                       {data.session.plate}
                     </Text>
                   </View>
-                  <View className="rounded-[9px] bg-white/[0.14] px-[9px] py-1">
-                    <Text className="text-[11px] font-bold text-white/75">
-                      {data.session.gate}
-                    </Text>
-                  </View>
+                  {data.session.coveredByPackage && (
+                    <View className="rounded-[9px] bg-white/[0.14] px-[9px] py-1">
+                      <Text className="text-[11px] font-bold text-white/75">
+                        {t('home.session.packageBadge')}
+                      </Text>
+                    </View>
+                  )}
                 </View>
 
                 <View className="my-[14px] h-[0.5px] bg-white/20" />
@@ -230,20 +238,25 @@ export function HomeLiquidGlass({
                       {t('home.session.estimate')}
                     </Text>
                     <Text className="mt-[3px] text-[15px] font-bold text-white">
-                      {formatCurrency(data.session.estimatedFee, language)}
+                      {data.session.coveredByPackage
+                        ? t('home.session.free')
+                        : formatCurrency(data.session.estimatedFee, language)}
                     </Text>
                   </View>
                 </View>
 
-                <View className="mt-[13px] flex-row items-center gap-[9px] rounded-[16px] border-[0.5px] border-white/20 bg-white/[0.12] px-3 py-[11px]">
-                  <CheckCircleIcon size={18} color={palette.primaryLight} />
-                  <Text className="flex-1 text-[13px] font-semibold text-white/90">
-                    {t('home.session.correctSlot', {
-                      slot: data.session.slot,
-                      zone: data.session.zone,
-                    })}
-                  </Text>
-                </View>
+                {/* BE chưa ghi nhận ô đỗ trong phiên - chỉ hiện khi có dữ liệu */}
+                {data.session.slot && (
+                  <View className="mt-[13px] flex-row items-center gap-[9px] rounded-[16px] border-[0.5px] border-white/20 bg-white/[0.12] px-3 py-[11px]">
+                    <CheckCircleIcon size={18} color={palette.primaryLight} />
+                    <Text className="flex-1 text-[13px] font-semibold text-white/90">
+                      {t('home.session.correctSlot', {
+                        slot: data.session.slot,
+                        zone: data.session.zone ?? '',
+                      })}
+                    </Text>
+                  </View>
+                )}
               </View>
             ) : (
               <PressableScale
@@ -265,10 +278,12 @@ export function HomeLiquidGlass({
                 <ChevronRightIcon size={14} color="rgba(255,255,255,0.6)" />
               </PressableScale>
             )}
+            </SessionReveal>
           </GlassCard>
         </Appear>
 
-        {/* Nhắc nhở vi phạm */}
+        {/* Nhắc nhở vi phạm - chỉ khi có vi phạm gần đây */}
+        {data.attention.violation && (
         <Appear index={3}>
           <GlassAlertCard onPress={actions.onOpenReputation}>
             <View className="flex-row items-center gap-3 p-[14px]">
@@ -277,14 +292,12 @@ export function HomeLiquidGlass({
               </View>
               <View className="min-w-0 flex-1">
                 <Text className="text-[14.5px] font-bold tracking-tight text-white">
-                  {t('home.attention.violationTitle', {
-                    level: data.attention.violationLevel,
-                  })}
+                  {t(data.attention.violation.titleKey)}
                 </Text>
                 <Text className="mt-[2px] text-[12px] text-white/70">
                   {t('home.attention.violationDesc', {
-                    time: data.attention.violationTime,
-                    points: data.attention.violationPoints,
+                    time: data.attention.violation.time,
+                    points: data.attention.violation.points,
                   })}
                 </Text>
               </View>
@@ -292,6 +305,7 @@ export function HomeLiquidGlass({
             </View>
           </GlassAlertCard>
         </Appear>
+        )}
 
         {/* Hai ô tóm tắt */}
         <Appear index={4}>
@@ -340,7 +354,8 @@ export function HomeLiquidGlass({
           </View>
         </Appear>
 
-        {/* Tình trạng bãi xe */}
+        {/* Tình trạng bãi xe - chưa có API sức chứa cho người dùng thì ẩn */}
+        {data.zones.length > 0 && (
         <Appear index={5}>
           <GlassSectionHeader
             title={t('home.zones.title')}
@@ -368,6 +383,7 @@ export function HomeLiquidGlass({
             </View>
           </GlassCard>
         </Appear>
+        )}
 
         {/* Truy cập nhanh */}
         <Appear index={6}>

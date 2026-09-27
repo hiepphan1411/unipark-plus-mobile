@@ -221,14 +221,19 @@
       "duration": "Thời lượng",
       "estimate": "Tạm tính",
       "slot": "Ô {{slot}} · {{zone}} · {{gate}}",
-      "correctSlot": "Đỗ đúng ô {{slot}} · {{zone}}"
+      "correctSlot": "Đỗ đúng ô {{slot}} · {{zone}}",
+      "since": "Đang gửi từ {{time}}",
+      "coveredByPackage": "Miễn phí nhờ gói tháng",
+      "packageBadge": "GÓI THÁNG",
+      "free": "Miễn phí"
     },
     "attention": {
       "title": "Cần chú ý",
       "violationTitle": "Đậu lệch góc · Mức {{level}}",
-      "violationDesc": "AI Vision · {{time}} · {{points}} điểm",
+      "violationDesc": "{{time}} · {{points}} điểm uy tín",
       "packageTitle": "Gói tháng còn {{days}} ngày",
-      "packageDesc": "Gia hạn để giữ giá ưu đãi sinh viên"
+      "packageDesc": "Gia hạn để giữ giá ưu đãi sinh viên",
+      "packageAutoRenewDesc": "Sẽ tự gia hạn từ ví khi hết hạn"
     },
     "zones": {
       "title": "Tình trạng bãi xe",
@@ -304,7 +309,7 @@
     "packagesSubtitle": "Chọn gói phù hợp rồi thanh toán trong một chạm",
     "packageName": "Gói đỗ xe Sinh viên (Tháng)",
     "packagePrice": "50.000 đ / tháng",
-    "packageDesc": "Gửi xe không giới hạn lượt ra vào tại bãi chính trong 30 ngày, cổng tự mở không cần thanh toán từng lượt.",
+    "packageDesc": "Gói có hiệu lực ngay khi thanh toán. Gia hạn khi còn 1-2 ngày: thời gian mới nối tiếp sau hạn cũ, không bị mất ngày.",
     "perDuration": "/ {{count}} ngày",
     "popular": "PHỔ BIẾN",
     "currentPlan": "ĐANG DÙNG",
@@ -339,20 +344,47 @@
         "vietqr": "Chuyển khoản VietQR",
         "vietqrDesc": "Quét mã bằng app ngân hàng, cộng tiền tự động",
         "card": "Thẻ ATM / Visa",
-        "cardDesc": "Thanh toán qua cổng thẻ nội địa và quốc tế"
+        "cardDesc": "Thanh toán qua cổng thẻ nội địa và quốc tế",
+        "vietqrTopupDesc": "Chuyển khoản {{amount}} còn thiếu, tiền vào là tự kích hoạt gói",
+        "cardUnavailable": "Chưa hỗ trợ - vui lòng dùng ví hoặc VietQR"
       },
       "insufficient": "Số dư ví không đủ, hãy nạp thêm hoặc chọn phương thức khác",
       "payNow": "Thanh toán {{amount}}",
       "processing": "Đang xử lý thanh toán…",
-      "note": "Gói có hiệu lực ngay khi thanh toán thành công và tự nhắc gia hạn trước 3 ngày.",
+      "note": "Gói có hiệu lực ngay khi thanh toán. Nếu đang còn gói, gói mới nối tiếp sau hạn cũ nên không mất ngày nào.",
       "success": {
         "title": "Thanh toán thành công",
         "desc": "{{name}} đã được kích hoạt, hiệu lực tới {{date}}.",
         "cta": "Về Ví & Gói"
-      }
+      },
+      "qrTitle": "Chuyển khoản để mua gói",
+      "qrDesc": "Quét mã bằng app ngân hàng, giữ nguyên số tiền và nội dung. Gói được kích hoạt ngay khi tiền vào ví.",
+      "qrAmount": "Số tiền cần chuyển",
+      "startAfter": "Nối tiếp sau {{date}}"
     },
     "noPackages": "Hiện chưa có gói nào mở bán cho bạn.",
-    "packageUnavailable": "Gói này không còn mở bán hoặc không dành cho tài khoản của bạn."
+    "packageUnavailable": "Gói này không còn mở bán hoặc không dành cho tài khoản của bạn.",
+    "waitingTransfer": "Đang chờ ngân hàng báo có - màn hình tự cập nhật khi tiền vào ví.",
+    "devSimulate": "Giả lập đã chuyển khoản (dev)",
+    "transactions": {
+      "title": "Giao dịch gần đây",
+      "types": {
+        "TOPUP": "Nạp ví",
+        "PARKING_FEE": "Phí gửi xe",
+        "PARKING_FEE_DEBT": "Nợ phí gửi xe",
+        "PACKAGE_PURCHASE": "Mua gói tháng",
+        "REFUND": "Hoàn tiền"
+      },
+      "status": {
+        "PENDING": "Đang chờ",
+        "SUCCESS": "Hoàn tất",
+        "FAILED": "Thất bại"
+      }
+    },
+    "inUse": "Đang dùng",
+    "autoRenew": "Tự động gia hạn",
+    "autoRenewOnDesc": "Hết hạn sẽ tự trừ ví mua lại gói này",
+    "autoRenewOffDesc": "Tắt - hết hạn thì gói dừng, không trừ ví"
   },
   "history": {
     "title": "Lịch sử gửi xe",

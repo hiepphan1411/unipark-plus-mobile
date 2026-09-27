@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { Alert, Image, RefreshControl, Text, View } from 'react-native';
 import { formatCurrency, formatShortDate, useTranslation } from '../../../core/config/i18n';
@@ -10,8 +10,14 @@ import {
   TOPUP_QUICK_AMOUNTS,
 } from '../../../shared/services/parking.service';
 import { useAuthStore } from '../../../shared/store/auth.store';
+import { useLoadingStore } from '../../../shared/store/loading.store';
 import { getApiErrorMessage } from '../../../shared/utils/api-error.util';
-import type { TopupResult } from '../../../shared/models/user.model';
+import { usePaymentSocket } from '../../../shared/hooks/use-payment-socket';
+import type {
+  ActivePackage,
+  PaymentTransaction,
+  TopupResult,
+} from '../../../shared/models/user.model';
 import { DEMO_WALLET_BALANCE } from '../../home/libs/home.demo';
 import {
   Appear,
@@ -53,17 +59,28 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
   const [balance, setBalance] = useState(DEMO_WALLET_BALANCE);
   // Chạy thật thì bắt đầu rỗng - không hiện gói mẫu lẫn với gói Admin đang bán
   const [packages, setPackages] = useState<PackageOffer[]>(() => (isBypassMode ? DEMO_PACKAGES : []));
+  const [activePackage, setActivePackage] = useState<ActivePackage | null>(() =>
+    isBypassMode ? DEMO_ACTIVE_PACKAGE : null
+  );
+  const [transactions, setTransactions] = useState<PaymentTransaction[]>([]);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [topup, setTopup] = useState<TopupResult | null>(null);
   const [isCreatingTopup, setIsCreatingTopup] = useState(false);
+  const [isSimulating, setIsSimulating] = useState(false);
+
+  // Kết nối WebSocket /ws/wallet CHỈ trong lúc Sheet chờ chuyển khoản đang mở - tự đóng Sheet +
+  // cập nhật số dư ngay khi webhook SePay báo về, không cần người dùng tự kéo-làm-mới.
+  const { latestEvent: walletUpdate } = usePaymentSocket(!!topup);
 
   const load = useCallback(async () => {
     if (isBypassMode) {
       return;
     }
-    const [wallet, packageList] = await Promise.all([
+    const [wallet, packageList, current, transactionList] = await Promise.all([
       paymentService.getWallet().catch(() => null),
       paymentService.listPackages().catch(() => null),
+      paymentService.getActivePackage().catch(() => undefined),
+      paymentService.listTransactions(RECENT_TRANSACTIONS).catch(() => null),
     ]);
     if (wallet) {
       setBalance(parseMoney(wallet.balance));
@@ -71,6 +88,13 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
     // Mỗi lần mở màn đều lấy lại danh mục -> Admin đổi giá/ẩn gói là thấy ngay
     if (packageList) {
       setPackages(packageList.map(toPackageOffer));
+    }
+    // undefined = gọi lỗi, giữ giá trị cũ; null = BE xác nhận không còn gói nào
+    if (current !== undefined) {
+      setActivePackage(current);
+    }
+    if (transactionList) {
+      setTransactions(transactionList);
     }
   }, [isBypassMode]);
 
@@ -97,24 +121,69 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
 
     setIsCreatingTopup(true);
     try {
-      const topupResult = await paymentService.createTopup(amount);
-      setTopup(topupResult);
-      
-      // Tự động gọi giả lập Webhook để nạp tiền thành công ngay lập tức
-      await paymentService.simulateTopupWebhook(topupResult.referenceCode);
-      Alert.alert(
-        t('common.success'),
-        t('wallet.topupSuccess')
-      );
-      
-      // Đóng sheet QR và load lại ví
-      setTopup(null);
-      void load();
-      
+      // Chỉ tạo yêu cầu + mã QR; số dư chỉ được cộng khi SePay báo tiền đã vào (effect bên dưới)
+      const res = await useLoadingStore
+        .getState()
+        .withLoading(() => paymentService.createTopup(amount), t('common.loading'));
+      setTopup(res);
     } catch (err) {
       Alert.alert(t('common.error'), getApiErrorMessage(err, language));
     } finally {
       setIsCreatingTopup(false);
+    }
+  };
+
+  // Khớp đúng referenceCode để tránh nhận nhầm cập nhật của 1 giao dịch khác (vd ghi nợ phí gửi
+  // xe) đang cùng lúc bắn qua cùng socket của user này.
+  useEffect(() => {
+    if (
+      !walletUpdate ||
+      !topup ||
+      walletUpdate.transaction.type !== 'TOPUP' ||
+      walletUpdate.transaction.referenceCode !== topup.referenceCode
+    ) {
+      return;
+    }
+
+    setTopup(null);
+    void load();
+    Alert.alert(
+      t('common.success'),
+      t('wallet.topUpSuccess', { amount: formatCurrency(topup.amount, language) })
+    );
+  }, [walletUpdate, topup, load, t, language]);
+
+  // Cập nhật lạc quan cho công tắc phản hồi ngay; BE từ chối thì trả lại như cũ
+  const toggleAutoRenew = async (autoRenew: boolean) => {
+    if (!activePackage) {
+      return;
+    }
+    const previous = activePackage;
+    setActivePackage({ ...activePackage, autoRenew });
+    if (isBypassMode) {
+      return;
+    }
+    try {
+      setActivePackage(await paymentService.setAutoRenew(autoRenew));
+    } catch (err) {
+      setActivePackage(previous);
+      Alert.alert(t('common.error'), getApiErrorMessage(err, language));
+    }
+  };
+
+  // Chỉ dùng khi dev: BE tự chặn endpoint này ở production. Kết quả vẫn quay về qua socket như
+  // chuyển khoản thật, nên luồng xác nhận phía trên được kiểm tra đầy đủ.
+  const simulatePaid = async () => {
+    if (!topup) {
+      return;
+    }
+    setIsSimulating(true);
+    try {
+      await paymentService.simulateTopupWebhook(topup.referenceCode);
+    } catch (err) {
+      Alert.alert(t('common.error'), getApiErrorMessage(err, language));
+    } finally {
+      setIsSimulating(false);
     }
   };
 
@@ -123,7 +192,6 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
     [balance]
   );
 
-  const activePackage = DEMO_ACTIVE_PACKAGE;
 
   return (
     <CollapsibleScreen
@@ -227,22 +295,50 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
         <Appear index={1}>
           <SectionTitle title={t('wallet.activePackage')} />
           <Group>
-            <ListRow
-              tint={IOS_COLORS.orange}
-              icon={<TicketIcon size={17} color="#ffffff" strokeWidth={2.1} />}
-              title={activePackage.name}
-              subtitle={t('wallet.activePackageDesc', {
-                days: activePackage.daysLeft,
-                date: formatShortDate(new Date(activePackage.expiresAt), language),
-              })}
-              value={t('wallet.renew')}
-              onPress={() =>
-                navigation.navigate('Checkout', {
-                  packageId: String(activePackage.packageId),
-                })
-              }
-              last
-            />
+            {activePackage ? (
+              <>
+                {/* Chỉ cho gia hạn khi sắp hết (BE trả renewable) - gia hạn sẽ nối tiếp hạn cũ */}
+                <ListRow
+                  tint={IOS_COLORS.orange}
+                  icon={<TicketIcon size={17} color="#ffffff" strokeWidth={2.1} />}
+                  title={activePackage.name}
+                  subtitle={t('wallet.activePackageDesc', {
+                    days: activePackage.daysLeft,
+                    date: formatShortDate(new Date(activePackage.expiresAt), language),
+                  })}
+                  value={activePackage.renewable ? t('wallet.renew') : undefined}
+                  showChevron={activePackage.renewable}
+                  onPress={
+                    activePackage.renewable
+                      ? () =>
+                          navigation.navigate('Checkout', {
+                            packageId: String(activePackage.packageId),
+                          })
+                      : undefined
+                  }
+                />
+                <ListRow
+                  title={t('wallet.autoRenew')}
+                  subtitle={
+                    activePackage.autoRenew
+                      ? t('wallet.autoRenewOnDesc')
+                      : t('wallet.autoRenewOffDesc')
+                  }
+                  switchValue={activePackage.autoRenew}
+                  onSwitchChange={(value) => void toggleAutoRenew(value)}
+                  last
+                />
+              </>
+            ) : (
+              <ListRow
+                tint={IOS_COLORS.gray}
+                icon={<TicketIcon size={17} color="#ffffff" strokeWidth={2.1} />}
+                title={t('wallet.noPackage')}
+                subtitle={t('wallet.noPackageDesc')}
+                showChevron={false}
+                last
+              />
+            )}
           </Group>
         </Appear>
 
@@ -267,7 +363,8 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
               <PackageCard
                 key={offer.id}
                 offer={offer}
-                isActive={offer.id === activePackage.packageId}
+                isActive={offer.id === activePackage?.packageId}
+                canRenew={!!activePackage?.renewable}
                 onSelect={() =>
                   navigation.navigate('Checkout', { packageId: String(offer.id) })
                 }
@@ -284,6 +381,27 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
         >
           {t('wallet.packageDesc')}
         </Text>
+
+        {transactions.length > 0 && (
+          <Appear index={3}>
+            <SectionTitle title={t('wallet.transactions.title')} />
+            <Group>
+              {transactions.map((item, index) => (
+                <ListRow
+                  key={item.id}
+                  title={t(transactionTitleKey(item))}
+                  subtitle={`${t(`wallet.transactions.status.${item.status}`)} · ${formatShortDate(
+                    new Date(item.createdAt),
+                    language
+                  )}`}
+                  value={`${isIncoming(item) ? '+' : '−'}${formatCurrency(parseMoney(item.amount), language)}`}
+                  showChevron={false}
+                  last={index === transactions.length - 1}
+                />
+              ))}
+            </Group>
+          </Appear>
+        )}
       </View>
 
       {/* Mã VietQR để chuyển khoản nạp ví */}
@@ -292,7 +410,27 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
         onClose={() => setTopup(null)}
         title={t('wallet.topupTitle')}
         description={t('wallet.topupDesc')}
-        footer={<Button title={t('common.close')} onPress={() => setTopup(null)} />}
+        footer={
+          <View className="gap-2">
+            <Text
+              className={[
+                'text-center text-[12.5px]',
+                isGlass ? 'text-white/60' : 'text-ios-secondary',
+              ].join(' ')}
+            >
+              {t('wallet.waitingTransfer')}
+            </Text>
+            {__DEV__ && (
+              <Button
+                title={t('wallet.devSimulate')}
+                variant="secondary"
+                isLoading={isSimulating}
+                onPress={simulatePaid}
+              />
+            )}
+            <Button title={t('common.close')} onPress={() => setTopup(null)} />
+          </View>
+        }
       >
         {!!topup && (
           <View className="items-center">
@@ -333,14 +471,32 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
   );
 }
 
+const RECENT_TRANSACTIONS = 5;
+
+/** Khoá i18n tiêu đề giao dịch - nợ phí gửi xe (PENDING) tách riêng để người dùng nhận ra. */
+function transactionTitleKey(item: PaymentTransaction): string {
+  if (item.type === 'PARKING_FEE' && item.status === 'PENDING') {
+    return 'wallet.transactions.types.PARKING_FEE_DEBT';
+  }
+  return `wallet.transactions.types.${item.type}`;
+}
+
+/** Tiền vào ví: nạp và hoàn tiền; còn lại là tiền ra. */
+function isIncoming(item: PaymentTransaction): boolean {
+  return item.type === 'TOPUP' || item.type === 'REFUND';
+}
+
 /** Thẻ đăng ký một gói: tên, giá, quyền lợi và nút chuyển sang màn thanh toán. */
 function PackageCard({
   offer,
   isActive,
+  canRenew,
   onSelect,
 }: {
   offer: PackageOffer;
   isActive: boolean;
+  /** Gói đang dùng chỉ cho bấm "Gia hạn" khi sắp hết; gói khác vẫn mua được (cộng dồn). */
+  canRenew: boolean;
   onSelect: () => void;
 }) {
   const { t, language } = useTranslation();
@@ -470,10 +626,17 @@ function PackageCard({
         </View>
 
         <Button
-          title={isActive ? t('wallet.renew') : t('wallet.choosePackage')}
+          title={
+            isActive
+              ? canRenew
+                ? t('wallet.renew')
+                : t('wallet.inUse')
+              : t('wallet.choosePackage')
+          }
           variant={highlighted || isActive ? 'primary' : 'secondary'}
           size="md"
           className="mt-4"
+          disabled={isActive && !canRenew}
           onPress={onSelect}
         />
       </View>

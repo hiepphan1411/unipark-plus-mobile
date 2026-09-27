@@ -1,6 +1,6 @@
 import '../../global.css';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
@@ -9,10 +9,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider, useSettingsStore } from './config/theme';
 import { useAuthStore } from '../shared/store/auth.store';
 import { RootNavigator } from './navigation/RootNavigator';
+import { navigationRef } from './navigation/navigation-ref';
 import { LoadingOverlay } from '../shared/ui';
 import { usePushNotifications } from '../features/notifications/hooks/usePushNotifications';
 import { notificationApi } from '../features/notifications/api/notification.api';
 import * as Device from 'expo-device';
+import { useRealtimeSync } from '../shared/hooks/use-realtime-sync';
+import { useNotificationNavigation } from '../features/notifications/hooks/use-notification-navigation';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -23,8 +26,10 @@ const queryClient = new QueryClient({
   },
 });
 
-function PushNotificationHandler() {
+function PushNotificationHandler({ navReady }: { navReady: boolean }) {
   const { expoPushToken } = usePushNotifications();
+  useRealtimeSync();
+  useNotificationNavigation(navReady);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 
   useEffect(() => {
@@ -48,6 +53,7 @@ export default function App() {
   const initializeAuth = useAuthStore((s) => s.initialize);
   const hydrateSettings = useSettingsStore((s) => s.hydrate);
   const isSettingsHydrated = useSettingsStore((s) => s.isHydrated);
+  const [navReady, setNavReady] = useState(false);
 
   useEffect(() => {
     // Đọc cài đặt giao diện trước, rồi mới khôi phục phiên đăng nhập - tránh
@@ -63,9 +69,9 @@ export default function App() {
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
-          <NavigationContainer>
+          <NavigationContainer ref={navigationRef} onReady={() => setNavReady(true)}>
             <RootNavigator />
-            <PushNotificationHandler />
+            <PushNotificationHandler navReady={navReady} />
           </NavigationContainer>
           <LoadingOverlay />
         </ThemeProvider>
