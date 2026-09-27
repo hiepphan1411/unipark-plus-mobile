@@ -145,6 +145,10 @@ export interface ServicePackage {
   name: string;
   price: string;
   durationDays: number;
+  /** Đối tượng được mua - BE đã lọc sẵn theo vai trò người đang đăng nhập */
+  targetRole?: 'all' | 'student' | 'lecturer';
+  /** Mô tả do Admin nhập ở màn Quản lý gói */
+  description?: string | null;
 }
 
 // ------------------------------------------------------------

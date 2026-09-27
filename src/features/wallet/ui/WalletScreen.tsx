@@ -51,7 +51,8 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
   const isBypassMode = useAuthStore((s) => s.isBypassMode);
 
   const [balance, setBalance] = useState(DEMO_WALLET_BALANCE);
-  const [packages, setPackages] = useState<PackageOffer[]>(DEMO_PACKAGES);
+  // Chạy thật thì bắt đầu rỗng - không hiện gói mẫu lẫn với gói Admin đang bán
+  const [packages, setPackages] = useState<PackageOffer[]>(() => (isBypassMode ? DEMO_PACKAGES : []));
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [topup, setTopup] = useState<TopupResult | null>(null);
   const [isCreatingTopup, setIsCreatingTopup] = useState(false);
@@ -67,8 +68,8 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
     if (wallet) {
       setBalance(parseMoney(wallet.balance));
     }
-    // Danh mục rỗng thì giữ gói mẫu, tránh màn hình trống trơn lúc demo.
-    if (packageList && packageList.length > 0) {
+    // Mỗi lần mở màn đều lấy lại danh mục -> Admin đổi giá/ẩn gói là thấy ngay
+    if (packageList) {
       setPackages(packageList.map(toPackageOffer));
     }
   }, [isBypassMode]);
@@ -252,6 +253,16 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
             subtitle={t('wallet.packagesSubtitle')}
           />
           <View className="gap-3">
+            {packages.length === 0 && (
+              <Text
+                className={[
+                  'rounded-[16px] px-4 py-6 text-center text-[13.5px]',
+                  isGlass ? 'bg-white/[0.08] text-white/60' : 'bg-ios-card text-ios-secondary',
+                ].join(' ')}
+              >
+                {t('wallet.noPackages')}
+              </Text>
+            )}
             {packages.map((offer) => (
               <PackageCard
                 key={offer.id}
@@ -418,6 +429,17 @@ function PackageCard({
             />
           </View>
         </View>
+
+        {offer.description ? (
+          <Text
+            className={[
+              'mt-[12px] text-[13px] leading-[19px]',
+              isGlass ? 'text-white/75' : 'text-ios-label',
+            ].join(' ')}
+          >
+            {offer.description}
+          </Text>
+        ) : null}
 
         <View className="mt-[14px] gap-[9px]">
           {offer.featureKeys.map((key) => (

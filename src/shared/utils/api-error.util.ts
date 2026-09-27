@@ -22,6 +22,10 @@ export function getApiErrorMessage(error: unknown, language: Language): string {
     if (Array.isArray(message) && message.length > 0) {
       return message[0];
     }
+    // Mã lỗi máy đọc từ BE -> câu theo ngôn ngữ app
+    if (message === 'ACCOUNT_LOCKED') {
+      return translate(language, 'errors.accountLocked');
+    }
     if (typeof message === 'string' && message.trim()) {
       return message;
     }

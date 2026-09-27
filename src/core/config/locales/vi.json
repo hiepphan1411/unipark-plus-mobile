@@ -350,7 +350,9 @@
         "desc": "{{name}} đã được kích hoạt, hiệu lực tới {{date}}.",
         "cta": "Về Ví & Gói"
       }
-    }
+    },
+    "noPackages": "Hiện chưa có gói nào mở bán cho bạn.",
+    "packageUnavailable": "Gói này không còn mở bán hoặc không dành cho tài khoản của bạn."
   },
   "history": {
     "title": "Lịch sử gửi xe",
@@ -626,6 +628,7 @@
     "network": "Không kết nối được máy chủ. Kiểm tra lại mạng hoặc địa chỉ Backend.",
     "unknown": "Đã có lỗi xảy ra, vui lòng thử lại",
     "unauthorized": "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại",
-    "tooManyRequests": "Bạn thao tác quá nhanh, vui lòng thử lại sau ít phút"
+    "tooManyRequests": "Bạn thao tác quá nhanh, vui lòng thử lại sau ít phút",
+    "accountLocked": "Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên."
   }
 }

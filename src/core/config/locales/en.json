@@ -350,7 +350,9 @@
         "desc": "{{name}} is now active, valid until {{date}}.",
         "cta": "Back to Wallet"
       }
-    }
+    },
+    "noPackages": "No packages are available for you right now.",
+    "packageUnavailable": "This package is no longer available or not offered to your account type."
   },
   "history": {
     "title": "Parking history",
@@ -626,6 +628,7 @@
     "network": "Cannot reach the server. Check your network or the backend address.",
     "unknown": "Something went wrong, please try again",
     "unauthorized": "Your session has expired, please sign in again",
-    "tooManyRequests": "Too many attempts, please try again in a few minutes"
+    "tooManyRequests": "Too many attempts, please try again in a few minutes",
+    "accountLocked": "Your account has been locked. Please contact an administrator."
   }
 }
