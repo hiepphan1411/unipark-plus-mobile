@@ -350,7 +350,9 @@
         "desc": "{{name}} is now active, valid until {{date}}.",
         "cta": "Back to Wallet"
       }
-    }
+    },
+    "noPackages": "No packages are available for you right now.",
+    "packageUnavailable": "This package is no longer available or not offered to your account type."
   },
   "history": {
     "title": "Parking history",
@@ -446,41 +448,57 @@
     "rank": "Trust rank: {{rank}}",
     "rankExcellent": "Excellent (Tier A)",
     "rankGood": "Good (Tier B)",
-    "rankFair": "Fair (Tier C)",
-    "rankLow": "Needs work (Tier D)",
+    "rankFair": "Needs improvement (Tier C)",
+    "rankLow": "Warning (Tier D)",
     "benefit": "Eligible for priority monthly passes and reduced parking fees",
     "toNextRank": "{{points}} more points to reach {{rank}}",
     "maxRank": "You are at the highest rank — keep it up!",
-    "stats": {
-      "earned": "Points earned",
-      "lost": "Points lost",
-      "streak": "Days without a violation"
-    },
     "logsTitle": "Event log",
-    "logsSubtitle": "Recorded automatically by cameras and gates",
+    "logsSubtitle": "Recorded automatically by cameras and gates - tap a violation to dispute it",
     "tipsTitle": "How to keep a high score",
     "tips": {
       "one": "Park in the slot suggested by the app",
       "two": "Exit with the plate you registered",
-      "three": "Prefer electric vehicles for green commute bonuses"
+      "three": "Every clean check-out earns you 1 point"
     },
-    "complaintBanner": "Report an incorrect AI Vision alert",
+    "complaintBanner": "Think a violation was recorded by mistake? Tap it in the event log to send a dispute to security.",
+    "stats": {
+      "minor": "Minor violations",
+      "moderate": "Moderate violations",
+      "severe": "Severe violations",
+      "window": "Last {{days}} days"
+    },
+    "loadMore": "Load more",
     "complaint": {
-      "title": "Send a report to security",
-      "desc": "If you believe a parking alert or point deduction is wrong, send a note so security can review the camera footage.",
-      "inputLabel": "Your report",
+      "title": "Dispute a violation",
+      "desc": "Security will review the camera footage. If your dispute is accepted, the deducted points are refunded.",
+      "inputLabel": "Your dispute",
       "inputPlaceholder": "Describe what happened, the time and the parking spot…",
-      "submit": "Send report",
-      "success": "Your report was sent to the on-duty security team",
+      "submit": "Send dispute",
+      "success": "Your dispute was sent to the on-duty security team",
       "errorEmpty": "Please describe the issue",
-      "note": "Reports are stored on the device for now; the backend endpoint is not available yet, so security will receive them once it ships."
+      "action": "Dispute",
+      "evidence": "Camera evidence",
+      "onlyOnce": "Each violation can only be disputed once."
+    },
+    "complaints": {
+      "title": "My disputes",
+      "subtitle": "Track how security handled them",
+      "result": "Result: {{text}}",
+      "status": {
+        "PENDING": "Pending",
+        "ESCALATED": "Waiting for admin",
+        "ACCEPTED": "Accepted",
+        "REJECTED": "Rejected"
+      }
     },
     "events": {
-      "violation_minor": "Reminder: parked off the slot",
-      "violation_moderate": "Parking rule violation",
-      "violation_severe": "Severe parking rule violation",
-      "fraud_suspected": "Suspected identity fraud",
-      "green_commute": "Green commute bonus"
+      "VIOLATION_MINOR": "Level 1 violation - slightly off the slot",
+      "VIOLATION_MODERATE": "Level 2 violation - wrong slot",
+      "VIOLATION_SEVERE": "Level 3 violation - blocking the aisle",
+      "FRAUD_SUSPECTED": "Suspected identity fraud",
+      "CHECKIN_CLEAN": "Clean check-out",
+      "COMPLAINT_ACCEPTED": "Refund - dispute accepted"
     }
   },
   "nfc": {
@@ -625,6 +643,7 @@
     "network": "Cannot reach the server. Check your network or the backend address.",
     "unknown": "Something went wrong, please try again",
     "unauthorized": "Your session has expired, please sign in again",
-    "tooManyRequests": "Too many attempts, please try again in a few minutes"
+    "tooManyRequests": "Too many attempts, please try again in a few minutes",
+    "accountLocked": "Your account has been locked. Please contact an administrator."
   }
 }

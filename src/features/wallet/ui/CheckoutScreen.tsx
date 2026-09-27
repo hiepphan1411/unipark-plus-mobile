@@ -27,7 +27,8 @@ import {
   WalletIcon,
 } from '../../../shared/ui';
 import type { PackageOffer } from '../libs/packages.demo';
-import { DEMO_PACKAGES } from '../libs/packages.demo';
+import { DEMO_PACKAGES, toPackageOffer } from '../libs/packages.demo';
+import { getApiErrorMessage } from '../../../shared/utils/api-error.util';
 
 // ============================================================
 // Thanh toán gói dịch vụ.
@@ -54,15 +55,16 @@ export function CheckoutScreen({ navigation, route }: RootStackScreenProps<'Chec
   const [method, setMethod] = useState<Method>('wallet');
   const [isPaying, setIsPaying] = useState(false);
   const [isPaid, setIsPaid] = useState(false);
+  const [payError, setPayError] = useState('');
 
   const packageId = Number(route.params.packageId);
 
   useEffect(() => {
     const fallback =
       DEMO_PACKAGES.find((item) => item.id === packageId) ?? DEMO_PACKAGES[0];
-    setOffer(fallback);
 
     if (isBypassMode) {
+      setOffer(fallback);
       return;
     }
     void (async () => {
@@ -75,10 +77,11 @@ export function CheckoutScreen({ navigation, route }: RootStackScreenProps<'Chec
       }
       const matched = packageList?.find((item) => item.id === packageId);
       if (matched) {
-        setOffer((current) => ({
-          ...matched,
-          featureKeys: current?.featureKeys ?? fallback.featureKeys,
-        }));
+        setOffer(toPackageOffer(matched, 0));
+      } else if (packageList) {
+        // Gói vừa bị Admin ẩn/xóa hoặc không dành cho vai trò này
+        setOffer(null);
+        setPayError(t('wallet.packageUnavailable'));
       }
     })();
   }, [isBypassMode, packageId]);
@@ -99,11 +102,15 @@ export function CheckoutScreen({ navigation, route }: RootStackScreenProps<'Chec
     }
 
     setIsPaying(true);
+    setPayError('');
     try {
       if (!isBypassMode && method === 'wallet') {
-        await paymentService.purchasePackage(offer.id).catch(() => undefined);
+        await paymentService.purchasePackage(offer.id);
       }
       setIsPaid(true);
+    } catch (error) {
+      // Không nuốt lỗi: hết tiền, gói bị ẩn, sai đối tượng... phải báo đúng cho người dùng
+      setPayError(getApiErrorMessage(error, language));
     } finally {
       setIsPaying(false);
     }
@@ -280,6 +287,9 @@ export function CheckoutScreen({ navigation, route }: RootStackScreenProps<'Chec
           isGlass ? 'border-white/15 bg-glass-deep/85' : 'border-ios-separator bg-ios-bg/95',
         ].join(' ')}
       >
+        {payError ? (
+          <Text className="mb-2 text-center text-[13px] leading-[18px] text-ios-red">{payError}</Text>
+        ) : null}
         <Button
           title={
             isPaying

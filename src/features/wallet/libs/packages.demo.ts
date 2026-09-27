@@ -50,12 +50,15 @@ export const DEMO_PACKAGES: PackageOffer[] = [
   },
 ];
 
-/** Bù phần quyền lợi cho gói lấy từ API để thẻ đăng ký luôn đủ nội dung. */
+/**
+ * Gói lấy từ API: có mô tả do Admin nhập thì hiện mô tả, chưa có thì bù danh sách quyền lợi
+ * mặc định để thẻ đăng ký không trống.
+ */
 export function toPackageOffer(servicePackage: ServicePackage, index: number): PackageOffer {
   const featureCount = Math.min(FEATURE_KEYS.length, 2 + (index % 3));
   return {
     ...servicePackage,
-    featureKeys: FEATURE_KEYS.slice(0, featureCount),
+    featureKeys: servicePackage.description ? [] : FEATURE_KEYS.slice(0, featureCount),
     popular: index === 0,
   };
 }

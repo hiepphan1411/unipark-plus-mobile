@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { Alert, Image, RefreshControl, Text, View } from 'react-native';
 import { formatCurrency, formatShortDate, useTranslation } from '../../../core/config/i18n';
@@ -10,13 +10,8 @@ import {
   TOPUP_QUICK_AMOUNTS,
 } from '../../../shared/services/parking.service';
 import { useAuthStore } from '../../../shared/store/auth.store';
-import { useLoadingStore } from '../../../shared/store/loading.store';
 import { getApiErrorMessage } from '../../../shared/utils/api-error.util';
-import { usePaymentSocket } from '../../../shared/hooks/use-payment-socket';
-import type {
-  PaymentTransaction,
-  TopupResult,
-} from '../../../shared/models/user.model';
+import type { TopupResult } from '../../../shared/models/user.model';
 import { DEMO_WALLET_BALANCE } from '../../home/libs/home.demo';
 import {
   Appear,
@@ -50,65 +45,32 @@ import {
 // sách dòng như trước; bấm "Thanh toán" là sang màn Checkout riêng.
 // ============================================================
 
-function transactionTitle(item: PaymentTransaction, language: string): string {
-  const vi = language === 'vi';
-  if (item.type === 'PARKING_FEE') {
-    return item.status === 'PENDING'
-      ? vi
-        ? 'Nợ phí gửi xe'
-        : 'Parking fee due'
-      : vi
-        ? 'Phí gửi xe'
-        : 'Parking fee';
-  }
-  if (item.type === 'TOPUP') return vi ? 'Nạp ví' : 'Wallet top-up';
-  if (item.type === 'PACKAGE_PURCHASE') {
-    return vi ? 'Mua gói tháng' : 'Package purchase';
-  }
-  return vi ? 'Hoàn tiền' : 'Refund';
-}
-
-function transactionStatus(item: PaymentTransaction, language: string): string {
-  const vi = language === 'vi';
-  if (item.status === 'PENDING') return vi ? 'Đang chờ' : 'Pending';
-  if (item.status === 'FAILED') return vi ? 'Thất bại' : 'Failed';
-  return vi ? 'Hoàn tất' : 'Done';
-}
-
 export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
   const { t, language } = useTranslation();
   const { palette, isGlass } = useTheme();
   const isBypassMode = useAuthStore((s) => s.isBypassMode);
 
   const [balance, setBalance] = useState(DEMO_WALLET_BALANCE);
-  const [packages, setPackages] = useState<PackageOffer[]>(DEMO_PACKAGES);
-  const [transactions, setTransactions] = useState<PaymentTransaction[]>([]);
+  // Chạy thật thì bắt đầu rỗng - không hiện gói mẫu lẫn với gói Admin đang bán
+  const [packages, setPackages] = useState<PackageOffer[]>(() => (isBypassMode ? DEMO_PACKAGES : []));
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [topup, setTopup] = useState<TopupResult | null>(null);
   const [isCreatingTopup, setIsCreatingTopup] = useState(false);
-
-  // Kết nối WebSocket /ws/wallet CHỈ trong lúc Sheet chờ chuyển khoản đang mở - tự đóng Sheet +
-  // cập nhật số dư ngay khi webhook SePay báo về, không cần người dùng tự kéo-làm-mới nữa.
-  const { latestEvent: walletUpdate } = usePaymentSocket(!!topup);
 
   const load = useCallback(async () => {
     if (isBypassMode) {
       return;
     }
-    const [wallet, packageList, transactionList] = await Promise.all([
+    const [wallet, packageList] = await Promise.all([
       paymentService.getWallet().catch(() => null),
       paymentService.listPackages().catch(() => null),
-      paymentService.listTransactions().catch(() => null),
     ]);
     if (wallet) {
       setBalance(parseMoney(wallet.balance));
     }
-    // Danh mục rỗng thì giữ gói mẫu, tránh màn hình trống trơn lúc demo.
-    if (packageList && packageList.length > 0) {
+    // Mỗi lần mở màn đều lấy lại danh mục -> Admin đổi giá/ẩn gói là thấy ngay
+    if (packageList) {
       setPackages(packageList.map(toPackageOffer));
-    }
-    if (transactionList) {
-      setTransactions(transactionList);
     }
   }, [isBypassMode]);
 
@@ -135,36 +97,26 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
 
     setIsCreatingTopup(true);
     try {
-      const res = await useLoadingStore
-        .getState()
-        .withLoading(() => paymentService.createTopup(amount), t('common.loading'));
-      setTopup(res);
+      const topupResult = await paymentService.createTopup(amount);
+      setTopup(topupResult);
+      
+      // Tự động gọi giả lập Webhook để nạp tiền thành công ngay lập tức
+      await paymentService.simulateTopupWebhook(topupResult.referenceCode);
+      Alert.alert(
+        t('common.success'),
+        t('wallet.topupSuccess')
+      );
+      
+      // Đóng sheet QR và load lại ví
+      setTopup(null);
+      void load();
+      
     } catch (err) {
       Alert.alert(t('common.error'), getApiErrorMessage(err, language));
     } finally {
       setIsCreatingTopup(false);
     }
   };
-
-  // Khớp đúng referenceCode để tránh nhận nhầm cập nhật của 1 giao dịch khác (vd ghi nợ phí gửi
-  // xe) đang cùng lúc bắn qua cùng socket của user này.
-  useEffect(() => {
-    if (
-      !walletUpdate ||
-      !topup ||
-      walletUpdate.transaction.type !== 'TOPUP' ||
-      walletUpdate.transaction.referenceCode !== topup.referenceCode
-    ) {
-      return;
-    }
-
-    setTopup(null);
-    void load();
-    Alert.alert(
-      t('common.success'),
-      t('wallet.topUpSuccess', { amount: formatCurrency(topup.amount, language) })
-    );
-  }, [walletUpdate, topup, load, t, language]);
 
   const estimatedTrips = useMemo(
     () => Math.max(0, Math.floor(balance / FLAT_FEE_PER_TRIP)),
@@ -301,6 +253,16 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
             subtitle={t('wallet.packagesSubtitle')}
           />
           <View className="gap-3">
+            {packages.length === 0 && (
+              <Text
+                className={[
+                  'rounded-[16px] px-4 py-6 text-center text-[13.5px]',
+                  isGlass ? 'bg-white/[0.08] text-white/60' : 'bg-ios-card text-ios-secondary',
+                ].join(' ')}
+              >
+                {t('wallet.noPackages')}
+              </Text>
+            )}
             {packages.map((offer) => (
               <PackageCard
                 key={offer.id}
@@ -313,26 +275,6 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
             ))}
           </View>
         </Appear>
-
-        {transactions.length > 0 && (
-          <Appear index={3}>
-            <SectionTitle
-              title={language === 'vi' ? 'Giao dịch gần đây' : 'Recent transactions'}
-            />
-            <Group>
-              {transactions.slice(0, 5).map((item, index, arr) => (
-                <ListRow
-                  key={item.id}
-                  title={transactionTitle(item, language)}
-                  subtitle={transactionStatus(item, language)}
-                  value={formatCurrency(parseMoney(item.amount), language)}
-                  showChevron={false}
-                  last={index === arr.length - 1}
-                />
-              ))}
-            </Group>
-          </Appear>
-        )}
 
         <Text
           className={[
@@ -487,6 +429,17 @@ function PackageCard({
             />
           </View>
         </View>
+
+        {offer.description ? (
+          <Text
+            className={[
+              'mt-[12px] text-[13px] leading-[19px]',
+              isGlass ? 'text-white/75' : 'text-ios-label',
+            ].join(' ')}
+          >
+            {offer.description}
+          </Text>
+        ) : null}
 
         <View className="mt-[14px] gap-[9px]">
           {offer.featureKeys.map((key) => (

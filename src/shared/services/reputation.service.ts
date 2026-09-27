@@ -2,31 +2,97 @@ import { http } from './http.service';
 import { API_ENDPOINTS } from '../constants/api.constants';
 
 // ============================================================
-// Nhật ký uy tín. Điểm tổng lấy từ hồ sơ người dùng (/auth/me),
-// endpoint này chỉ trả các sự kiện cộng/trừ điểm.
+// Sổ uy tín của SV/GV - khớp với BE modules/reputation/dto
 // ============================================================
 
 export type ReputationEventType =
-  | 'violation_minor'
-  | 'violation_moderate'
-  | 'violation_severe'
-  | 'fraud_suspected'
-  | 'green_commute';
+  | 'VIOLATION_MINOR'
+  | 'VIOLATION_MODERATE'
+  | 'VIOLATION_SEVERE'
+  | 'FRAUD_SUSPECTED'
+  | 'CHECKIN_CLEAN'
+  | 'COMPLAINT_ACCEPTED';
+
+export type ComplaintStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'ESCALATED';
+
+export interface ReputationSummary {
+  diemUyTin: number;
+  nhanTinhTrang: string;
+  soNgayThongKe: number;
+  viPham: { mucNhe: number; mucTrungBinh: number; mucNghiemTrong: number };
+}
 
 export interface ReputationEntry {
   id: string;
-  userId: number | string;
-  cameraId: string | null;
-  points: number;
-  eventType: ReputationEventType;
-  evidenceUrl: string | null;
-  reason: string | null;
-  createdAt: string;
+  loaiSuKien: ReputationEventType;
+  nhanSuKien: string;
+  diemAnhHuong: number;
+  diemTruocKhi: number;
+  diemSauKhi: number;
+  anhMinhChung: string | null;
+  ghiChu: string | null;
+  thoiGian: string;
 }
 
+export interface ReputationComplaint {
+  id: string;
+  suKienGocId: string;
+  lyDoKhieuNai: string;
+  anhDinhKem: string | null;
+  trangThai: ComplaintStatus;
+  ketQua: string | null;
+  thoiGianGui: string;
+  thoiGianXuLy: string | null;
+  suKienGoc: ReputationEntry | null;
+}
+
+export interface Paginated<T> {
+  items: T[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export interface CreateComplaintRequest {
+  suKienGocId: string;
+  lyDoKhieuNai: string;
+  anhDinhKem?: string;
+}
+
+// Chỉ vi phạm mới được khiếu nại - khớp luật ở BE
+export const COMPLAINABLE_EVENT_TYPES: readonly ReputationEventType[] = [
+  'VIOLATION_MINOR',
+  'VIOLATION_MODERATE',
+  'VIOLATION_SEVERE',
+];
+
 export const reputationService = {
-  async listMyEvents(): Promise<ReputationEntry[]> {
-    const res = await http.get<ReputationEntry[]>(`${API_ENDPOINTS.REPUTATION}/me`);
+  async getSummary(): Promise<ReputationSummary> {
+    const res = await http.get<ReputationSummary>(`${API_ENDPOINTS.REPUTATION}/me`);
+    return res.data;
+  },
+
+  async getHistory(page = 1, limit = 20): Promise<Paginated<ReputationEntry>> {
+    const res = await http.get<Paginated<ReputationEntry>>(
+      `${API_ENDPOINTS.REPUTATION}/me/history`,
+      { params: { page, limit } }
+    );
+    return res.data;
+  },
+
+  async createComplaint(payload: CreateComplaintRequest): Promise<ReputationComplaint> {
+    const res = await http.post<ReputationComplaint>(
+      `${API_ENDPOINTS.REPUTATION}/complaints`,
+      payload
+    );
+    return res.data;
+  },
+
+  async listMyComplaints(page = 1, limit = 50): Promise<Paginated<ReputationComplaint>> {
+    const res = await http.get<Paginated<ReputationComplaint>>(
+      `${API_ENDPOINTS.REPUTATION}/complaints/me`,
+      { params: { page, limit } }
+    );
     return res.data;
   },
 };

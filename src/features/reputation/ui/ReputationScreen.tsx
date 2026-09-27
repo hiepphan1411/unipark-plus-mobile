@@ -1,18 +1,22 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, RefreshControl, Text, View } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { Alert, Image, RefreshControl, Text, View } from 'react-native';
 import { formatShortDate, formatTime, useTranslation } from '../../../core/config/i18n';
 import { IOS_COLORS, useTheme } from '../../../core/config/theme';
 import type { MainTabScreenProps } from '../../../core/navigation/navigation.types';
 import {
-  reputationService,
+  COMPLAINABLE_EVENT_TYPES,
+  type ComplaintStatus,
   type ReputationEntry,
 } from '../../../shared/services/reputation.service';
 import { useAuthStore } from '../../../shared/store/auth.store';
+import { getApiErrorMessage } from '../../../shared/utils/api-error.util';
 import {
   Appear,
   AwardIcon,
+  Badge,
   Button,
   CheckIcon,
+  ChevronRightIcon,
   CollapsibleScreen,
   DocIcon,
   EmptyState,
@@ -26,76 +30,90 @@ import {
   ShieldIcon,
   Sheet,
   StatTile,
+  TextButton,
   TextField,
-  TrendIcon,
   WarnIcon,
+  useMutedIconColor,
 } from '../../../shared/ui';
-import {
-  DEMO_REPUTATION_EVENTS,
-  MAX_REPUTATION_SCORE,
-  reputationEventTitleKey,
-  resolveRank,
-  summarizeReputation,
-} from '../libs/reputation.demo';
+import type { BadgeTone } from '../../../shared/ui';
+import { MAX_REPUTATION_SCORE, reputationEventTitleKey, resolveRank } from '../libs/reputation.demo';
+import { useReputation } from '../libs/use-reputation';
+
+const STATUS_TONE: Record<ComplaintStatus, BadgeTone> = {
+  PENDING: 'warning',
+  ESCALATED: 'info',
+  ACCEPTED: 'success',
+  REJECTED: 'danger',
+};
 
 // ============================================================
-// Sổ uy tín: điểm hiện tại vẽ thành vòng tiến trình, số liệu nhanh, mẹo giữ
-// điểm và nhật ký cộng/trừ dạng dòng thời gian (chỉ ghi thêm).
+// Sổ uy tín: điểm hiện tại vẽ thành vòng tiến trình, số vi phạm 30 ngày, mẹo giữ
+// điểm, nhật ký cộng/trừ (chạm vào vi phạm để khiếu nại) và khiếu nại của tôi.
 // ============================================================
 
 export function ReputationScreen({}: MainTabScreenProps<'Reputation'>) {
   const { t, language } = useTranslation();
   const { palette, isGlass } = useTheme();
+  const mutedIcon = useMutedIconColor();
   const user = useAuthStore((s) => s.user);
-  const isBypassMode = useAuthStore((s) => s.isBypassMode);
+  const {
+    summary,
+    events,
+    complaints,
+    complaintByEventId,
+    hasMore,
+    isLoadingMore,
+    reload,
+    loadMore,
+    submitComplaint,
+  } = useReputation();
 
-  const [events, setEvents] = useState<ReputationEntry[]>([]);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [complaintOpen, setComplaintOpen] = useState(false);
+  const [target, setTarget] = useState<ReputationEntry | null>(null);
   const [complaint, setComplaint] = useState('');
   const [complaintError, setComplaintError] = useState('');
-
-  const load = useCallback(async () => {
-    if (isBypassMode) {
-      setEvents(DEMO_REPUTATION_EVENTS);
-      return;
-    }
-    try {
-      const list = await reputationService.listMyEvents();
-      // Tài khoản mới chưa có sự kiện nào - để trống thay vì bịa số liệu.
-      setEvents(list);
-    } catch {
-      setEvents([]);
-    }
-  }, [isBypassMode]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const refresh = async () => {
     setIsRefreshing(true);
     try {
-      await load();
+      await reload();
     } finally {
       setIsRefreshing(false);
     }
   };
 
-  const handleSendComplaint = () => {
+  const openComplaint = (event: ReputationEntry) => {
+    setTarget(event);
+    setComplaint('');
+    setComplaintError('');
+  };
+
+  const handleSendComplaint = async () => {
+    if (!target) return;
     if (!complaint.trim()) {
       setComplaintError(t('reputation.complaint.errorEmpty'));
       return;
     }
-    // Backend chưa có endpoint khiếu nại - ghi nhận tại chỗ và báo cho người dùng.
-    setComplaintOpen(false);
-    setComplaint('');
-    Alert.alert(t('common.success'), t('reputation.complaint.success'));
+    setIsSubmitting(true);
+    try {
+      await submitComplaint(target.id, complaint.trim());
+      setTarget(null);
+      Alert.alert(t('common.success'), t('reputation.complaint.success'));
+    } catch (error) {
+      setComplaintError(getApiErrorMessage(error, language));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const score = user?.reputationPoint ?? 0;
+  // Ưu tiên điểm từ /reputation/me, hồ sơ đăng nhập có thể đã cũ
+  const score = summary?.diemUyTin ?? user?.reputationPoint ?? 0;
   const rank = useMemo(() => resolveRank(score), [score]);
-  const summary = useMemo(() => summarizeReputation(events), [events]);
+  const eventTitle = (event: ReputationEntry) => t(reputationEventTitleKey(event.loaiSuKien));
+
+  const primaryText = isGlass ? 'text-white' : 'text-ios-label';
+  const secondaryText = isGlass ? 'text-white/50' : 'text-ios-secondary';
 
   return (
     <CollapsibleScreen
@@ -114,20 +132,21 @@ export function ReputationScreen({}: MainTabScreenProps<'Reputation'>) {
         <Appear index={0}>
           <Group>
             <View className="items-center px-4 pb-5 pt-6">
-              <ProgressRing progress={score / MAX_REPUTATION_SCORE} size={148} thickness={12}>
+              <ProgressRing
+                progress={Math.min(1, score / MAX_REPUTATION_SCORE)}
+                size={148}
+                thickness={12}
+              >
                 <Text
                   className={[
                     'text-[44px] font-extrabold leading-[48px] tracking-tighter',
-                    isGlass ? 'text-white' : 'text-ios-label',
+                    primaryText,
                   ].join(' ')}
                 >
                   {score}
                 </Text>
                 <Text
-                  className={[
-                    'mt-[-2px] text-[12.5px] font-semibold',
-                    isGlass ? 'text-white/50' : 'text-ios-secondary',
-                  ].join(' ')}
+                  className={['mt-[-2px] text-[12.5px] font-semibold', secondaryText].join(' ')}
                 >
                   / {MAX_REPUTATION_SCORE}
                 </Text>
@@ -189,25 +208,29 @@ export function ReputationScreen({}: MainTabScreenProps<'Reputation'>) {
           </Group>
         </Appear>
 
-        {/* Số liệu nhanh */}
+        {/* Số vi phạm theo mức trong 30 ngày - lấy từ /reputation/me */}
         <Appear index={1}>
           <View className="mt-3 flex-row gap-[10px]">
             <StatTile
-              icon={<TrendIcon size={17} color={IOS_COLORS.green} />}
-              value={`+${summary.earned}`}
-              label={t('reputation.stats.earned')}
+              icon={<WarnIcon size={17} color={IOS_COLORS.orange} strokeWidth={2.1} />}
+              value={summary?.viPham.mucNhe ?? 0}
+              label={t('reputation.stats.minor')}
+              hint={t('reputation.stats.window', { days: summary?.soNgayThongKe ?? 30 })}
+              tone="warning"
             />
             <StatTile
               icon={<WarnIcon size={17} color={IOS_COLORS.red} strokeWidth={2.1} />}
-              value={`−${summary.lost}`}
-              label={t('reputation.stats.lost')}
+              value={summary?.viPham.mucTrungBinh ?? 0}
+              label={t('reputation.stats.moderate')}
+              hint={t('reputation.stats.window', { days: summary?.soNgayThongKe ?? 30 })}
               tone="danger"
             />
             <StatTile
-              icon={<LeafIcon size={17} color={IOS_COLORS.green} strokeWidth={2} />}
-              value={summary.streakDays}
-              label={t('reputation.stats.streak')}
-              tone="primary"
+              icon={<WarnIcon size={17} color={IOS_COLORS.red} strokeWidth={2.4} />}
+              value={summary?.viPham.mucNghiemTrong ?? 0}
+              label={t('reputation.stats.severe')}
+              hint={t('reputation.stats.window', { days: summary?.soNgayThongKe ?? 30 })}
+              tone="danger"
             />
           </View>
         </Appear>
@@ -268,10 +291,20 @@ export function ReputationScreen({}: MainTabScreenProps<'Reputation'>) {
           ) : (
             <Group>
               {events.map((event, index) => {
-                const positive = event.points > 0;
+                const positive = event.diemAnhHuong > 0;
+                const existing = complaintByEventId.get(event.id);
+                const complainable =
+                  COMPLAINABLE_EVENT_TYPES.includes(event.loaiSuKien) && !existing;
+                const occurredAt = new Date(event.thoiGian);
+
                 return (
                   <React.Fragment key={event.id}>
-                    <View className="flex-row items-center gap-3 px-4 py-[13px]">
+                    <PressableScale
+                      disabled={!complainable}
+                      onPress={() => openComplaint(event)}
+                      scaleTo={0.985}
+                      className="flex-row items-center gap-3 px-4 py-[13px]"
+                    >
                       <View
                         style={{
                           backgroundColor: `${positive ? IOS_COLORS.green : IOS_COLORS.red}1f`,
@@ -290,20 +323,24 @@ export function ReputationScreen({}: MainTabScreenProps<'Reputation'>) {
                           numberOfLines={1}
                           className={[
                             'text-[14.5px] font-semibold tracking-tight',
-                            isGlass ? 'text-white' : 'text-ios-label',
+                            primaryText,
                           ].join(' ')}
                         >
-                          {event.reason || t(reputationEventTitleKey(event.eventType))}
+                          {event.ghiChu || eventTitle(event)}
                         </Text>
-                        <Text
-                          className={[
-                            'mt-[2px] text-[12px]',
-                            isGlass ? 'text-white/50' : 'text-ios-secondary',
-                          ].join(' ')}
-                        >
-                          {formatShortDate(new Date(event.createdAt), language)} ·{' '}
-                          {formatTime(new Date(event.createdAt), language)}
+                        <Text className={['mt-[2px] text-[12px]', secondaryText].join(' ')}>
+                          {formatShortDate(occurredAt, language)} ·{' '}
+                          {formatTime(occurredAt, language)} · {event.diemTruocKhi} →{' '}
+                          {event.diemSauKhi}
                         </Text>
+                        {existing && (
+                          <View className="mt-[6px] flex-row">
+                            <Badge
+                              label={t(`reputation.complaints.status.${existing.trangThai}`)}
+                              tone={STATUS_TONE[existing.trangThai]}
+                            />
+                          </View>
+                        )}
                       </View>
 
                       <Text
@@ -313,59 +350,159 @@ export function ReputationScreen({}: MainTabScreenProps<'Reputation'>) {
                         ].join(' ')}
                       >
                         {positive ? '+' : ''}
-                        {event.points}
+                        {event.diemAnhHuong}
                       </Text>
-                    </View>
+                      {complainable && (
+                        <ChevronRightIcon size={15} color={mutedIcon} />
+                      )}
+                    </PressableScale>
                     {index < events.length - 1 && <Separator inset={61} />}
                   </React.Fragment>
                 );
               })}
             </Group>
           )}
+          {hasMore && (
+            <View className="mt-2 items-center">
+              <TextButton
+                title={t('reputation.loadMore')}
+                onPress={() => void loadMore()}
+                disabled={isLoadingMore}
+              />
+            </View>
+          )}
         </Appear>
 
+        {/* Khiếu nại của tôi */}
         <Appear index={4}>
-          <View className="mt-6">
-            <PressableScale
-              onPress={() => setComplaintOpen(true)}
-              scaleTo={0.98}
+          <SectionTitle
+            title={t('reputation.complaints.title')}
+            subtitle={t('reputation.complaints.subtitle')}
+          />
+          <View
+            className={[
+              'mb-3 flex-row items-center gap-3 rounded-[18px] p-4',
+              isGlass
+                ? 'border-[0.5px] border-white/20 bg-white/[0.10]'
+                : 'border border-black/[0.05] bg-ios-card',
+            ].join(' ')}
+          >
+            <View
               className={[
-                'flex-row items-center gap-3 rounded-[18px] p-4',
-                isGlass
-                  ? 'border-[0.5px] border-white/20 bg-white/[0.10]'
-                  : 'border border-black/[0.05] bg-ios-card',
+                'h-[38px] w-[38px] items-center justify-center rounded-[12px]',
+                isGlass ? 'bg-white/15' : 'bg-ios-orange/[0.12]',
               ].join(' ')}
             >
-              <View
-                className={[
-                  'h-[38px] w-[38px] items-center justify-center rounded-[12px]',
-                  isGlass ? 'bg-white/15' : 'bg-ios-orange/[0.12]',
-                ].join(' ')}
-              >
-                <DocIcon size={18} color={IOS_COLORS.orange} strokeWidth={2.1} />
-              </View>
-              <Text
-                className={[
-                  'min-w-0 flex-1 text-[14px] font-semibold leading-[19px]',
-                  isGlass ? 'text-white' : 'text-ios-label',
-                ].join(' ')}
-              >
-                {t('reputation.complaintBanner')}
-              </Text>
-            </PressableScale>
+              <DocIcon size={18} color={IOS_COLORS.orange} strokeWidth={2.1} />
+            </View>
+            <Text
+              className={[
+                'min-w-0 flex-1 text-[13px] leading-[18px]',
+                isGlass ? 'text-white/80' : 'text-ios-label',
+              ].join(' ')}
+            >
+              {t('reputation.complaintBanner')}
+            </Text>
           </View>
+
+          {complaints.length > 0 && (
+            <Group>
+              {complaints.map((item, index) => (
+                <React.Fragment key={item.id}>
+                  <View className="gap-[6px] px-4 py-[13px]">
+                    <View className="flex-row items-center gap-2">
+                      <Text
+                        numberOfLines={1}
+                        className={[
+                          'min-w-0 flex-1 text-[14px] font-semibold tracking-tight',
+                          primaryText,
+                        ].join(' ')}
+                      >
+                        {item.suKienGoc
+                          ? eventTitle(item.suKienGoc)
+                          : t('reputation.complaint.title')}
+                      </Text>
+                      <Badge
+                        label={t(`reputation.complaints.status.${item.trangThai}`)}
+                        tone={STATUS_TONE[item.trangThai]}
+                      />
+                    </View>
+                    <Text
+                      numberOfLines={2}
+                      className={['text-[13px] leading-[18px]', secondaryText].join(' ')}
+                    >
+                      {item.lyDoKhieuNai}
+                    </Text>
+                    {item.ketQua && (
+                      <Text
+                        className={[
+                          'text-[12.5px] leading-[17px]',
+                          isGlass ? 'text-white/75' : 'text-ios-label',
+                        ].join(' ')}
+                      >
+                        {t('reputation.complaints.result', { text: item.ketQua })}
+                      </Text>
+                    )}
+                    <Text className={['text-[11.5px]', secondaryText].join(' ')}>
+                      {formatShortDate(new Date(item.thoiGianGui), language)} ·{' '}
+                      {formatTime(new Date(item.thoiGianGui), language)}
+                    </Text>
+                  </View>
+                  {index < complaints.length - 1 && <Separator inset={16} />}
+                </React.Fragment>
+              ))}
+            </Group>
+          )}
         </Appear>
       </View>
 
       <Sheet
-        visible={complaintOpen}
-        onClose={() => setComplaintOpen(false)}
+        visible={target !== null}
+        onClose={() => setTarget(null)}
         title={t('reputation.complaint.title')}
         description={t('reputation.complaint.desc')}
         footer={
-          <Button title={t('reputation.complaint.submit')} onPress={handleSendComplaint} />
+          <Button
+            title={t('reputation.complaint.submit')}
+            onPress={() => void handleSendComplaint()}
+            isLoading={isSubmitting}
+          />
         }
       >
+        {target && (
+          <View
+            className={[
+              'mb-3 gap-2 rounded-[14px] p-3',
+              isGlass ? 'bg-white/[0.08]' : 'bg-ios-bg',
+            ].join(' ')}
+          >
+            <View className="flex-row items-center gap-2">
+              <Text
+                numberOfLines={1}
+                className={['min-w-0 flex-1 text-[14px] font-semibold', primaryText].join(' ')}
+              >
+                {eventTitle(target)}
+              </Text>
+              <Text className="text-[14px] font-bold text-ios-red">{target.diemAnhHuong}</Text>
+            </View>
+            <Text className={['text-[12px]', secondaryText].join(' ')}>
+              {formatShortDate(new Date(target.thoiGian), language)} ·{' '}
+              {formatTime(new Date(target.thoiGian), language)}
+            </Text>
+            {target.anhMinhChung && (
+              <View className="gap-1">
+                <Text className={['text-[11.5px] font-semibold', secondaryText].join(' ')}>
+                  {t('reputation.complaint.evidence')}
+                </Text>
+                <Image
+                  source={{ uri: target.anhMinhChung }}
+                  className="h-[150px] w-full rounded-[10px]"
+                  resizeMode="cover"
+                />
+              </View>
+            )}
+          </View>
+        )}
         <TextField
           label={t('reputation.complaint.inputLabel')}
           value={complaint}
@@ -385,7 +522,7 @@ export function ReputationScreen({}: MainTabScreenProps<'Reputation'>) {
             isGlass ? 'text-white/40' : 'text-ios-tertiary',
           ].join(' ')}
         >
-          {t('reputation.complaint.note')}
+          {t('reputation.complaint.onlyOnce')}
         </Text>
       </Sheet>
     </CollapsibleScreen>
