@@ -1,14 +1,25 @@
 import React from 'react';
-import { Text, View } from 'react-native';
-import { useTranslation } from '../../../../core/config/i18n';
+import { View } from 'react-native';
 import type { ThemeId } from '../../../../core/config/theme';
-import { THEME_IDS, THEME_PALETTES, useTheme } from '../../../../core/config/theme';
-import { CheckIcon, PressableScale } from '../../../../shared/ui';
+import {
+  resolvePalette,
+  THEME_IDS,
+  THEME_PALETTES,
+  useTheme,
+} from '../../../../core/config/theme';
+import {
+  CheckIcon,
+  Group,
+  PressableScale,
+  Text,
+} from '../../../../shared/ui';
 
 // ============================================================
-// Lưới chọn màu chủ đề. Mỗi ô hiển thị đúng cặp màu của theme đó nên
-// người dùng thấy trước kết quả mà không cần áp dụng thử.
+// Chọn màu nhấn kiểu iOS: một hàng chấm màu, chấm đang chọn có vòng viền và dấu tích,
+// tên màu hiện bên dưới. Gọn hơn lưới thẻ mô tả cũ mà vẫn thấy trước kết quả.
 // ============================================================
+
+const SWATCH = 34;
 
 export function ThemePicker({
   value,
@@ -17,74 +28,56 @@ export function ThemePicker({
   value: ThemeId;
   onChange: (id: ThemeId) => void;
 }) {
-  const { t } = useTranslation();
-  const { isGlass } = useTheme();
+  const { scheme } = useTheme();
 
   return (
-    <View className="flex-row flex-wrap gap-[10px]">
-      {THEME_IDS.map((id) => {
-        const palette = THEME_PALETTES[id];
-        const isActive = id === value;
+    <Group>
+      <View className="flex-row flex-wrap gap-y-4 px-2 pb-3 pt-4">
+        {THEME_IDS.map((id) => {
+          // Chấm màu hiện đúng màu nhấn sẽ dùng ở chế độ đang bật (bản tối sáng hơn bản sáng).
+          const palette = resolvePalette(THEME_PALETTES[id], scheme);
+          const isActive = id === value;
 
-        return (
-          <PressableScale
-            key={id}
-            onPress={() => onChange(id)}
-            scaleTo={0.96}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: isActive }}
-            style={{ width: '48%' }}
-            className={[
-              'overflow-hidden rounded-[16px] p-3',
-              isGlass
-                ? isActive
-                  ? 'border-2 border-white/60 bg-white/[0.16]'
-                  : 'border-[0.5px] border-white/20 bg-white/[0.09]'
-                : isActive
-                  ? 'border-2 border-primary bg-ios-card'
-                  : 'border border-black/[0.06] bg-ios-card',
-            ].join(' ')}
-          >
-            <View className="flex-row items-center gap-2">
+          return (
+            <PressableScale
+              key={id}
+              onPress={() => onChange(id)}
+              scaleTo={0.88}
+              accessibilityRole="radio"
+              accessibilityLabel={palette.name}
+              accessibilityState={{ selected: isActive }}
+              style={{ width: '20%' }}
+              className="items-center"
+            >
+              {/* Vòng ngoài cùng màu chỉ hiện khi đang chọn, cách chấm một khe như iOS */}
               <View
-                style={{ backgroundColor: palette.primary }}
-                className="h-[26px] w-[26px] items-center justify-center rounded-full"
+                style={{
+                  width: SWATCH + 8,
+                  height: SWATCH + 8,
+                  borderRadius: (SWATCH + 8) / 2,
+                  borderColor: isActive ? palette.primary : 'transparent',
+                }}
+                className="items-center justify-center border-2"
               >
-                {isActive && (
-                  <CheckIcon size={14} color={palette.onPrimary} strokeWidth={3} />
-                )}
+                <View
+                  style={{
+                    width: SWATCH,
+                    height: SWATCH,
+                    borderRadius: SWATCH / 2,
+                    backgroundColor: palette.primary,
+                  }}
+                  className="items-center justify-center"
+                >
+                  {isActive && <CheckIcon size={16} color={palette.onPrimary} strokeWidth={3} />}
+                </View>
               </View>
-              <View
-                style={{ backgroundColor: palette.primaryLight }}
-                className="h-[18px] w-[18px] rounded-full"
-              />
-              <View
-                style={{ backgroundColor: palette.glassBase }}
-                className="h-[14px] w-[14px] rounded-full"
-              />
-            </View>
-
-            <Text
-              numberOfLines={1}
-              className={[
-                'mt-[10px] text-[14px] font-semibold tracking-tight',
-                isGlass ? 'text-white' : 'text-ios-label',
-              ].join(' ')}
-            >
-              {palette.name}
-            </Text>
-            <Text
-              numberOfLines={2}
-              className={[
-                'mt-[2px] text-[11.5px] leading-[15px]',
-                isGlass ? 'text-white/55' : 'text-ios-secondary',
-              ].join(' ')}
-            >
-              {t(`settings.theme.descriptions.${id}`)}
-            </Text>
-          </PressableScale>
-        );
-      })}
-    </View>
+            </PressableScale>
+          );
+        })}
+      </View>
+      <Text className="px-4 pb-4 text-center text-[13px] text-ios-secondary">
+        {THEME_PALETTES[value].name}
+      </Text>
+    </Group>
   );
 }

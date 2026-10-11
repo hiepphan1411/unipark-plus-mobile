@@ -1,7 +1,7 @@
-import React, { useCallback, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { View } from 'react-native';
 import type { RefreshControlProps, ViewStyle } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   Extrapolation,
@@ -11,24 +11,41 @@ import {
   useAnimatedStyle,
   useSharedValue,
 } from 'react-native-reanimated';
-import { IOS_COLORS, useTheme } from '../../core/config/theme';
+import { useTranslation } from '../../core/config/i18n';
+import { useDisplaySizes, useTheme, withAlpha } from '../../core/config/theme';
 import { BlurView } from './blur';
-import { GlassBackground } from './Glass';
+import { GlassButton } from './Glass';
 import { ChevronLeftIcon } from './icons';
 import { Animated, useCollapsibleHeader } from './motion';
+import { useTabBarClearance } from './TabBar';
 import type { CollapsibleHeaderMotion } from './motion';
+import { Text } from './Text';
 
 // ============================================================
 // Khung màn hình dùng chung.
 //
-// Cả hai phong cách (HIG và Liquid Glass) đi qua đúng những component này:
-// nền, header co giãn, thanh điều hướng màn con. Nhờ vậy một màn chỉ cần
-// viết một lần là chạy đúng ở cả hai chế độ.
+// Mọi màn đi qua đúng những component này: nền, header co giãn, thanh điều hướng
+// màn con. Màu lấy từ token theo chế độ nên một màn chỉ viết một lần là chạy đúng
+// ở cả chế độ sáng lẫn tối.
 // ============================================================
 
 /** Chiều cao phần thân header khi nở hết và khi đã co lại (chưa tính safe area). */
-const HEADER_EXPANDED = 88;
-const HEADER_COLLAPSED = 46;
+const HEADER_EXPANDED = 92;
+const HEADER_COLLAPSED = 48;
+/** Chiều cao dòng tiêu đề lớn (34px) ở cỡ "Vừa" - tiêu đề phóng to thì header nở thêm đúng phần này. */
+const TITLE_LINE = 41;
+
+/**
+ * Chiều cao header khi nở hết theo hệ số tiêu đề của "Cỡ hiển thị", và quãng dịch tâm tiêu đề
+ * về giữa thanh đã co (48px): tâm tiêu đề nằm ở 40 + 2 + dòng/2, tâm thanh co ở 24.
+ */
+function headerMetrics(titleScale: number): { expanded: number; titleShift: number } {
+  const line = TITLE_LINE * titleScale;
+  return {
+    expanded: Math.round(HEADER_EXPANDED + TITLE_LINE * (titleScale - 1)),
+    titleShift: 42 + line / 2 - HEADER_COLLAPSED / 2,
+  };
+}
 /** 34px -> 19px: tỉ lệ thu nhỏ của tiêu đề lớn khi cuộn. */
 const TITLE_SCALE = 0.56;
 
@@ -39,21 +56,13 @@ export function ScreenContainer({
   children: React.ReactNode;
   className?: string;
 }) {
-  const { isGlass } = useTheme();
-
-  return (
-    <View className={['flex-1', isGlass ? 'bg-glass-deep' : 'bg-ios-bg', className].join(' ')}>
-      <StatusBar style={isGlass ? 'light' : 'dark'} />
-      {isGlass && <GlassBackground />}
-      {children}
-    </View>
-  );
+  return <View className={['flex-1 bg-ios-bg', className].join(' ')}>{children}</View>;
 }
 
 /**
  * Tiêu đề lớn kiểu iOS biết co lại và tự ẩn theo hướng cuộn.
  *
- * - vuốt lên: dòng ngày tháng và cụm nút mờ đi, tiêu đề thu nhỏ, rồi cả thanh
+ * - vuốt lên: dòng phụ và cụm nút mờ đi, tiêu đề thu nhỏ, rồi cả thanh
  *   trượt khỏi màn hình;
  * - vuốt xuống: thanh trở lại ngay lập tức.
  *
@@ -71,7 +80,9 @@ export function CollapsibleHeader({
   motion: CollapsibleHeaderMotion;
 }) {
   const insets = useSafeAreaInsets();
-  const { isGlass } = useTheme();
+  const { isDark } = useTheme();
+  const { title: titleScale } = useDisplaySizes();
+  const { expanded, titleShift } = headerMetrics(titleScale);
   const { collapse, hidden } = motion;
 
   const titleWidth = useSharedValue(0);
@@ -91,7 +102,7 @@ export function CollapsibleHeader({
 
   const containerStyle = useAnimatedStyle(() => ({
     height:
-      insets.top + interpolate(collapse.value, [0, 1], [HEADER_EXPANDED, HEADER_COLLAPSED]),
+      insets.top + interpolate(collapse.value, [0, 1], [expanded, HEADER_COLLAPSED]),
     transform: [{ translateY: -hidden.value * (insets.top + HEADER_COLLAPSED) }],
   }));
 
@@ -116,7 +127,8 @@ export function CollapsibleHeader({
     const scale = interpolate(collapse.value, [0, 1], [1, TITLE_SCALE]);
     return {
       transform: [
-        { translateY: -collapse.value * 24 },
+        // đưa tâm tiêu đề (y≈62) về giữa thanh đã co (48px)
+        { translateY: -collapse.value * titleShift },
         // scale của RN lấy tâm ở giữa; bù lại để tiêu đề co về phía mép trái.
         { translateX: (-titleWidth.value * (1 - scale)) / 2 },
         { scale },
@@ -136,37 +148,25 @@ export function CollapsibleHeader({
         pointerEvents="none"
         style={[{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }, backdropStyle]}
       >
-        <BlurView
-          intensity={isGlass ? 55 : 70}
-          tint={isGlass ? 'dark' : 'light'}
-          className="h-full w-full"
-        >
+        {/* iOS 26 bỏ vạch kẻ dưới thanh điều hướng, chỉ còn lớp mờ. */}
+        <BlurView intensity={70} tint={isDark ? 'dark' : 'light'} className="h-full w-full">
           {/* Lớp phủ cố ý nhạt: chỉ đủ tách chữ khỏi nội dung trôi bên dưới. */}
-          <View className={isGlass ? 'h-full w-full bg-black/15' : 'h-full w-full bg-ios-bg/60'} />
+          <View className="h-full w-full bg-ios-bg/70" />
         </BlurView>
-        <View
-          className={[
-            'absolute bottom-0 left-0 right-0 h-[0.5px]',
-            isGlass ? 'bg-white/10' : 'bg-ios-separator',
-          ].join(' ')}
-        />
       </Animated.View>
 
       <View pointerEvents="box-none" style={{ paddingTop: insets.top }} className="px-5">
-        <View pointerEvents="box-none" className="h-[26px] flex-row items-center justify-between">
-          {!!eyebrow && (
-            <Animated.View style={[{ flex: 1 }, eyebrowStyle]}>
+        <View pointerEvents="box-none" className="h-[40px] flex-row items-center justify-between">
+          <Animated.View style={[{ flex: 1 }, eyebrowStyle]}>
+            {!!eyebrow && (
               <Text
                 numberOfLines={1}
-                className={[
-                  'text-[12.5px] font-semibold tracking-tight',
-                  isGlass ? 'text-white/55' : 'text-ios-secondary',
-                ].join(' ')}
+                className="text-[13px] font-medium tracking-tight text-ios-secondary"
               >
                 {eyebrow}
               </Text>
-            </Animated.View>
-          )}
+            )}
+          </Animated.View>
           <Animated.View
             pointerEvents={actionsHidden ? 'none' : 'box-none'}
             style={actionsStyle}
@@ -178,17 +178,14 @@ export function CollapsibleHeader({
         </View>
 
         <Animated.View
-          style={[{ marginTop: 6, alignSelf: 'flex-start' }, titleStyle]}
+          style={[{ marginTop: 2, alignSelf: 'flex-start' }, titleStyle]}
           onLayout={(event) => {
             titleWidth.value = event.nativeEvent.layout.width;
           }}
         >
           <Text
             numberOfLines={1}
-            className={[
-              'text-[34px] font-bold leading-[40px] tracking-tighter',
-              isGlass ? 'text-white' : 'text-ios-label',
-            ].join(' ')}
+            className="text-[34px] font-bold leading-[41px] tracking-tighter text-ios-label"
           >
             {title}
           </Text>
@@ -201,7 +198,8 @@ export function CollapsibleHeader({
 /** Khoảng chừa phía trên vùng cuộn để nội dung không nằm dưới header. */
 export function useHeaderPadding(): number {
   const insets = useSafeAreaInsets();
-  return insets.top + HEADER_EXPANDED + 4;
+  const { title } = useDisplaySizes();
+  return insets.top + headerMetrics(title).expanded + 8;
 }
 
 /**
@@ -214,8 +212,8 @@ export function CollapsibleScreen({
   right,
   children,
   refreshControl,
-  /** Chừa chỗ cho thanh tab nổi ở đáy. */
-  bottomInset = 132,
+  /** Chừa chỗ cho thanh tab nổi ở đáy; mặc định theo chiều cao thanh tab hiện tại. */
+  bottomInset,
   contentStyle,
 }: {
   title: string;
@@ -228,6 +226,8 @@ export function CollapsibleScreen({
 }) {
   const motion = useCollapsibleHeader();
   const paddingTop = useHeaderPadding();
+  const tabBarClearance = useTabBarClearance();
+  const { ios } = useTheme();
 
   // Header nằm đè lên vùng cuộn nên spinner phải được đẩy xuống dưới nó,
   // nếu không nó quay ở sau lớp kính và người dùng không thấy gì.
@@ -244,15 +244,25 @@ export function CollapsibleScreen({
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         refreshControl={offsetRefreshControl}
-        contentContainerStyle={[{ paddingTop, paddingBottom: bottomInset }, contentStyle]}
+        contentContainerStyle={[
+          { paddingTop, paddingBottom: bottomInset ?? tabBarClearance },
+          contentStyle,
+        ]}
       >
         {children}
       </Animated.ScrollView>
+
+      {/* Mép cuộn kiểu iOS 26: nội dung nhạt dần trước khi trôi xuống dưới thanh tab kính. */}
+      <LinearGradient
+        pointerEvents="none"
+        colors={[withAlpha(ios.bg, 0), withAlpha(ios.bg, 0.9)]}
+        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 110 }}
+      />
     </ScreenContainer>
   );
 }
 
-/** Thanh tiêu đề có nút quay lại, dùng cho màn con (Cài đặt, Xe của tôi…). */
+/** Thanh tiêu đề có nút quay lại, dùng cho màn con (Cài đặt, Thanh toán…). */
 export function NavigationHeader({
   title,
   onBack,
@@ -268,119 +278,80 @@ export function NavigationHeader({
   transparent?: boolean;
 }) {
   const insets = useSafeAreaInsets();
-  const { isGlass } = useTheme();
-  const onDark = isGlass;
+  const { ios } = useTheme();
+  const { t } = useTranslation();
+
+  const back = onBack ? (
+    <GlassButton onPress={onBack} accessibilityLabel={t('common.back')}>
+      <ChevronLeftIcon size={20} color={ios.label} strokeWidth={2.4} />
+    </GlassButton>
+  ) : null;
 
   return (
     <View
       style={{ paddingTop: insets.top + 6 }}
-      className={[
-        'z-20 px-4 pb-3',
-        transparent
-          ? ''
-          : onDark
-            ? 'border-b-[0.5px] border-white/10'
-            : 'border-b-[0.5px] border-ios-separator bg-ios-bg',
-      ].join(' ')}
+      className={['z-20 px-4 pb-3', transparent ? '' : 'bg-ios-bg'].join(' ')}
     >
-      <View className="min-h-[36px] flex-row items-center gap-2">
-        {!!onBack && (
-          <Pressable
-            onPress={onBack}
-            hitSlop={12}
-            className={[
-              '-ml-1 h-9 w-9 items-center justify-center rounded-full active:opacity-50',
-              onDark ? 'border-[0.5px] border-white/20 bg-white/10' : '',
-            ].join(' ')}
-          >
-            <ChevronLeftIcon size={20} color={onDark ? '#ffffff' : IOS_COLORS.label} />
-          </Pressable>
-        )}
-        <View className="min-w-0 flex-1">
+      {/* Tiêu đề canh giữa như thanh điều hướng iOS; hai cột bên rộng bằng nhau để không lệch. */}
+      <View className="min-h-[44px] flex-row items-center">
+        <View className="w-[64px] items-start">{back}</View>
+        <View className="min-w-0 flex-1 items-center">
           <Text
             numberOfLines={1}
-            className={[
-              'text-[20px] font-bold tracking-tight',
-              onDark ? 'text-white' : 'text-ios-label',
-            ].join(' ')}
+            className="text-[17px] font-semibold tracking-tight text-ios-label"
           >
             {title}
           </Text>
           {!!subtitle && (
-            <Text
-              numberOfLines={1}
-              className={[
-                'mt-[1px] text-[12.5px]',
-                onDark ? 'text-white/55' : 'text-ios-secondary',
-              ].join(' ')}
-            >
+            <Text numberOfLines={1} className="mt-[1px] text-[12px] text-ios-secondary">
               {subtitle}
             </Text>
           )}
         </View>
-        {right}
+        <View className="w-[64px] flex-row items-center justify-end">{right}</View>
       </View>
     </View>
   );
 }
 
-/** Nút tròn nhỏ trên header (chuông thông báo, cài đặt…). */
+/** Nút tròn kính trên header (chuông thông báo, thêm mới…). */
 export function HeaderIconButton({
   children,
   onPress,
   badge = false,
   /** Số chưa đọc; > 0 thì thay chấm đỏ bằng con số. */
   count,
+  accessibilityLabel,
 }: {
   children: React.ReactNode;
   onPress?: () => void;
   badge?: boolean;
   count?: number;
+  accessibilityLabel?: string;
 }) {
-  const { isGlass } = useTheme();
-  const scale = useSharedValue(1);
-
-  const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
-
-  const handlePressIn = useCallback(() => {
-    scale.value = 0.86;
-  }, [scale]);
-  const handlePressOut = useCallback(() => {
-    scale.value = 1;
-  }, [scale]);
-
   const showCount = typeof count === 'number' && count > 0;
 
   return (
-    <Animated.View style={animatedStyle}>
-      <Pressable
-        onPress={onPress}
-        onPressIn={handlePressIn}
-        onPressOut={handlePressOut}
-        hitSlop={10}
-        className={[
-          'h-[34px] w-[34px] items-center justify-center rounded-full',
-          isGlass ? 'border-[0.5px] border-white/25 bg-white/[0.14]' : 'bg-black/[0.05]',
-        ].join(' ')}
-      >
+    <View>
+      <GlassButton onPress={onPress} accessibilityLabel={accessibilityLabel}>
         {children}
-        {(badge || showCount) && (
-          <View
-            className={[
-              'absolute -right-[2px] -top-[2px] items-center justify-center rounded-full border-[1.5px] bg-ios-red',
-              showCount ? 'h-[16px] min-w-[16px] px-[3px]' : 'h-[9px] w-[9px]',
-              isGlass ? 'border-glass-deep' : 'border-ios-bg',
-            ].join(' ')}
-          >
-            {showCount && (
-              <Text className="text-[9.5px] font-bold leading-[11px] text-white">
-                {count > 9 ? '9+' : count}
-              </Text>
-            )}
-          </View>
-        )}
-      </Pressable>
-    </Animated.View>
+      </GlassButton>
+      {(badge || showCount) && (
+        <View
+          pointerEvents="none"
+          className={[
+            'absolute -right-[3px] -top-[3px] items-center justify-center rounded-full border-[1.5px] border-ios-bg bg-ios-red',
+            showCount ? 'h-[18px] min-w-[18px] px-[4px]' : 'h-[10px] w-[10px]',
+          ].join(' ')}
+        >
+          {showCount && (
+            <Text className="text-[10px] font-bold leading-[12px] text-white">
+              {count > 9 ? '9+' : count}
+            </Text>
+          )}
+        </View>
+      )}
+    </View>
   );
 }
 
@@ -390,44 +361,20 @@ export function EmptyState({
   title,
   description,
   action,
-  onDark,
 }: {
   icon?: React.ReactNode;
   title: string;
   description?: string;
   action?: React.ReactNode;
-  onDark?: boolean;
 }) {
-  const { isGlass } = useTheme();
-  const dark = onDark ?? isGlass;
-
   return (
     <View className="items-center px-8 py-12">
-      {!!icon && (
-        <View
-          className={[
-            'mb-4 h-16 w-16 items-center justify-center rounded-full',
-            dark ? 'border-[0.5px] border-white/20 bg-white/10' : 'bg-primary/10',
-          ].join(' ')}
-        >
-          {icon}
-        </View>
-      )}
-      <Text
-        className={[
-          'text-center text-[17px] font-semibold tracking-tight',
-          dark ? 'text-white' : 'text-ios-label',
-        ].join(' ')}
-      >
+      {!!icon && <View className="mb-4">{icon}</View>}
+      <Text className="text-center text-[17px] font-semibold tracking-tight text-ios-label">
         {title}
       </Text>
       {!!description && (
-        <Text
-          className={[
-            'mt-[6px] text-center text-[14px] leading-[19px]',
-            dark ? 'text-white/60' : 'text-ios-secondary',
-          ].join(' ')}
-        >
+        <Text className="mt-[6px] text-center text-[14px] leading-[19px] text-ios-secondary">
           {description}
         </Text>
       )}

@@ -3,8 +3,12 @@ import { http } from './http.service';
 import { API_ENDPOINTS } from '../constants/api.constants';
 import type {
   ActivePackage,
+  PackageCancellationQuote,
+  PackageCancellationResult,
   ParkingSessionResponse,
   PaymentTransaction,
+  PhoneTapArm,
+  PhoneTapStatus,
   PlateRecognitionResult,
   RegisterVehicleRequest,
   ServicePackage,
@@ -109,6 +113,23 @@ export const parkingSessionService = {
     }
   },
 
+  /** Bấm "Bắt đầu chạm": xin mã lượt chạm để thẻ giả lập đưa cho đầu đọc RFID. */
+  async armPhoneTap(): Promise<PhoneTapArm> {
+    const res = await http.post<PhoneTapArm>(API_ENDPOINTS.PHONE_TAP_ARM);
+    return res.data;
+  },
+
+  /** Hỏi định kỳ sau khi bật quét: đầu đọc đã nhận chưa, kết quả ra sao. */
+  async getPhoneTapStatus(token: string): Promise<PhoneTapStatus> {
+    const res = await http.get<PhoneTapStatus>(`${API_ENDPOINTS.PHONE_TAP}/${token}`);
+    return res.data;
+  },
+
+  /** Rời màn chạm / bấm Huỷ: mã còn đang chờ không dùng được nữa. Lỗi mạng thì thôi - mã tự hết hạn. */
+  async cancelPhoneTap(token: string): Promise<void> {
+    await http.delete(`${API_ENDPOINTS.PHONE_TAP}/${token}`).catch(() => undefined);
+  },
+
   /** BE mặc định limit=10 - thống kê theo tháng ở trang chủ cần lấy rộng hơn. */
   async listMyHistory(limit = 50): Promise<ParkingSessionResponse[]> {
     const res = await http.get<unknown>(API_ENDPOINTS.MY_SESSION_HISTORY, {
@@ -162,6 +183,23 @@ export const paymentService = {
 
   async purchasePackage(packageId: number): Promise<void> {
     await http.post(`${API_ENDPOINTS.PACKAGES}/${packageId}/purchase`);
+  },
+
+  /** Xem trước số tiền hoàn nếu hủy gói lúc này (BE tính, app chỉ hiển thị). */
+  async getCancellationQuote(): Promise<PackageCancellationQuote> {
+    const res = await http.get<PackageCancellationQuote>(API_ENDPOINTS.MY_PACKAGE_CANCELLATION);
+    return res.data;
+  },
+
+  /**
+   * Hủy gói và hoàn tiền. Gửi kèm đúng tổng tiền người dùng đã xem: BE tính lại, lệch (vừa qua
+   * mốc 24 giờ, vừa gửi xe…) thì trả 409 và không đổi gì - app tải lại bảng tính cho xem lại.
+   */
+  async cancelPackage(expectedRefund: string): Promise<PackageCancellationResult> {
+    const res = await http.post<PackageCancellationResult>(API_ENDPOINTS.MY_PACKAGE_CANCEL, {
+      expectedRefund,
+    });
+    return res.data;
   },
 
   /** Mới nhất trước. BE giới hạn tối đa MAX_TRANSACTIONS_LIMIT (payment.constants.ts). */

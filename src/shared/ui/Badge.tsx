@@ -1,10 +1,10 @@
 import React from 'react';
-import { Text, View } from 'react-native';
-import { useTheme } from '../../core/config/theme';
+import { View } from 'react-native';
+import { Text } from './Text';
 
 // ============================================================
-// Nhãn trạng thái nhỏ. Tự chuyển sang bản kính khi đang ở Liquid Glass,
-// prop `onDark` chỉ dùng để ép thủ công (nhãn nằm trên ảnh/gradient tối).
+// Nhãn trạng thái nhỏ: nền nhạt cùng tông, chữ thường (không in hoa giãn chữ).
+// Chỉ dùng khi trạng thái thật sự cần nổi bật - trạng thái "bình thường" thì để trống.
 // ============================================================
 
 export type BadgeTone = 'primary' | 'success' | 'warning' | 'danger' | 'info' | 'neutral';
@@ -13,8 +13,8 @@ const TONE_CLASS: Record<BadgeTone, string> = {
   primary: 'bg-primary/[0.12]',
   success: 'bg-ios-green/15',
   warning: 'bg-ios-orange/15',
-  danger: 'bg-ios-red/15',
-  info: 'bg-ios-blue/15',
+  danger: 'bg-ios-red/[0.12]',
+  info: 'bg-ios-blue/[0.12]',
   neutral: 'bg-ios-fill',
 };
 
@@ -27,40 +27,12 @@ const TONE_TEXT_CLASS: Record<BadgeTone, string> = {
   neutral: 'text-ios-secondary',
 };
 
-const DARK_TONE_TEXT_CLASS: Record<BadgeTone, string> = {
-  primary: 'text-white',
-  success: 'text-ios-green',
-  warning: 'text-ios-yellow',
-  danger: 'text-ios-red',
-  info: 'text-white',
-  neutral: 'text-white/80',
-};
-
-export function Badge({
-  label,
-  tone = 'primary',
-  onDark,
-}: {
-  label: string;
-  tone?: BadgeTone;
-  onDark?: boolean;
-}) {
-  const { isGlass } = useTheme();
-  const dark = onDark ?? isGlass;
-
+export function Badge({ label, tone = 'primary' }: { label: string; tone?: BadgeTone }) {
   return (
-    <View
-      className={[
-        'self-start rounded-[8px] px-[9px] py-[3px]',
-        dark ? 'border-[0.5px] border-white/25 bg-white/[0.14]' : TONE_CLASS[tone],
-      ].join(' ')}
-    >
+    <View className={['self-start rounded-full px-[9px] py-[3px]', TONE_CLASS[tone]].join(' ')}>
       <Text
         numberOfLines={1}
-        className={[
-          'text-[11px] font-bold tracking-tight',
-          dark ? DARK_TONE_TEXT_CLASS[tone] : TONE_TEXT_CLASS[tone],
-        ].join(' ')}
+        className={['text-[12px] font-semibold', TONE_TEXT_CLASS[tone]].join(' ')}
       >
         {label}
       </Text>
@@ -72,33 +44,17 @@ export function Badge({
 export function StatusPill({
   label,
   tone = 'success',
-  onDark,
 }: {
   label: string;
   tone?: 'success' | 'warning' | 'danger';
-  onDark?: boolean;
 }) {
-  const { isGlass } = useTheme();
-  const dark = onDark ?? isGlass;
-
   const dotClass =
     tone === 'warning' ? 'bg-ios-orange' : tone === 'danger' ? 'bg-ios-red' : 'bg-ios-green';
 
-  if (dark) {
-    return (
-      <View className="flex-row items-center gap-[6px] rounded-[14px] border-[0.5px] border-white/25 bg-white/[0.12] px-[11px] py-[6px]">
-        <View className={['h-[7px] w-[7px] rounded-full', dotClass].join(' ')} />
-        <Text numberOfLines={1} className="text-[11.5px] font-bold text-white">
-          {label}
-        </Text>
-      </View>
-    );
-  }
-
   return (
-    <View className="flex-row items-center gap-[6px] rounded-[14px] bg-ios-fill px-[10px] py-[5px]">
+    <View className="flex-row items-center gap-[6px] rounded-full bg-ios-fill px-[10px] py-[5px]">
       <View className={['h-[7px] w-[7px] rounded-full', dotClass].join(' ')} />
-      <Text numberOfLines={1} className="text-[11.5px] font-bold text-ios-label">
+      <Text numberOfLines={1} className="text-[12px] font-semibold text-ios-label">
         {label}
       </Text>
     </View>

@@ -10,6 +10,7 @@
     "skip": "Skip",
     "close": "Close",
     "confirm": "Confirm",
+    "ok": "OK",
     "retry": "Try again",
     "loading": "Loading…",
     "error": "Error",
@@ -63,8 +64,8 @@
   },
   "auth": {
     "login": {
-      "heading": "Welcome\nback",
-      "subtitle": "Sign in with your campus email to manage vehicles, wallet and your trust record.",
+      "heading": "Welcome back",
+      "subtitle": "Sign in with your campus email to continue.",
       "emailLabel": "Campus email",
       "emailPlaceholder": "an.nguyen@student.iuh.edu.vn",
       "passwordLabel": "Password",
@@ -73,11 +74,7 @@
       "forgotPassword": "Forgot password?",
       "noAccount": "No account yet?",
       "registerNow": "Create an account",
-      "highlights": {
-        "nfc": "Tap NFC at the gate",
-        "auto": "Automatic fee deduction",
-        "trust": "Transparent trust record"
-      },
+      "createAccount": "Create an account with your campus email",
       "steps": {
         "one": "Verify your student / lecturer email",
         "two": "Tap NFC to pair this device with your account",
@@ -202,7 +199,6 @@
     "title": "Home",
     "wallet": {
       "label": "Wallet balance",
-      "labelWithName": "Wallet · {{greeting}}, {{name}}",
       "change": "{{amount}} today",
       "topUp": "Top up",
       "buyPackage": "Buy pass"
@@ -213,36 +209,35 @@
       "reminders": "Reminders"
     },
     "session": {
-      "title": "Current session",
+      "title": "In the lot",
       "parked": "Parked",
-      "realtime": "Updated in real time",
-      "empty": "No vehicle in the lot yet",
+      "empty": "No vehicle in the lot",
       "checkIn": "Entered",
       "duration": "Duration",
       "estimate": "Estimate",
-      "slot": "Slot {{slot}} · {{zone}} · {{gate}}",
-      "correctSlot": "Parked correctly at {{slot}} · {{zone}}",
       "since": "Parked since {{time}}",
       "coveredByPackage": "Free with your monthly pass",
-      "packageBadge": "MONTHLY PASS",
-      "free": "Free"
+      "free": "Free",
+      "emptyDesc": "Tap NFC at the gate to start a new session.",
+      "emptyDescCard": "Scan your UniPark+ card at the gate to start a new visit.",
+      "tapNfc": "Tap NFC at the gate",
+      "slotLine": "Slot {{slot}}, {{zone}}"
     },
     "attention": {
       "title": "Needs attention",
       "violationTitle": "Misaligned parking · Level {{level}}",
-      "violationDesc": "{{time}} · {{points}} reputation points",
+      "violationDesc": "At {{time}}, {{points}} reputation points",
       "packageTitle": "Monthly pass ends in {{days}} days",
       "packageDesc": "Renew to keep the student price",
       "packageAutoRenewDesc": "Will renew automatically from your wallet"
     },
     "zones": {
       "title": "Lot availability",
-      "openCount": "{{count}} zones open"
+      "free": "{{count}} free"
     },
     "quickAccess": {
       "title": "Quick access",
       "nfc": "Tap NFC at the gate",
-      "nfcShort": "Tap NFC",
       "rfid": "Paired RFID cards",
       "rfidShort": "RFID cards",
       "rfidValue": "{{count}} cards",
@@ -289,7 +284,16 @@
           "title": "Zone B maintenance tonight",
           "body": "Zone B closes from 22:00 tonight until 05:00 tomorrow, please use Zone A."
         }
-      }
+      },
+      "showAll": "Show all notifications"
+    },
+    "greeting": "{{greeting}}, {{name}}",
+    "hero": {
+      "greeting": "{{greeting}},",
+      "reputationLabel": "Reputation",
+      "packageLabel": "Monthly pass",
+      "packageDays": "{{days}} days left",
+      "noPackage": "None"
     }
   },
   "wallet": {
@@ -297,12 +301,11 @@
     "subtitle": "Your balance and monthly passes",
     "balanceLabel": "Wallet balance",
     "balanceHint": "Fees are deducted at the gate when no monthly pass is active",
-    "quickTopUp": "Quick top up",
+    "quickTopUp": "Choose an amount",
     "topUpSuccess": "{{amount}} added to your wallet",
-    "topUpCta": "Top up",
-    "estimateTrips": "≈ {{count}} parking trips",
+    "estimateTrips": "Enough for about {{count}} parking sessions",
     "activePackage": "Active pass",
-    "activePackageDesc": "{{days}} days left · expires {{date}}",
+    "activePackageDesc": "{{days}} days left, expires {{date}}",
     "noPackage": "No monthly pass yet",
     "noPackageDesc": "Buy a pass to skip per-trip payments at the gate",
     "packagesTitle": "Monthly passes",
@@ -311,8 +314,8 @@
     "packagePrice": "50,000 đ / month",
     "packageDesc": "The package starts as soon as you pay. Renew in the last 1-2 days: the new period starts right after the current one, so no days are lost.",
     "perDuration": "/ {{count}} days",
-    "popular": "POPULAR",
-    "currentPlan": "ACTIVE",
+    "popular": "Popular",
+    "currentPlan": "Current plan",
     "buyPackage": "Buy / renew monthly pass",
     "buySuccess": "Monthly pass activated",
     "renew": "Renew",
@@ -360,7 +363,10 @@
       "qrTitle": "Transfer to buy the package",
       "qrDesc": "Scan with your banking app and keep the amount and note unchanged. The package activates as soon as the money reaches your wallet.",
       "qrAmount": "Amount to transfer",
-      "startAfter": "Right after {{date}}"
+      "startAfter": "Right after {{date}}",
+      "confirmTitle": "Confirm payment",
+      "confirmDesc": "Pay {{amount}} for {{name}}, valid from {{start}} to {{end}}.\n\nCancel within {{hours}} hours with no parking for a full refund; after that only the remaining days are refunded, minus a {{fee}}% fee.",
+      "confirmAction": "Pay"
     },
     "noPackages": "No packages are available for you right now.",
     "packageUnavailable": "This package is no longer available or not offered to your account type.",
@@ -379,12 +385,83 @@
         "PENDING": "Pending",
         "SUCCESS": "Completed",
         "FAILED": "Failed"
-      }
+      },
+      "withStatus": "{{status}}, {{date}}"
     },
     "inUse": "In use",
     "autoRenew": "Auto-renew",
     "autoRenewOnDesc": "Your wallet is charged to renew this package when it expires",
-    "autoRenewOffDesc": "Off - the package simply ends, nothing is charged"
+    "autoRenewOffDesc": "Off - the package simply ends, nothing is charged",
+    "amountShort": "{{value}}k",
+    "topUpAmount": "Top up {{amount}}",
+    "renewNow": "Renew now",
+    "amountLabel": "Amount",
+    "cancel": {
+      "action": "Cancel pass",
+      "title": "Cancel monthly pass",
+      "desc": "Check the refund amount and notes carefully before confirming.",
+      "refundLabel": "Refund to wallet",
+      "nothingToRefund": "Less than 1 day is left, so there is nothing to refund. Turn off auto-renew if you do not want to renew.",
+      "changed": "The refund just changed (the full-refund window passed or a new parking session started). Please review it before cancelling.",
+      "loadError": "Could not load the refund details, please try again.",
+      "itemsTitle": "Each purchase",
+      "sessionsUsed": "{{count}} parking sessions since the pass started",
+      "noSessions": "No parking sessions yet",
+      "tiers": {
+        "notStarted": "Queued pass that has not started - 100% refund",
+        "fullWindow": "Cancelled within {{hours}} hours of purchase with no parking - 100% refund",
+        "prorated": "{{remaining}}/{{total}} days left, minus a {{fee}}% cancellation fee",
+        "none": "Less than 1 day left - no refund"
+      },
+      "formula": "{{price}} × {{remaining}}/{{total}} days × {{rate}}% = {{refund}}",
+      "noteTitle": "Before you cancel",
+      "vehicleInLot": "Your vehicle is in the lot - this session will be charged per visit at the exit gate.",
+      "effect": "The pass ends immediately; later parking sessions are charged per visit. Auto-renew is turned off too.",
+      "irreversible": "This cannot be undone. Buy a new pass to use it again.",
+      "policyTitle": "Refund policy",
+      "policy": {
+        "one": "Full refund when cancelled within {{hours}} hours of purchase with no parking sessions, or when a queued pass has not started yet.",
+        "two": "After that, refunds cover the remaining whole days minus a {{fee}}% cancellation fee, rounded down to the dong. Refunds are based on the amount you paid.",
+        "three": "Passes with less than 1 day left are not refundable and cannot be cancelled."
+      },
+      "submit": "Cancel and refund {{amount}}",
+      "submitDisabled": "Cannot cancel",
+      "keep": "Keep pass",
+      "confirmTitle": "Cancel this pass?",
+      "confirmDesc": "{{amount}} will be refunded to your wallet. The pass ends now and this cannot be undone.",
+      "confirmAction": "Cancel pass",
+      "successTitle": "Pass cancelled",
+      "successDesc": "{{amount}} was refunded to your wallet. Current balance {{balance}}."
+    }
+  },
+  "paymentQr": {
+    "qrLabel": "Transfer QR code",
+    "save": "Save QR",
+    "openBank": "Open bank app",
+    "savedTitle": "QR code saved",
+    "savedDesc": "Open your bank app, choose scan QR, then pick the saved image from your photos.",
+    "deniedTitle": "Photo access needed",
+    "deniedDesc": "Allow UniPark+ to save photos in Settings to download the QR code.",
+    "openSettings": "Open Settings",
+    "saveFailed": "Couldn't save the QR code. You can still transfer using the details below.",
+    "bank": "Bank",
+    "accountName": "Account holder",
+    "accountNumber": "Account number",
+    "amount": "Amount",
+    "content": "Transfer note",
+    "contentHint": "Transfer the exact amount and note so it's confirmed automatically.",
+    "copy": "Copy {{label}}",
+    "copyShort": "Copy",
+    "copied": "Copied",
+    "bankApps": {
+      "title": "Choose a banking app",
+      "desc": "Supported apps open with the account, amount and note filled in. Others: scan the saved QR image.",
+      "search": "Search banks",
+      "empty": "No matching bank",
+      "autofill": "Fills in transfer details",
+      "openFailedTitle": "Couldn't open the app",
+      "openFailedDesc": "Make sure the banking app is installed, or save the QR code and scan it in the app."
+    }
   },
   "history": {
     "title": "Parking history",
@@ -392,25 +469,14 @@
     "checkIn": "Entry",
     "checkOut": "Exit",
     "stillParked": "Still in the lot",
-    "fee": "Fee",
+    "fee": "Parking fee",
     "pendingFee": "Pending",
     "duration": "Duration",
     "status": {
-      "active": "IN THE LOT",
-      "completed": "COMPLETED"
+      "active": "Parked"
     },
     "empty": "No parking trips yet",
     "emptyFiltered": "No trips match this filter",
-    "overview": {
-      "activeTitle": "Currently parked",
-      "activeDesc": "Entered at {{time}} · {{zone}}",
-      "idleTitle": "No vehicle in the lot",
-      "idleDesc": "Tap NFC at the gate to start a new trip",
-      "trips": "Trips this month",
-      "hours": "Hours parked",
-      "spent": "Fees paid",
-      "saved": "Saved with pass"
-    },
     "filter": {
       "all": "All",
       "active": "Parked",
@@ -418,14 +484,60 @@
     },
     "showMore": "Show {{count}} more trips",
     "allLoaded": "That is the whole history",
-    "monthlyPass": "Monthly pass"
+    "monthlyPass": "Monthly pass",
+    "loading": "Loading parking history…",
+    "since": "since {{time}}",
+    "emptyDesc": "Every gate pass will be recorded here.",
+    "payment": {
+      "package": "Covered by monthly pass",
+      "wallet": "Paid from wallet",
+      "debtPaid": "Debt settled",
+      "debt": "Unpaid",
+      "sepay": "Awaiting transfer"
+    },
+    "debtBanner": {
+      "title": "{{count}} unpaid session(s)",
+      "desc": "Total {{amount}}. Settle it so the gate won't stop you.",
+      "action": "Pay"
+    },
+    "summary": {
+      "title": "This month",
+      "trips": "Sessions",
+      "hours": "Hours",
+      "spent": "Paid",
+      "saved": "Saved {{amount}} with your monthly pass"
+    },
+    "detail": {
+      "title": "Session details",
+      "at": "{{time}}, {{date}}",
+      "zone": "Zone",
+      "slot": "Slot",
+      "payment": "Payment"
+    },
+    "debt": {
+      "title": "Pay parking fee",
+      "desc": "Scan this VietQR code with any banking app. The fee is cleared automatically once the money arrives.",
+      "check": "Check payment",
+      "waiting": "Waiting for payment confirmation…",
+      "amount": "Amount",
+      "payWallet": "Pay from wallet",
+      "payQr": "Pay by VietQR transfer",
+      "topUp": "Top up wallet",
+      "successTitle": "Payment successful",
+      "successDesc": "The parking fee of {{amount}} has been settled.",
+      "pendingTitle": "Payment not received yet",
+      "pendingDesc": "We haven't received the bank confirmation yet. If you just transferred, wait a few seconds and check again."
+    },
+    "emptyActive": "No vehicle parked right now",
+    "emptyActiveDesc": "Tap NFC at the gate when you park and the session will show up here.",
+    "viewAll": "View all sessions"
   },
   "vehicles": {
     "title": "My vehicles",
     "subtitle": "Register your own plates for automatic gate access",
     "addNew": "Register a new plate",
     "listTitle": "Registered ({{count}})",
-    "default": "DEFAULT VEHICLE",
+    "default": "Default",
     "typeLabel": "Vehicle type",
     "brandLabel": "Brand",
     "empty": "You have not registered any vehicle",
@@ -470,7 +582,9 @@
       "remove": "Remove from account",
       "removeConfirm": "The gate will no longer recognise this vehicle for your account. Past trips are kept.",
       "title": "Vehicle options"
-    }
+    },
+    "emptyDesc": "Register your plate so the gate recognises your vehicle.",
+    "listHint": "Tap a vehicle to make it the default or remove it."
   },
   "reputation": {
     "title": "Trust record",
@@ -486,19 +600,19 @@
     "toNextRank": "{{points}} more points to reach {{rank}}",
     "maxRank": "You are at the highest rank — keep it up!",
     "logsTitle": "Event log",
-    "logsSubtitle": "Recorded automatically by cameras and gates - tap a violation to dispute it",
+    "logsSubtitle": "Recorded automatically by cameras and gates - tap a row to see the details",
     "tipsTitle": "How to keep a high score",
     "tips": {
       "one": "Park in the slot suggested by the app",
       "two": "Exit with the plate you registered",
       "three": "Every clean check-out earns you 1 point"
     },
-    "complaintBanner": "Think a violation was recorded by mistake? Tap it in the event log to send a dispute to security.",
     "stats": {
-      "minor": "Minor violations",
-      "moderate": "Moderate violations",
-      "severe": "Severe violations",
-      "window": "Last {{days}} days"
+      "minor": "Minor",
+      "moderate": "Moderate",
+      "severe": "Severe",
+      "window": "Last {{days}} days",
+      "title": "Violations"
     },
     "loadMore": "Load more",
     "complaint": {
@@ -531,55 +645,167 @@
       "FRAUD_SUSPECTED": "Suspected identity fraud",
       "CHECKIN_CLEAN": "Clean check-out",
       "COMPLAINT_ACCEPTED": "Refund - dispute accepted"
+    },
+    "at": "{{date}} at {{time}}",
+    "outOf": "of {{max}}",
+    "emptyLogs": "No events yet",
+    "detail": {
+      "title": "Event details",
+      "points": "reputation points",
+      "scoreChange": "Score before and after",
+      "time": "Time",
+      "note": "System note",
+      "complaint": "Your complaint",
+      "complain": "Dispute this event",
+      "back": "Back to details",
+      "complainable": "Can be disputed",
+      "sentAt": "Sent on {{date}}"
     }
   },
   "nfc": {
     "title": "Tap NFC at the gate",
-    "subtitle": "Authenticate with your phone's NFC chip",
+    "subtitle": "Use your phone as the card at the RFID reader",
+    "checking": {
+      "title": "Checking NFC",
+      "desc": "One moment while your phone gets ready."
+    },
+    "unsupported": {
+      "title": "Not supported",
+      "desc": "This phone can't emulate an NFC card. You can still use your UniPark+ card at the reader."
+    },
+    "disabled": {
+      "title": "NFC is off",
+      "desc": "Turn on NFC in your phone settings, then come back to use your phone as the card."
+    },
     "idle": {
-      "title": "Hold your phone near the reader",
-      "desc": "Keep the back of your phone about 2cm from the NFC reader on the gate pole until it responds."
+      "title": "Ready",
+      "desc": "Press Start tapping, then hold the back of your phone on the RFID reader of the entry or exit lane."
     },
-    "scanning": {
-      "title": "Authenticating…",
-      "desc": "Hold still, do not move the phone away from the reader."
+    "arming": {
+      "title": "Getting ready",
+      "desc": "Getting a tap code from the system."
     },
-    "success": {
-      "title": "Gate opened",
-      "desc": "Vehicle {{plate}} was recorded at {{gate}} at {{time}}."
+    "waiting": {
+      "title": "Tap the RFID reader",
+      "desc": "Hold the back of your phone on the lane's card reader for 1 to 2 seconds."
     },
-    "error": {
-      "title": "No signal received",
-      "desc": "The reader did not pick up the tag. Reposition your phone and tap again."
+    "tapped": {
+      "title": "Tapped",
+      "desc": "The reader got your phone and is sending it to the gate."
+    },
+    "processing": {
+      "title": "Checking your vehicle",
+      "desc": {
+        "entry": "The entry camera is matching the plate with your vehicles. Keep the vehicle still in front of the barrier.",
+        "exit": "The exit camera is matching the plate with your entry record. Keep the vehicle still in front of the barrier.",
+        "any": "The camera is matching the plate. Keep the vehicle still in front of the barrier."
+      }
+    },
+    "expired": {
+      "title": "Time is up",
+      "desc": "The reader wasn't tapped in time. Press Tap again to start a new visit."
+    },
+    "requestError": {
+      "title": "Couldn't start"
+    },
+    "outcomes": {
+      "MATCHED": {
+        "title": {
+          "entry": "Please drive in",
+          "exit": "Please drive out"
+        },
+        "desc": {
+          "entry": "The barrier is opening. {{plate}} entered at {{time}}.",
+          "package": "The barrier is opening. This visit is free with your monthly pass.",
+          "wallet": "The barrier is opening. {{fee}} was charged to your wallet.",
+          "debt": "The barrier is opening. Your wallet was short, so {{fee}} was recorded as debt. Pay it in History."
+        }
+      },
+      "GATE_BUSY": {
+        "title": "Lane is busy",
+        "desc": "The lane is serving the vehicle ahead. Wait until it passes the barrier, then tap again."
+      },
+      "LOT_FULL": {
+        "title": "The lot is full",
+        "desc": "There are no free spaces right now. Please come back later."
+      },
+      "ACCOUNT_INVALID": {
+        "title": "Account unavailable",
+        "desc": "Your account is locked, so it can't be used at the gate. Ask the guard for help."
+      },
+      "ALREADY_PARKED": {
+        "title": "You already have a vehicle parked",
+        "desc": "{{plate}} has been parked since {{time}}. Each account can park one vehicle at a time."
+      },
+      "NO_REGISTERED_VEHICLE": {
+        "title": "No vehicle registered",
+        "desc": "Add your plate to your account, then tap again so the camera can match it."
+      },
+      "SESSION_NOT_FOUND": {
+        "title": "No parked vehicle",
+        "desc": "This account has no vehicle in the lot. If your vehicle is at the exit lane, ask the guard for help."
+      },
+      "CAMERA_ERROR": {
+        "title": "Camera couldn't take a photo",
+        "desc": "The lane camera has a problem. Tap again or ask the guard for help."
+      },
+      "AI_LOW_CONFIDENCE": {
+        "title": "Plate not readable",
+        "desc": "Stop on the line, make sure the plate isn't covered, then tap again."
+      },
+      "PLATE_MISMATCH": {
+        "title": "Plate doesn't match",
+        "desc": "The camera read {{plate}}, which doesn't match your vehicle. Check the vehicle in the lane, then tap again."
+      },
+      "SYSTEM_ERROR": {
+        "title": "Something went wrong",
+        "desc": "The system couldn't process this visit. Tap again in a moment."
+      }
+    },
+    "busyNotice": "The lane is serving the vehicle ahead. Wait until it passes, then tap again.",
+    "countdown": "{{seconds}} seconds left",
+    "guardNotified": "The guard has been notified and will confirm for you.",
+    "lane": {
+      "entry": "Entry lane",
+      "exit": "Exit lane"
+    },
+    "detailTitle": "This visit",
+    "detail": {
+      "lane": "Location",
+      "plate": "Plate",
+      "detected": "Camera read",
+      "entryTime": "Entry time",
+      "duration": "Duration",
+      "fee": "Fee",
+      "payment": "Payment"
     },
     "start": "Start tapping",
     "again": "Tap again",
+    "done": "Done",
+    "addVehicle": "Add a vehicle",
+    "openSettings": "Open NFC settings",
     "backHome": "Back to home",
-    "unsupported": "NFC is off on this device",
-    "unsupportedDesc": "Turn NFC on in system settings, or ask security to use the fallback reader at the gate.",
-    "cardTitle": "Your identity tag",
-    "uid": "Identifier: {{uid}}",
+    "accountTitle": "Account used at the gate",
     "vehicleLabel": "Default vehicle",
-    "tipsTitle": "Tips for a fast tap",
+    "noVehicle": "Not added",
+    "tipsTitle": "Quick tips",
     "tips": {
-      "one": "Put the upper back of the phone on the centre of the reader",
-      "two": "Remove very thick cases or wallet cases with bank cards",
-      "three": "Wait for the green light on the pole before pulling away"
-    },
-    "pendingApi": "Running in simulation mode: the native NFC module and the gate authentication endpoint are not available yet."
+      "one": "Open the app and press Start tapping first, then hold your phone on the reader",
+      "two": "Tap the middle of the back on the middle of the reader, remove wallet cases",
+      "three": "Keep the screen on and the app open until the barrier opens"
+    }
   },
   "profile": {
     "title": "Profile",
     "subtitle": "Your account and activity",
     "memberSince": "Member since {{date}}",
     "stats": {
-      "trips": "Parking trips",
+      "trips": "This month",
       "reputation": "Trust score",
       "vehicles": "Vehicles"
     },
     "sections": {
       "account": "Profile",
-      "activity": "Activity",
       "app": "App"
     },
     "fields": {
@@ -589,46 +815,44 @@
       "birthDate": "Date of birth",
       "studentId": "Student ID",
       "notProvided": "Not set"
+    },
+    "bypassBadge": "Demo mode",
+    "avatar": {
+      "title": "Profile photo",
+      "desc": "The photo is only stored on this phone for now.",
+      "view": "View photo",
+      "pickLibrary": "Choose from library",
+      "takePhoto": "Take a new photo",
+      "remove": "Remove photo",
+      "removeTitle": "Remove profile photo?",
+      "removeDesc": "Your avatar will go back to your initials.",
+      "saving": "Saving photo…",
+      "saveError": "Could not save the photo, please try again.",
+      "permissionTitle": "Camera access needed",
+      "permissionDesc": "Open your phone Settings to let UniPark+ use the camera."
     }
   },
   "settings": {
     "title": "Settings",
     "sections": {
-      "appearance": "Appearance",
-      "quickAccess": "Quick access menu",
       "language": "Language",
       "account": "Account",
       "system": "System",
       "about": "About"
     },
     "uiStyle": {
-      "label": "Interface style",
-      "hig": "Apple HIG",
-      "higDesc": "Grouped lists, light background, standard Apple HIG",
+      "label": "Appearance",
       "liquidGlass": "Liquid Glass",
-      "liquidGlassDesc": "Dark background, frosted glass cards, floating tab bar"
+      "dark": "Dark mode"
     },
     "theme": {
-      "label": "Theme colour",
-      "desc": "Change the accent colour across the whole app",
-      "descriptions": {
-        "nature": "Fresh and natural",
-        "luxury": "Elegant and premium",
-        "pastel": "Playful and creative",
-        "sunset": "Warm, energetic orange",
-        "monochrome": "Minimal, distraction free",
-        "latte": "Soft, earthy brown",
-        "lavender": "Gentle, refined purple",
-        "solarized": "Classic, easy-on-the-eyes gold",
-        "liquid-glass": "Transparent glass, iOS style"
-      }
+      "label": "Accent color"
     },
     "quickAccess": {
       "title": "Quick access menu",
       "desc": "Pick up to {{max}} screens for the bottom bar. Home always stays first and cannot be removed.",
-      "currentTitle": "On the bar ({{count}}/{{max}})",
+      "currentTitle": "Tab bar ({{count}}/{{max}})",
       "availableTitle": "Available to add",
-      "allAdded": "Every available screen is already on the bar",
       "full": "The bar already holds {{max}} slots — remove one before adding another",
       "locked": "Pinned",
       "moveUp": "Move earlier",
@@ -651,7 +875,6 @@
       "en": "English"
     },
     "account": {
-      "profile": "Personal details",
       "changePassword": "Change password",
       "devices": "Trusted devices",
       "logout": "Sign out",
@@ -660,15 +883,35 @@
     },
     "system": {
       "serverUrl": "Server address",
-      "serverUrlDesc": "Enter the IP of the machine running the backend, e.g. http://192.168.1.10:3000",
+      "serverUrlDesc": "The app uses the shared server by default. Change it only to point at a Backend running on another machine, e.g. http://192.168.1.10:3000",
       "serverUrlSaved": "Server address updated: {{url}}",
       "bypass": "Skip sign in",
-      "bypassDesc": "Enter the app without calling the backend – development only"
+      "bypassDesc": "Enter the app without calling the backend – development only",
+      "currentUrl": "Current: {{url}}",
+      "useDefault": "Use default server"
     },
     "about": {
       "version": "Version",
       "terms": "Terms of service",
       "privacy": "Privacy policy"
+    },
+    "devices": {
+      "revokeTitle": "Remove this device?",
+      "revokeDesc": "The device will be signed out and need an OTP to sign in again.",
+      "revoke": "Remove",
+      "empty": "No trusted devices",
+      "emptyDesc": "Devices verified with an OTP appear here.",
+      "unknown": "Unknown device",
+      "lastUsed": "Last used {{date}} at {{time}}",
+      "hint": "Trusted devices can sign in without an OTP."
+    },
+    "changePassword": {
+      "current": "Current password",
+      "hint": "At least 8 characters.",
+      "success": "Password changed.",
+      "errors": {
+        "emptyCurrent": "Enter your current password"
+      }
     }
   },
   "errors": {
@@ -677,5 +920,69 @@
     "unauthorized": "Your session has expired, please sign in again",
     "tooManyRequests": "Too many attempts, please try again in a few minutes",
     "accountLocked": "Your account has been locked. Please contact an administrator."
+  },
+  "customize": {
+    "title": "Customize Home",
+    "entryDesc": "Header wallpaper and summary card style",
+    "heroTitle": "Header wallpaper",
+    "heroHint": "Light and dark mode each keep their own wallpaper and switch with the mode.",
+    "light": "Light mode",
+    "dark": "Dark mode",
+    "upload": "Upload photo",
+    "custom": "Your photo",
+    "changeCustom": "Choose another photo",
+    "removeCustom": "Remove your photo",
+    "saving": "Saving photo…",
+    "saveError": "Could not save the photo, please try again.",
+    "cardTitle": "Summary card style",
+    "cardHint": "Applies to the balance, reputation and monthly summary cards.",
+    "reset": "Restore defaults",
+    "heroes": {
+      "day-tea": "Tea hills",
+      "day-bay": "Emerald bay",
+      "day-karst": "Mua Cave",
+      "day-terraces": "Rice terraces",
+      "day-mountains": "Northwest peaks",
+      "day-coast": "Coastline",
+      "night-milkyway": "Milky Way",
+      "night-saigon": "Saigon",
+      "night-hoian": "Hoi An",
+      "night-aurora": "Aurora",
+      "night-forest": "Pine forest",
+      "night-lake": "Night lake"
+    },
+    "cards": {
+      "accent": "Accent",
+      "aurora": "Aurora",
+      "glass": "Liquid Glass",
+      "titanium": "Titanium",
+      "holo": "Iridescent",
+      "minimal": "Minimal"
+    }
+  },
+  "displaySize": {
+    "title": "Display size",
+    "preview": "Preview",
+    "levelTitle": "Size",
+    "presets": {
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large",
+      "custom": "Custom"
+    },
+    "scales": {
+      "title": "Heading text",
+      "body": "Body text",
+      "component": "Control height"
+    },
+    "hint": "Medium is the original UniPark+ size. Display size applies to the whole app.",
+    "customHint": "Headings {{title}}, body {{body}}, controls {{component}} of Medium. Control height covers buttons, list rows, inputs and the tab bar.",
+    "reset": "Back to Medium",
+    "sample": {
+      "heading": "Wallet & Passes",
+      "body": "Your balance covers about 10 parking sessions. Top up before leaving so the gate does not stop you.",
+      "rowTitle": "Student monthly pass",
+      "rowSubtitle": "6 days left"
+    }
   }
 }

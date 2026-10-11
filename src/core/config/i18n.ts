@@ -124,13 +124,27 @@ export function formatTime(date: Date, language: Language): string {
   }).format(date);
 }
 
-/** "Thứ Bảy, 06/09" – nhãn ngắn để gom lịch sử theo ngày. */
-export function formatDayLabel(date: Date, language: Language): string {
+/** "Thứ Tư" / "Wednesday". */
+export function formatWeekday(date: Date, language: Language): string {
+  return new Intl.DateTimeFormat(LOCALE_TAG[language], { weekday: 'long' }).format(date);
+}
+
+/** "07/10" (vi) / "10/07" (en) - ngày và tháng, không năm. */
+export function formatDayMonth(date: Date, language: Language): string {
   return new Intl.DateTimeFormat(LOCALE_TAG[language], {
-    weekday: 'short',
     day: '2-digit',
     month: '2-digit',
   }).format(date);
+}
+
+/** "Tháng 10" / "October"; khác năm hiện tại thì kèm năm. */
+export function formatMonthLabel(date: Date, language: Language): string {
+  const sameYear = date.getFullYear() === new Date().getFullYear();
+  const text = new Intl.DateTimeFormat(LOCALE_TAG[language], {
+    month: 'long',
+    ...(sameYear ? {} : { year: 'numeric' }),
+  }).format(date);
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 export function formatShortDate(date: Date, language: Language): string {

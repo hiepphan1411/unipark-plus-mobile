@@ -1,80 +1,40 @@
 import React from 'react';
-import { Switch, Text, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { IOS_COLORS, useTheme } from '../../core/config/theme';
-import { BlurView } from './blur';
+import { Switch, View } from 'react-native';
+import { useDisplaySizes, useTheme } from '../../core/config/theme';
+import { useFeatureCardTheme } from './FeatureCard';
 import { CheckIcon, ChevronRightIcon } from './icons';
 import { PressableScale } from './motion';
+import { SkeletonText } from './Skeleton';
+import { Text } from './Text';
 
 // ============================================================
 // Bộ primitive cho danh sách nhóm kiểu iOS (grouped inset list).
 //
-// Mỗi component tự đọc phong cách đang bật: ở HIG là thẻ trắng bo góc,
-// ở Liquid Glass là thẻ kính mờ trên nền tối. Nhờ vậy màn hình chỉ viết
-// một lần mà đúng ở cả hai chế độ.
+// Bo góc lớn như iOS 26; màu thẻ, chữ, vạch kẻ đều đi theo chế độ sáng/tối.
 // ============================================================
 
 export function Group({
   children,
   className = '',
-  /** Ép dùng thẻ sáng ngay cả khi đang ở Liquid Glass (bảng trượt nền sáng). */
-  forceLight = false,
 }: {
   children: React.ReactNode;
   className?: string;
-  forceLight?: boolean;
 }) {
-  const { isGlass } = useTheme();
-
-  if (!isGlass || forceLight) {
-    return (
-      <View className={['overflow-hidden rounded-[16px] bg-ios-card', className].join(' ')}>
-        {children}
-      </View>
-    );
-  }
-
   return (
-    <View
-      className={[
-        'overflow-hidden rounded-[22px] border-[0.5px] border-white/25',
-        className,
-      ].join(' ')}
-    >
-      <BlurView intensity={26} tint="light" className="w-full">
-        <LinearGradient
-          colors={['rgba(255,255,255,0.20)', 'rgba(255,255,255,0.06)']}
-          start={{ x: 0.1, y: 0 }}
-          end={{ x: 0.9, y: 1 }}
-        >
-          <View pointerEvents="none" className="absolute left-0 right-0 top-0 h-[1px] bg-white/40" />
-          {children}
-        </LinearGradient>
-      </BlurView>
+    <View className={['overflow-hidden rounded-[24px] bg-ios-card', className].join(' ')}>
+      {children}
     </View>
   );
 }
 
 export function Separator({ inset = 16 }: { inset?: number }) {
-  const { isGlass } = useTheme();
-  return (
-    <View
-      style={{ marginLeft: inset }}
-      className={['h-[0.5px]', isGlass ? 'bg-white/15' : 'bg-ios-separator'].join(' ')}
-    />
-  );
+  return <View style={{ marginLeft: inset }} className="h-[0.5px] bg-ios-separator" />;
 }
 
-/** Nhãn chữ nhỏ in hoa phía trên một nhóm. */
+/** Nhãn nhỏ phía trên một nhóm (viết thường, không in hoa giãn chữ). */
 export function GroupTitle({ children }: { children: React.ReactNode }) {
-  const { isGlass } = useTheme();
   return (
-    <Text
-      className={[
-        'mx-1 mb-[8px] mt-[26px] text-[12.5px] font-semibold uppercase tracking-[0.6px]',
-        isGlass ? 'text-white/50' : 'text-ios-secondary',
-      ].join(' ')}
-    >
+    <Text className="mx-4 mb-[7px] mt-[26px] text-[13px] font-medium text-ios-secondary">
       {children}
     </Text>
   );
@@ -90,28 +50,12 @@ export function SectionTitle({
   subtitle?: string;
   right?: React.ReactNode;
 }) {
-  const { isGlass } = useTheme();
-
   return (
-    <View className="mx-1 mb-[10px] mt-[26px] flex-row items-center justify-between gap-3">
+    <View className="mx-1 mb-[10px] mt-[28px] flex-row items-end justify-between gap-3">
       <View className="min-w-0 flex-1">
-        <Text
-          className={[
-            'text-[20px] font-bold tracking-tight',
-            isGlass ? 'text-white' : 'text-ios-label',
-          ].join(' ')}
-        >
-          {title}
-        </Text>
+        <Text className="text-[20px] font-bold tracking-tight text-ios-label">{title}</Text>
         {!!subtitle && (
-          <Text
-            className={[
-              'mt-[2px] text-[12.5px] font-medium',
-              isGlass ? 'text-white/55' : 'text-ios-secondary',
-            ].join(' ')}
-          >
-            {subtitle}
-          </Text>
+          <Text className="mt-[2px] text-[13px] text-ios-secondary">{subtitle}</Text>
         )}
       </View>
       {right}
@@ -122,7 +66,10 @@ export function SectionTitle({
 export interface ListRowProps {
   title: string;
   subtitle?: string;
-  /** Màu nền của ô icon vuông bên trái. */
+  /**
+   * Có tint: icon trắng trong ô vuông màu (kiểu Cài đặt của iOS).
+   * Không tint: icon đứng trần, không khung.
+   */
   tint?: string;
   icon?: React.ReactNode;
   /** Chữ xám bên phải (giá trị hiện tại). */
@@ -137,6 +84,8 @@ export interface ListRowProps {
   /** Hiện dấu tích ở bên phải (dòng đang được chọn). */
   selected?: boolean;
   destructive?: boolean;
+  /** Chữ màu nhấn, canh giữa - dùng cho dòng hành động (Đăng xuất, Gia hạn…). */
+  centered?: boolean;
   rightSlot?: React.ReactNode;
   disabled?: boolean;
 }
@@ -154,64 +103,53 @@ export function ListRow({
   onSwitchChange,
   selected,
   destructive = false,
+  centered = false,
   rightSlot,
   disabled = false,
 }: ListRowProps) {
-  const { palette, isGlass } = useTheme();
+  const { palette, ios } = useTheme();
+  const { component } = useDisplaySizes();
   const hasSwitch = switchValue !== undefined;
   const interactive = !!onPress && !hasSwitch && !disabled;
 
   const body = (
-    <View className="flex-row items-center gap-3 px-4 py-[13px]">
-      {!!icon && (
-        <View
-          style={tint ? { backgroundColor: tint } : undefined}
-          className={[
-            'h-[30px] w-[30px] items-center justify-center rounded-[9px]',
-            tint ? '' : isGlass ? 'bg-white/15' : 'bg-ios-fill',
-          ].join(' ')}
-        >
-          {icon}
-        </View>
-      )}
+    <View
+      style={{ minHeight: Math.round(50 * component), paddingVertical: Math.round(11 * component) }}
+      className="flex-row items-center gap-3 px-4"
+    >
+      {!!icon &&
+        (tint ? (
+          <View
+            style={{ backgroundColor: tint }}
+            className="h-[30px] w-[30px] items-center justify-center rounded-[8px]"
+          >
+            {icon}
+          </View>
+        ) : (
+          <View className="w-[26px] items-center">{icon}</View>
+        ))}
 
-      <View className="min-w-0 flex-1">
+      <View className={['min-w-0 flex-1', centered ? 'items-center' : ''].join(' ')}>
         <Text
           numberOfLines={1}
           className={[
-            'text-[16px] tracking-tight',
-            subtitle ? 'font-semibold' : 'font-normal',
-            destructive
-              ? 'text-ios-red'
-              : isGlass
-                ? 'text-white'
-                : 'text-ios-label',
-            disabled ? 'opacity-45' : '',
+            'text-[16.5px] tracking-tight',
+            subtitle ? 'font-medium' : 'font-normal',
+            destructive ? 'text-ios-red' : centered ? 'text-primary' : 'text-ios-label',
+            disabled ? 'opacity-40' : '',
           ].join(' ')}
         >
           {title}
         </Text>
         {!!subtitle && (
-          <Text
-            numberOfLines={2}
-            className={[
-              'mt-[1px] text-[12.5px] leading-[17px]',
-              isGlass ? 'text-white/55' : 'text-ios-secondary',
-            ].join(' ')}
-          >
+          <Text numberOfLines={2} className="mt-[2px] text-[13px] leading-[17px] text-ios-secondary">
             {subtitle}
           </Text>
         )}
       </View>
 
       {!!value && (
-        <Text
-          numberOfLines={1}
-          className={[
-            'max-w-[45%] text-[15px]',
-            isGlass ? 'text-white/60' : 'text-ios-secondary',
-          ].join(' ')}
-        >
+        <Text numberOfLines={1} className="max-w-[50%] text-[16px] text-ios-secondary">
           {value}
         </Text>
       )}
@@ -221,26 +159,20 @@ export function ListRow({
         <Switch
           value={switchValue}
           onValueChange={onSwitchChange}
-          trackColor={{
-            false: isGlass ? 'rgba(255,255,255,0.22)' : IOS_COLORS.quaternary,
-            true: palette.primary,
-          }}
+          trackColor={{ false: ios.quaternary, true: palette.primary }}
           thumbColor="#ffffff"
         />
       ) : selected ? (
-        <CheckIcon
-          size={17}
-          color={isGlass ? palette.primaryLight : palette.primary}
-          strokeWidth={2.6}
-        />
+        <CheckIcon size={17} color={palette.primary} strokeWidth={2.6} />
       ) : (
         interactive &&
-        showChevron && (
-          <ChevronRightIcon color={isGlass ? 'rgba(255,255,255,0.4)' : IOS_COLORS.tertiary} />
-        )
+        showChevron &&
+        !centered && <ChevronRightIcon color={ios.tertiary} />
       )}
     </View>
   );
+
+  const separatorInset = icon ? (tint ? 58 : 54) : 16;
 
   return (
     <>
@@ -248,126 +180,131 @@ export function ListRow({
         <PressableScale
           onPress={onPress}
           scaleTo={0.99}
-          dimTo={0.75}
-          className={isGlass ? 'active:bg-white/10' : 'active:bg-black/[0.04]'}
+          dimTo={0.7}
+          className="active:bg-ios-ink/[0.05]"
         >
           {body}
         </PressableScale>
       ) : (
         body
       )}
-      {!last && <Separator inset={icon ? 57 : 16} />}
+      {!last && <Separator inset={separatorInset} />}
     </>
   );
 }
 
-/** Cột số liệu nhỏ (điểm uy tín, số lượt…). */
+/** Cột số liệu nhỏ (điểm uy tín, số lượt…); chạm được nếu truyền onPress. */
 export function Metric({
   value,
   label,
   tone = 'default',
+  onPress,
+  isLoading = false,
 }: {
   value: string | number;
   label: string;
-  tone?: 'default' | 'warning' | 'primary';
+  tone?: 'default' | 'warning' | 'primary' | 'danger';
+  onPress?: () => void;
+  /** Số chưa tải xong: giữ chỗ con số, nhãn vẫn hiện để người dùng biết cột nào là gì. */
+  isLoading?: boolean;
 }) {
-  const { isGlass } = useTheme();
-
-  const toneClass =
-    tone === 'warning'
-      ? isGlass
-        ? 'text-ios-yellow'
-        : 'text-ios-orange'
-      : tone === 'primary'
-        ? isGlass
-          ? 'text-primary-light'
-          : 'text-primary'
-        : isGlass
-          ? 'text-white'
+  // Nằm trong FeatureCard thì lấy màu chữ của kiểu thẻ, bỏ qua tone.
+  const card = useFeatureCardTheme();
+  const toneClass = card
+    ? card.text
+    : tone === 'warning'
+      ? 'text-ios-orange'
+      : tone === 'danger'
+        ? 'text-ios-red'
+        : tone === 'primary'
+          ? 'text-primary'
           : 'text-ios-label';
 
-  return (
-    <View className="flex-1 items-center">
-      <Text className={['text-[21px] font-bold tracking-tight', toneClass].join(' ')}>
-        {value}
-      </Text>
+  const body = (
+    <View className="items-center px-1">
+      {isLoading ? (
+        <SkeletonText size={22} width={36} />
+      ) : (
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          className={['text-[22px] font-bold tracking-tight', toneClass].join(' ')}
+        >
+          {value}
+        </Text>
+      )}
       <Text
         numberOfLines={1}
-        className={[
-          'mt-[3px] text-[11.5px] font-medium',
-          isGlass ? 'text-white/55' : 'text-ios-secondary',
-        ].join(' ')}
+        className={['mt-[2px] text-[12px]', card ? card.muted : 'text-ios-secondary'].join(' ')}
       >
         {label}
       </Text>
     </View>
   );
+
+  if (!onPress) {
+    return <View className="flex-1">{body}</View>;
+  }
+  return (
+    <PressableScale grow onPress={onPress} scaleTo={0.95} dimTo={0.7}>
+      {body}
+    </PressableScale>
+  );
 }
 
 export function VerticalDivider({ className = '' }: { className?: string }) {
-  const { isGlass } = useTheme();
+  const card = useFeatureCardTheme();
   return (
-    <View
-      className={['w-[0.5px]', isGlass ? 'bg-white/20' : 'bg-ios-separator', className].join(' ')}
-    />
+    <View className={['w-[0.5px]', card ? card.divider : 'bg-ios-separator', className].join(' ')} />
   );
 }
 
 /** Thanh tiến trình sức chứa của một khu gửi xe. */
 export function ZoneBar({
   name,
+  freeLabel,
   used,
   total,
   warm = false,
   last = false,
-  /** true khi thanh nằm trong thẻ kính đã có padding riêng. */
-  bare = false,
 }: {
   name: string;
+  /** Chữ bên phải, vd "88 chỗ trống". */
+  freeLabel: string;
   used: number;
   total: number;
   warm?: boolean;
   last?: boolean;
-  bare?: boolean;
 }) {
-  const { isGlass } = useTheme();
   const percent = total > 0 ? Math.min(100, Math.round((used / total) * 100)) : 0;
 
   return (
     <>
-      <View className={bare ? '' : 'px-4 py-[13px]'}>
+      <View className="px-4 py-[13px]">
         <View className="flex-row items-baseline justify-between">
           <Text
             numberOfLines={1}
-            className={[
-              'flex-1 text-[15.5px] font-semibold tracking-tight',
-              isGlass ? 'text-white' : 'text-ios-label',
-            ].join(' ')}
+            className="flex-1 text-[16px] tracking-tight text-ios-label"
           >
             {name}
           </Text>
           <Text
             className={[
-              'ml-2 text-[13.5px] font-bold',
-              warm ? 'text-ios-orange' : 'text-ios-green',
+              'ml-2 text-[13.5px] font-semibold',
+              warm ? 'text-ios-orange' : 'text-ios-secondary',
             ].join(' ')}
           >
-            {used} / {total}
+            {freeLabel}
           </Text>
         </View>
-        <View
-          className={[
-            'mt-2 h-[6px] overflow-hidden rounded-full',
-            isGlass ? 'bg-white/15' : 'bg-black/[0.08]',
-          ].join(' ')}
-        >
+        <View className="mt-2 h-[6px] overflow-hidden rounded-full bg-ios-ink/[0.08]">
           <View
             style={{ width: `${percent}%` }}
             className={['h-full rounded-full', warm ? 'bg-ios-orange' : 'bg-ios-green'].join(' ')}
           />
         </View>
       </View>
-      {!last && !bare && <Separator />}
+      {!last && <Separator />}
     </>
   );
 }

@@ -1,15 +1,16 @@
 // ============================================================
-// Thông báo mẫu cho trung tâm thông báo ở trang chủ.
+// Thông báo mẫu cho chế độ bỏ qua đăng nhập (isBypassMode) - chạy thật thì lấy từ
+// GET /notifications (xem use-notifications.ts).
 //
-// unipark-plus-core chưa có endpoint thông báo (không có bảng notification
-// lẫn kênh push), nên danh sách này đóng vai nguồn dữ liệu tạm. Khi Backend
-// bổ sung GET /notifications thì chỉ cần thay mảng này, giao diện giữ nguyên.
-//
-// Nội dung chữ nằm ở locale (home.notifications.items.*); ở đây chỉ giữ tham
-// số nội suy để còn định dạng tiền theo ngôn ngữ đang chọn.
+// Nội dung chữ nằm ở locale (home.notifications.items.*) để đổi ngôn ngữ vẫn đúng; ở đây chỉ
+// giữ tham số nội suy, rồi buildDemoNotifications dựng ra đúng dạng dữ liệu của API.
 // ============================================================
 
-export type NotificationKind =
+import { formatCurrency } from '../../../core/config/i18n';
+import type { Language, TranslateParams } from '../../../core/config/i18n';
+import type { AppNotification } from './notification.types';
+
+type DemoKind =
   | 'gateIn'
   | 'lowBalance'
   | 'packageExpiring'
@@ -17,13 +18,19 @@ export type NotificationKind =
   | 'topupSuccess'
   | 'maintenance';
 
-export type NotificationTone = 'info' | 'success' | 'warning' | 'danger';
+/** Loại thông báo của Backend tương ứng với từng mẫu - để chạm vào mở đúng màn như bản thật. */
+const DEMO_TYPE: Record<DemoKind, string> = {
+  gateIn: 'CHECKIN_SUCCESS',
+  lowBalance: 'PAYMENT_BALANCE_LOW',
+  packageExpiring: 'PACKAGE_EXPIRING',
+  violation: 'VIOLATION_DETECTED',
+  topupSuccess: 'PAYMENT_TOPUP_SUCCESS',
+  maintenance: 'SYSTEM_ANNOUNCEMENT',
+};
 
-export interface AppNotification {
+interface DemoNotification {
   id: string;
-  kind: NotificationKind;
-  tone: NotificationTone;
-  /** Bao nhiêu phút trước - đủ để dựng nhãn "2 giờ trước" mà không cần mốc thật. */
+  kind: DemoKind;
   minutesAgo: number;
   read: boolean;
   /** Tham số chữ thường, ghép thẳng vào câu. */
@@ -32,11 +39,10 @@ export interface AppNotification {
   moneyParams?: Record<string, number>;
 }
 
-export const DEMO_NOTIFICATIONS: AppNotification[] = [
+const DEMO_NOTIFICATIONS: DemoNotification[] = [
   {
     id: 'notif-1',
     kind: 'gateIn',
-    tone: 'success',
     minutesAgo: 4,
     read: false,
     textParams: { plate: '59F1-987.65', gate: 'GATE_IN_01', time: '08:15', slot: 'A-12' },
@@ -44,7 +50,6 @@ export const DEMO_NOTIFICATIONS: AppNotification[] = [
   {
     id: 'notif-2',
     kind: 'lowBalance',
-    tone: 'warning',
     minutesAgo: 52,
     read: false,
     textParams: { trips: 5 },
@@ -53,7 +58,6 @@ export const DEMO_NOTIFICATIONS: AppNotification[] = [
   {
     id: 'notif-3',
     kind: 'violation',
-    tone: 'danger',
     minutesAgo: 190,
     read: false,
     textParams: { time: '14:20', points: -3 },
@@ -61,7 +65,6 @@ export const DEMO_NOTIFICATIONS: AppNotification[] = [
   {
     id: 'notif-4',
     kind: 'packageExpiring',
-    tone: 'warning',
     minutesAgo: 1_500,
     read: true,
     textParams: { days: 6 },
@@ -69,7 +72,6 @@ export const DEMO_NOTIFICATIONS: AppNotification[] = [
   {
     id: 'notif-5',
     kind: 'topupSuccess',
-    tone: 'success',
     minutesAgo: 2_880,
     read: true,
     moneyParams: { amount: 200000 },
@@ -77,8 +79,32 @@ export const DEMO_NOTIFICATIONS: AppNotification[] = [
   {
     id: 'notif-6',
     kind: 'maintenance',
-    tone: 'info',
     minutesAgo: 4_320,
     read: true,
   },
 ];
+
+export function buildDemoNotifications(
+  t: (key: string, params?: TranslateParams) => string,
+  language: Language,
+  now: number
+): AppNotification[] {
+  return DEMO_NOTIFICATIONS.map((item) => {
+    const money = Object.fromEntries(
+      Object.entries(item.moneyParams ?? {}).map(([key, value]) => [
+        key,
+        formatCurrency(value, language),
+      ])
+    );
+    const params = { ...item.textParams, ...money };
+    return {
+      id: item.id,
+      type: DEMO_TYPE[item.kind],
+      title: t(`home.notifications.items.${item.kind}.title`, params),
+      body: t(`home.notifications.items.${item.kind}.body`, params),
+      data: null,
+      isRead: item.read,
+      createdAt: new Date(now - item.minutesAgo * 60_000).toISOString(),
+    };
+  });
+}

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="unipark_hce_service_description">UniPark+ - thẻ gửi xe trên điện thoại</string>
+  <string name="unipark_hce_aid_description">UniPark+ - chạm đầu đọc ở cổng bãi xe</string>
+</resources>

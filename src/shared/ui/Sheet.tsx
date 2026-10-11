@@ -1,189 +1,201 @@
-import React, { useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
-import { IOS_COLORS, useTheme } from '../../core/config/theme';
-import { BlurView } from './blur';
+import {
+  runOnJS,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
+import { useTranslation } from '../../core/config/i18n';
+import { useTheme } from '../../core/config/theme';
 import { CloseIcon } from './icons';
+import { KEYBOARD_EASING, KeyboardAwareScrollView, useKeyboardMetrics } from './keyboard';
 import { Animated, IOS_SPRING, TIMING_FAST } from './motion';
+import { Portal, useHardwareBack } from './Portal';
+import { Text } from './Text';
 
 // ============================================================
 // Bảng trượt từ dưới lên (bottom sheet) kiểu iOS – dùng cho form khai báo xe,
-// cấu hình máy chủ, chọn phương thức thanh toán…
+// cấu hình máy chủ, chi tiết lượt gửi, mã chuyển khoản…
 //
-// Tự chạy bằng lò xo thay vì animationType của Modal để nhịp trượt khớp với
-// phần còn lại của app, và lớp nền mờ dần cùng lúc.
+// Vẽ qua Portal ở cửa sổ chính thay vì Modal (xem Portal.tsx) để nhận được sự kiện bàn
+// phím: bàn phím mở thì cả bảng trượt lên ngay trên mép bàn phím và tự co chiều cao, ô đang
+// nhập được cuộn vào khung nhìn. Chạy bằng lò xo để nhịp trượt khớp với phần còn lại của app.
 // ============================================================
 
-export function Sheet({
-  visible,
-  onClose,
-  title,
-  description,
-  children,
-  footer,
-}: {
+interface SheetProps {
   visible: boolean;
   onClose: () => void;
   title: string;
   description?: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
-}) {
-  const insets = useSafeAreaInsets();
-  const { isGlass } = useTheme();
+}
 
-  // Giữ Modal sống thêm một nhịp để còn kịp chạy hoạt ảnh đóng.
-  const [mounted, setMounted] = useState(visible);
+export function Sheet(props: SheetProps) {
+  // Giữ bảng sống thêm một nhịp sau khi visible=false để còn kịp chạy hoạt ảnh đóng.
+  const [exited, setExited] = useState(!props.visible);
+
+  useEffect(() => {
+    if (props.visible) {
+      setExited(false);
+    }
+  }, [props.visible]);
+
+  if (!props.visible && exited) {
+    return null;
+  }
+
+  return (
+    <Portal>
+      <SheetOverlay {...props} onExited={() => setExited(true)} />
+    </Portal>
+  );
+}
+
+/** Khoảng hở tối thiểu giữa mép trên bảng và vùng an toàn phía trên. */
+const TOP_GAP = 12;
+
+function SheetOverlay({
+  visible,
+  onClose,
+  onExited,
+  title,
+  description,
+  children,
+  footer,
+}: SheetProps & { onExited: () => void }) {
+  const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
+  const { ios } = useTheme();
+  const keyboard = useKeyboardMetrics();
+
+  const rootRef = useRef<View>(null);
+  const [frame, setFrame] = useState({ bottom: 0, height: 0 });
+
   const progress = useSharedValue(0);
+  const lift = useSharedValue(0);
+
+  const onExitedRef = useRef(onExited);
+  onExitedRef.current = onExited;
+  const notifyExited = () => onExitedRef.current();
 
   useEffect(() => {
     if (visible) {
-      setMounted(true);
       progress.value = withSpring(1, IOS_SPRING);
       return;
     }
     progress.value = withTiming(0, TIMING_FAST, (finished) => {
       if (finished) {
-        runOnJS(setMounted)(false);
+        runOnJS(notifyExited)();
       }
     });
+    // notifyExited đọc onExited qua ref nên không cần nằm trong deps.
   }, [visible, progress]);
+
+  useHardwareBack(visible, onClose);
+
+  // Phần bị bàn phím che tính theo toạ độ cửa sổ. Android báo chiều cao không gồm thanh điều
+  // hướng, nên chặn trên bằng chiều cao + inset đáy để lỡ toạ độ lệch cũng không đẩy quá đà.
+  const keyboardOpen = keyboard.height > 0;
+  const covered = keyboardOpen
+    ? Math.min(
+        Math.max(keyboard.height, frame.bottom - keyboard.top),
+        keyboard.height + insets.bottom
+      )
+    : 0;
+
+  useEffect(() => {
+    lift.value = withTiming(covered, { duration: keyboard.duration, easing: KEYBOARD_EASING });
+  }, [covered, keyboard.duration, lift]);
 
   const backdropStyle = useAnimatedStyle(() => ({ opacity: progress.value }));
 
+  const maxHeight = frame.height - insets.top - TOP_GAP;
   const panelStyle = useAnimatedStyle(() => ({
+    bottom: lift.value,
+    maxHeight: maxHeight > 0 ? maxHeight - lift.value : undefined,
     transform: [{ translateY: (1 - progress.value) * 640 }],
   }));
 
-  if (!mounted) {
-    return null;
-  }
-
   return (
-    <Modal visible transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
-      <View className="flex-1 justify-end">
-        <Animated.View
-          style={[{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }, backdropStyle]}
-        >
-          <Pressable className="flex-1 bg-black/45" onPress={onClose} />
-        </Animated.View>
-
-        <Animated.View
-          style={[
-            {
-              maxHeight: '88%',
-              overflow: 'hidden',
-              borderTopLeftRadius: 26,
-              borderTopRightRadius: 26,
-            },
-            panelStyle,
-          ]}
-        >
-          {isGlass ? (
-            <BlurView intensity={70} tint="dark" className="w-full">
-              <View
-                style={{ paddingBottom: insets.bottom + 16 }}
-                className="border-t-[0.5px] border-white/20 bg-glass-base/80 px-4 pt-3"
-              >
-                <SheetBody
-                  title={title}
-                  description={description}
-                  onClose={onClose}
-                  footer={footer}
-                >
-                  {children}
-                </SheetBody>
-              </View>
-            </BlurView>
-          ) : (
-            <View
-              style={{ paddingBottom: insets.bottom + 16 }}
-              className="bg-ios-bg px-4 pt-3"
-            >
-              <SheetBody
-                title={title}
-                description={description}
-                onClose={onClose}
-                footer={footer}
-              >
-                {children}
-              </SheetBody>
-            </View>
-          )}
-        </Animated.View>
-      </View>
-    </Modal>
-  );
-}
-
-function SheetBody({
-  title,
-  description,
-  onClose,
-  children,
-  footer,
-}: {
-  title: string;
-  description?: string;
-  onClose: () => void;
-  children: React.ReactNode;
-  footer?: React.ReactNode;
-}) {
-  const { isGlass } = useTheme();
-
-  return (
-    <>
-      {/* tay nắm kéo */}
-      <View
-        className={[
-          'mb-3 h-[5px] w-9 self-center rounded-full',
-          isGlass ? 'bg-white/30' : 'bg-ios-quaternary',
-        ].join(' ')}
-      />
-
-      <View className="mb-3 flex-row items-start gap-3">
-        <View className="min-w-0 flex-1">
-          <Text
-            className={[
-              'text-[22px] font-bold tracking-tight',
-              isGlass ? 'text-white' : 'text-ios-label',
-            ].join(' ')}
-          >
-            {title}
-          </Text>
-          {!!description && (
-            <Text
-              className={[
-                'mt-[6px] text-[14px] leading-[19px]',
-                isGlass ? 'text-white/60' : 'text-ios-secondary',
-              ].join(' ')}
-            >
-              {description}
-            </Text>
-          )}
-        </View>
+    <View
+      ref={rootRef}
+      collapsable={false}
+      pointerEvents={visible ? 'auto' : 'none'}
+      style={StyleSheet.absoluteFill}
+      onLayout={() => {
+        rootRef.current?.measureInWindow((_x, y, _w, height) => {
+          setFrame({ bottom: y + height, height });
+        });
+      }}
+      accessibilityViewIsModal
+    >
+      <Animated.View style={[StyleSheet.absoluteFill, backdropStyle]}>
         <Pressable
+          className="flex-1 bg-black/40"
           onPress={onClose}
-          hitSlop={10}
-          className={[
-            'h-8 w-8 items-center justify-center rounded-full active:opacity-60',
-            isGlass ? 'border-[0.5px] border-white/20 bg-white/10' : 'bg-ios-fill',
-          ].join(' ')}
-        >
-          <CloseIcon size={15} color={isGlass ? '#ffffff' : IOS_COLORS.secondary} />
-        </Pressable>
-      </View>
+          accessibilityRole="button"
+          accessibilityLabel={t('common.close')}
+        />
+      </Animated.View>
 
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 8 }}
+      <Animated.View
+        style={[
+          {
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            overflow: 'hidden',
+            borderTopLeftRadius: 32,
+            borderTopRightRadius: 32,
+          },
+          panelStyle,
+        ]}
       >
-        {children}
-      </ScrollView>
+        <View
+          style={{ paddingBottom: keyboardOpen ? 12 : insets.bottom + 16 }}
+          className="shrink bg-ios-bg px-4 pt-[10px]"
+        >
+          <View className="mb-3 h-[5px] w-9 self-center rounded-full bg-ios-quaternary" />
 
-      {!!footer && <View className="mt-3">{footer}</View>}
-    </>
+          <View className="mb-4 flex-row items-start gap-3 px-1">
+            <View className="min-w-0 flex-1">
+              <Text className="text-[22px] font-bold tracking-tight text-ios-label">{title}</Text>
+              {!!description && (
+                <Text className="mt-[6px] text-[14px] leading-[19px] text-ios-secondary">
+                  {description}
+                </Text>
+              )}
+            </View>
+            <Pressable
+              onPress={onClose}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel={t('common.close')}
+              className="h-[30px] w-[30px] items-center justify-center rounded-full bg-ios-fill active:opacity-60"
+            >
+              <CloseIcon size={14} color={ios.secondary} strokeWidth={2.6} />
+            </Pressable>
+          </View>
+
+          <KeyboardAwareScrollView
+            keyboardSpacer={false}
+            revealDelay={keyboard.duration + 40}
+            containerStyle={{ flexShrink: 1 }}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ paddingBottom: 8 }}
+            // Kéo nội dung xuống là cất bàn phím, như bảng trượt của iOS.
+            keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+          >
+            {children}
+          </KeyboardAwareScrollView>
+
+          {!!footer && <View className="mt-3">{footer}</View>}
+        </View>
+      </Animated.View>
+    </View>
   );
 }

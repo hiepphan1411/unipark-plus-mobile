@@ -1,22 +1,18 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  AppState,
-  type AppStateStatus,
-  Image,
-  RefreshControl,
-  Text,
-  View,
-} from 'react-native';
+import { ActivityIndicator, AppState, type AppStateStatus, RefreshControl, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   formatCurrency,
-  formatDayLabel,
+  formatDayMonth,
+  formatLongDate,
+  formatMonthLabel,
+  formatShortDate,
   formatTime,
+  formatWeekday,
+  type Language,
   useTranslation,
 } from '../../../core/config/i18n';
-import { IOS_COLORS, useTheme } from '../../../core/config/theme';
+import { useTheme } from '../../../core/config/theme';
 import type { MainTabScreenProps } from '../../../core/navigation/navigation.types';
 import type {
   ParkingHistoryItem,
@@ -35,45 +31,44 @@ import { formatDuration } from '../../../shared/utils/format.util';
 import { usePaymentSocket } from '../../../shared/hooks/use-payment-socket';
 import {
   Appear,
-  ArrowDownLeftIcon,
-  ArrowUpRightIcon,
-  Badge,
-  BankIcon,
-  BikeIcon,
   Button,
-  ChevronDownIcon,
   ChevronRightIcon,
-  ClockIcon,
   CollapsibleScreen,
   EmptyState,
+  FeatureCard,
   Group,
+  GroupTitle,
+  ListRow,
+  Metric,
+  PlateTag,
   PressableScale,
-  ReceiptIcon,
   Segmented,
   Separator,
   Sheet,
-  ListRow,
-  StatTile,
+  showAlert,
+  SkeletonText,
   StatusPill,
-  TicketIcon,
-  TrendIcon,
+  Text,
+  TextButton,
+  useFeatureCardTheme,
+  VerticalDivider,
 } from '../../../shared/ui';
 import { DEMO_HISTORY, sessionMinutes, summarizeHistory } from '../libs/history.demo';
+import { PaymentQrPanel } from '../../wallet/ui/components/PaymentQrPanel';
 
 // ============================================================
 // Lịch sử gửi xe.
 //
-// Backend chưa có endpoint liệt kê phiên đỗ của một người dùng nên màn này
-// đang đọc DEMO_HISTORY - chỉ cần thay nguồn dữ liệu khi có API.
-//
-// Bố cục: thẻ tổng quan (phiên đang gửi + số liệu tháng) → bộ lọc → danh sách
-// gom theo ngày. Danh sách nạp từng trang PAGE_SIZE lượt một để không đổ hết
-// nhật ký ra màn hình ngay lần mở đầu.
+// Bố cục: lời nhắc nợ phí (nếu có) → tổng quan tháng → bộ lọc → danh sách gom theo tháng.
+// Mỗi lượt chỉ là một dòng gọn (biển số, giờ vào–ra, phí); chạm vào mới mở bảng chi tiết
+// có cổng, khu, ô đỗ và các nút thanh toán nợ. Danh sách nạp từng trang PAGE_SIZE lượt.
 // ============================================================
 
-const PAGE_SIZE = 4;
+const PAGE_SIZE = 6;
 
 type Filter = 'all' | 'active' | 'completed';
+
+type DebtQr = TopupResult & { transactionId: number };
 
 function transactionById(items: PaymentTransaction[]): Map<number, PaymentTransaction> {
   return new Map(items.map((item) => [item.id, item]));
@@ -137,34 +132,85 @@ function toHistoryItem(
   };
 }
 
+function isDebtItem(item: ParkingHistoryItem): boolean {
+  return item.paymentMethod === 'WALLET_DEBT' && item.paymentStatus !== 'SUCCESS';
+}
+
+/** Khoá i18n mô tả cách lượt gửi đã được thanh toán (null = chưa ra cổng). */
+function paymentLabelKey(item: ParkingHistoryItem): string | null {
+  switch (item.paymentMethod) {
+    case 'ACTIVE_PACKAGE':
+      return 'history.payment.package';
+    case 'WALLET_DEDUCTED':
+      return 'history.payment.wallet';
+    case 'WALLET_DEBT':
+      return item.paymentStatus === 'SUCCESS' ? 'history.payment.debtPaid' : 'history.payment.debt';
+    case 'SEPAY_PENDING':
+      return 'history.payment.sepay';
+    default:
+      return null;
+  }
+}
+
+/** Số ngày lịch giữa hôm nay và `date` (0 = hôm nay). */
+function daysAgo(date: Date): number {
+  const start = new Date(date);
+  start.setHours(0, 0, 0, 0);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.round((today.getTime() - start.getTime()) / 86_400_000);
+}
+
+/**
+ * Nhãn ngày ngắn trong một dòng, kiểu Ví của iOS: "Hôm nay", "Hôm qua", thứ trong tuần
+ * nếu còn trong 7 ngày, xa hơn thì "07/10".
+ */
+function relativeDay(date: Date, language: Language, t: (key: string) => string): string {
+  const diff = daysAgo(date);
+  if (diff === 0) {
+    return t('common.today');
+  }
+  if (diff === 1) {
+    return t('common.yesterday');
+  }
+  return diff < 7 ? formatWeekday(date, language) : formatDayMonth(date, language);
+}
+
 export function ParkingHistoryScreen({
   navigation,
 }: MainTabScreenProps<'ParkingHistory'>) {
   const { t, language } = useTranslation();
-  const { palette, isGlass } = useTheme();
+  const { palette } = useTheme();
   const isBypassMode = useAuthStore((s) => s.isBypassMode);
 
-  const [filter, setFilter] = useState<Filter>('all');
+  // Mở màn là xem ngay xe đang gửi - việc người dùng cần nhất khi vào đây.
+  const [filter, setFilter] = useState<Filter>('active');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [items, setItems] = useState<ParkingHistoryItem[]>(
     isBypassMode ? DEMO_HISTORY : []
   );
   const [isInitialLoading, setIsInitialLoading] = useState(!isBypassMode);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [activeDebtQr, setActiveDebtQr] = useState<
-    (TopupResult & { transactionId: number }) | null
-  >(null);
+  // Một bảng trượt dùng chung: xem chi tiết, rồi chuyển hẳn sang mã QR khi chọn chuyển khoản
+  // (iOS không cho mở Modal thứ hai trong lúc Modal đầu đang đóng).
+  const [selected, setSelected] = useState<ParkingHistoryItem | null>(null);
+  const [activeDebtQr, setActiveDebtQr] = useState<DebtQr | null>(null);
   const [isLoadingQr, setIsLoadingQr] = useState(false);
+  const [isPayingDebt, setIsPayingDebt] = useState(false);
   const [isCheckingPayment, setIsCheckingPayment] = useState(false);
+
+  const closeSheet = useCallback(() => {
+    setSelected(null);
+    setActiveDebtQr(null);
+  }, []);
 
   const handleOpenDebtQr = useCallback(
     async (transactionId: number) => {
       setIsLoadingQr(true);
       try {
-        const qrResult = await paymentService.getParkingFeeDebtQr(transactionId);
-        setActiveDebtQr(qrResult);
+        setActiveDebtQr(await paymentService.getParkingFeeDebtQr(transactionId));
       } catch (err) {
-        Alert.alert(t('common.error'), getApiErrorMessage(err, language));
+        showAlert(t('common.error'), getApiErrorMessage(err, language), undefined, { tone: 'danger' });
       } finally {
         setIsLoadingQr(false);
       }
@@ -228,19 +274,32 @@ export function ParkingHistoryScreen({
   }, [load]);
 
   const handlePayDebt = useCallback(
-    async (transactionId: number) => {
+    async (item: ParkingHistoryItem) => {
+      if (!item.paymentTransactionId) {
+        return;
+      }
+      setIsPayingDebt(true);
       try {
-        await paymentService.payParkingFeeDebt(transactionId);
+        await paymentService.payParkingFeeDebt(item.paymentTransactionId);
+        closeSheet();
         await refresh();
+        showAlert(
+          t('history.debt.successTitle'),
+          t('history.debt.successDesc', { amount: formatCurrency(item.fee ?? 0, language) }),
+          undefined,
+          { tone: 'success' }
+        );
       } catch (err) {
-        Alert.alert(t('common.error'), getApiErrorMessage(err, language));
+        showAlert(t('common.error'), getApiErrorMessage(err, language), undefined, { tone: 'danger' });
+      } finally {
+        setIsPayingDebt(false);
       }
     },
-    [language, refresh, t]
+    [closeSheet, language, refresh, t]
   );
 
   // Xác nhận thanh toán qua WebSocket /ws/wallet - cùng 1 cơ chế dùng chung với WalletScreen
-  // (usePaymentSocket), thay cho polling cũ. Chỉ kết nối trong lúc Sheet QR nợ phí đang mở.
+  // (usePaymentSocket), thay cho polling cũ. Chỉ kết nối trong lúc mã QR nợ phí đang mở.
   const { latestEvent: paymentUpdate } = usePaymentSocket(!!activeDebtQr);
   const isMountedRef = React.useRef(true);
   useEffect(() => {
@@ -289,17 +348,17 @@ export function ParkingHistoryScreen({
     }
 
     const { amount, referenceCode } = activeDebtQr;
-    setActiveDebtQr(null);
+    closeSheet();
     void confirmDebtPaidWithRetry(referenceCode).then(() => {
       if (!isMountedRef.current) return;
-      Alert.alert(
-        language === 'vi' ? 'Thanh toán thành công' : 'Payment Success',
-        language === 'vi'
-          ? `Khoản nợ phí gửi xe ${formatCurrency(amount, 'vi')} đã được thanh toán thành công.`
-          : `Parking fee debt of ${formatCurrency(amount, 'en')} has been settled.`
+      showAlert(
+        t('history.debt.successTitle'),
+        t('history.debt.successDesc', { amount: formatCurrency(amount, language) }),
+        undefined,
+        { tone: 'success' }
       );
     });
-  }, [paymentUpdate, activeDebtQr, language, confirmDebtPaidWithRetry]);
+  }, [paymentUpdate, activeDebtQr, language, t, closeSheet, confirmDebtPaidWithRetry]);
 
   const handleManualCheckPayment = useCallback(async () => {
     if (!activeDebtQr) return;
@@ -307,37 +366,33 @@ export function ParkingHistoryScreen({
     try {
       const txs = await paymentService.listTransactions();
       const target = txs.find(
-        (t) =>
-          t.id === activeDebtQr.transactionId ||
-          (activeDebtQr.referenceCode && t.referenceCode === activeDebtQr.referenceCode)
+        (tx) =>
+          tx.id === activeDebtQr.transactionId ||
+          (activeDebtQr.referenceCode && tx.referenceCode === activeDebtQr.referenceCode)
       );
 
       if (target && target.status === 'SUCCESS') {
-        setActiveDebtQr(null);
+        closeSheet();
         await refresh();
-        Alert.alert(
-          language === 'vi' ? 'Thanh toán thành công' : 'Payment Success',
-          language === 'vi'
-            ? `Khoản nợ phí gửi xe ${formatCurrency(activeDebtQr.amount, 'vi')} đã được gạch nợ thành công.`
-            : `Parking fee debt of ${formatCurrency(activeDebtQr.amount, 'en')} has been settled.`
+        showAlert(
+          t('history.debt.successTitle'),
+          t('history.debt.successDesc', { amount: formatCurrency(activeDebtQr.amount, language) }),
+          undefined,
+          { tone: 'success' }
         );
       } else {
-        Alert.alert(
-          language === 'vi' ? 'Chưa nhận được thanh toán' : 'Payment Pending',
-          language === 'vi'
-            ? 'Hệ thống chưa nhận được thông tin biến động số dư. Nếu bạn vừa chuyển khoản, vui lòng đợi vài giây để SePay xác nhận.'
-            : 'Payment has not been confirmed yet. Please wait a few seconds.'
-        );
+        showAlert(t('history.debt.pendingTitle'), t('history.debt.pendingDesc'));
       }
     } catch (err) {
-      Alert.alert(t('common.error'), getApiErrorMessage(err, language));
+      showAlert(t('common.error'), getApiErrorMessage(err, language), undefined, { tone: 'danger' });
     } finally {
       setIsCheckingPayment(false);
     }
-  }, [activeDebtQr, language, refresh, t]);
+  }, [activeDebtQr, closeSheet, language, refresh, t]);
 
-  const activeSession = items.find((item) => !item.checkOutAt) ?? null;
   const summary = useMemo(() => summarizeHistory(items), [items]);
+  const debts = useMemo(() => items.filter(isDebtItem), [items]);
+  const debtTotal = debts.reduce((sum, item) => sum + (item.fee ?? 0), 0);
 
   const filtered = useMemo(() => {
     if (filter === 'active') {
@@ -352,11 +407,11 @@ export function ParkingHistoryScreen({
   const visibleItems = filtered.slice(0, visibleCount);
   const remaining = filtered.length - visibleItems.length;
 
-  // Gom theo ngày để danh sách dài vẫn đọc được mà không cần lịch riêng.
+  // Gom theo tháng: mỗi ngày thường chỉ một lượt nên gom theo ngày sẽ ra cả dãy thẻ một dòng.
   const groups = useMemo(() => {
     const buckets = new Map<string, ParkingHistoryItem[]>();
     visibleItems.forEach((item) => {
-      const label = formatDayLabel(new Date(item.checkInAt), language);
+      const label = formatMonthLabel(new Date(item.checkInAt), language);
       buckets.set(label, [...(buckets.get(label) ?? []), item]);
     });
     return Array.from(buckets.entries());
@@ -372,576 +427,464 @@ export function ParkingHistoryScreen({
       title={t('history.title')}
       eyebrow={t('history.subtitle')}
       refreshControl={
-        <RefreshControl
-          refreshing={isRefreshing}
-          onRefresh={refresh}
-          tintColor={isGlass ? '#ffffff' : palette.primary}
-        />
+        <RefreshControl refreshing={isRefreshing} onRefresh={refresh} tintColor={palette.primary} />
       }
     >
       <View className="px-4">
-        {isInitialLoading ? (
-          <View className="items-center justify-center gap-2 py-16">
-            <ActivityIndicator size="small" color={isGlass ? '#ffffff' : palette.primary} />
-            <Text
-              className={['text-[13px]', isGlass ? 'text-white/55' : 'text-ios-secondary'].join(
-                ' '
-              )}
-            >
-              {language === 'vi' ? 'Đang tải lịch sử gửi xe…' : 'Loading parking history…'}
-            </Text>
-          </View>
-        ) : (
-          <>
-        {/* Tổng quan */}
-        <Appear index={0}>
-          <Group>
-            <View className="flex-row items-center gap-3 px-4 pb-[14px] pt-4">
-              <View
-                className={[
-                  'h-[44px] w-[44px] items-center justify-center rounded-[14px]',
-                  activeSession
-                    ? isGlass
-                      ? 'border-[0.5px] border-white/25 bg-white/15'
-                      : 'bg-primary/10'
-                    : isGlass
-                      ? 'bg-white/10'
-                      : 'bg-ios-fill',
-                ].join(' ')}
-              >
-                <BikeIcon
-                  size={23}
-                  color={
-                    activeSession
-                      ? isGlass
-                        ? palette.primaryLight
-                        : palette.primary
-                      : IOS_COLORS.secondary
-                  }
-                />
-              </View>
-              <View className="min-w-0 flex-1">
-                <Text
-                  numberOfLines={1}
-                  className={[
-                    'text-[16px] font-bold tracking-tight',
-                    isGlass ? 'text-white' : 'text-ios-label',
-                  ].join(' ')}
-                >
-                  {activeSession
-                    ? t('history.overview.activeTitle')
-                    : t('history.overview.idleTitle')}
-                </Text>
-                <Text
-                  numberOfLines={1}
-                  className={[
-                    'mt-[2px] text-[12.5px]',
-                    isGlass ? 'text-white/55' : 'text-ios-secondary',
-                  ].join(' ')}
-                >
-                  {activeSession
-                    ? t('history.overview.activeDesc', {
-                        time: formatTime(new Date(activeSession.checkInAt), language),
-                        zone: activeSession.zone ?? '—',
-                      })
-                    : t('history.overview.idleDesc')}
-                </Text>
-              </View>
-              {!!activeSession && <StatusPill label={t('home.session.parked')} />}
-            </View>
+          {/* Nợ phí: đặt trên cùng vì chưa trả thì có thể bị chặn ở cổng */}
+          {debts.length > 0 && (
+            <Appear index={0} className="mb-3">
+              <Group>
+                <View className="flex-row items-center gap-3 p-4">
+                  <View className="min-w-0 flex-1">
+                    <Text className="text-[16px] font-semibold tracking-tight text-ios-red">
+                      {t('history.debtBanner.title', { count: debts.length })}
+                    </Text>
+                    <Text className="mt-[3px] text-[13px] leading-[18px] text-ios-secondary">
+                      {t('history.debtBanner.desc', {
+                        amount: formatCurrency(debtTotal, language),
+                      })}
+                    </Text>
+                  </View>
+                  <Button
+                    title={t('history.debtBanner.action')}
+                    size="sm"
+                    fullWidth={false}
+                    onPress={() => setSelected(debts[0])}
+                  />
+                </View>
+              </Group>
+            </Appear>
+          )}
 
-            <Separator />
+          {/* Tổng quan tháng - thẻ màu nhấn mở đầu màn */}
+          <Appear index={1}>
+            <FeatureCard variant="waves">
+              <MonthSummaryContent summary={summary} isLoading={isInitialLoading} />
+            </FeatureCard>
+          </Appear>
 
-            <View className="gap-[10px] p-3">
-              <View className="flex-row gap-[10px]">
-                <StatTile
-                  icon={<TrendIcon size={17} color={IOS_COLORS.green} />}
-                  value={summary.trips}
-                  label={t('history.overview.trips')}
-                />
-                <StatTile
-                  icon={
-                    <ClockIcon
-                      size={17}
-                      color={isGlass ? palette.primaryLight : palette.primary}
-                      strokeWidth={2}
-                    />
-                  }
-                  value={Math.round(summary.minutes / 60)}
-                  label={t('history.overview.hours')}
-                />
-              </View>
-              <View className="flex-row gap-[10px]">
-                <StatTile
-                  icon={<ReceiptIcon size={17} color={IOS_COLORS.blue} strokeWidth={2} />}
-                  value={formatCurrency(summary.spent, language)}
-                  label={t('history.overview.spent')}
-                />
-                <StatTile
-                  icon={<TicketIcon size={17} color={IOS_COLORS.orange} strokeWidth={2} />}
-                  value={formatCurrency(summary.saved, language)}
-                  label={t('history.overview.saved')}
-                  tone="primary"
-                />
-              </View>
-            </View>
-          </Group>
-        </Appear>
-
-        {/* Bộ lọc */}
-        <Appear index={1} className="mt-6">
-          <Segmented
-            options={[
-              { value: 'all', label: t('history.filter.all'), count: items.length },
-              {
-                value: 'active',
-                label: t('history.filter.active'),
-                count: items.filter((item) => !item.checkOutAt).length,
-              },
-              {
-                value: 'completed',
-                label: t('history.filter.completed'),
-                count: items.filter((item) => !!item.checkOutAt).length,
-              },
-            ]}
-            value={filter}
-            onChange={changeFilter}
-          />
-        </Appear>
-
-        {/* Danh sách */}
-        {filtered.length === 0 ? (
-          <Appear index={2}>
-            <EmptyState
-              icon={
-                <ClockIcon
-                  size={26}
-                  color={isGlass ? '#ffffff' : palette.primary}
-                  strokeWidth={1.9}
-                />
-              }
-              title={t('history.emptyFiltered')}
-              description={t('history.subtitle')}
+          {/* Bộ lọc */}
+          <Appear index={2} className="mt-6">
+            <Segmented
+              options={[
+                { value: 'active', label: t('history.filter.active') },
+                { value: 'completed', label: t('history.filter.completed') },
+                { value: 'all', label: t('history.filter.all') },
+              ]}
+              value={filter}
+              onChange={changeFilter}
             />
           </Appear>
-        ) : (
-          groups.map(([label, groupItems], groupIndex) => (
-            <Appear key={label} index={2 + groupIndex}>
-              <Text
-                className={[
-                  'mx-1 mb-[8px] mt-[22px] text-[12.5px] font-semibold uppercase tracking-[0.6px]',
-                  isGlass ? 'text-white/50' : 'text-ios-secondary',
-                ].join(' ')}
-              >
-                {label}
-              </Text>
-              <View className="gap-[10px]">
-                {groupItems.map((item) => (
-                  <HistoryCard
-                    key={item.id}
-                    item={item}
-                    onTopUp={() => navigation.navigate('Wallet')}
-                    onPayDebt={handlePayDebt}
-                    onOpenQr={handleOpenDebtQr}
-                    isLoadingQr={isLoadingQr}
-                  />
-                ))}
-              </View>
+
+          {/* Danh sách - lần tải đầu giữ chỗ vài dòng thay vì báo "chưa có lượt gửi" */}
+          {isInitialLoading ? (
+            <Appear index={3}>
+              <HistoryListSkeleton />
             </Appear>
-          ))
-        )}
+          ) : filtered.length === 0 ? (
+            <Appear index={3}>
+              {items.length > 0 && filter === 'active' ? (
+                // Không có xe trong bãi nhưng vẫn có lịch sử: gợi ý xem các lượt đã gửi.
+                <EmptyState
+                  title={t('history.emptyActive')}
+                  description={t('history.emptyActiveDesc')}
+                  action={
+                    <Button
+                      title={t('history.viewAll')}
+                      size="md"
+                      variant="secondary"
+                      onPress={() => changeFilter('all')}
+                    />
+                  }
+                />
+              ) : (
+                <EmptyState
+                  title={items.length === 0 ? t('history.empty') : t('history.emptyFiltered')}
+                  description={items.length === 0 ? t('history.emptyDesc') : undefined}
+                />
+              )}
+            </Appear>
+          ) : (
+            groups.map(([label, groupItems], groupIndex) => (
+              <Appear key={label} index={3 + groupIndex}>
+                <GroupTitle>{label}</GroupTitle>
+                <Group>
+                  {groupItems.map((item, index) => (
+                    <HistoryRow
+                      key={item.id}
+                      item={item}
+                      last={index === groupItems.length - 1}
+                      onPress={() => setSelected(item)}
+                    />
+                  ))}
+                </Group>
+              </Appear>
+            ))
+          )}
 
-        {/* Nạp thêm */}
-        {remaining > 0 && (
-          <PressableScale
-            onPress={() => setVisibleCount((count) => count + PAGE_SIZE)}
-            scaleTo={0.97}
-            className={[
-              'mt-5 h-[46px] flex-row items-center justify-center gap-[7px] rounded-[16px]',
-              isGlass
-                ? 'border-[0.5px] border-white/25 bg-white/[0.12]'
-                : 'border border-black/[0.06] bg-ios-card',
-            ].join(' ')}
-          >
-            <Text
-              className={[
-                'text-[14px] font-bold tracking-tight',
-                isGlass ? 'text-white' : 'text-primary',
-              ].join(' ')}
-            >
-              {t('history.showMore', { count: Math.min(remaining, PAGE_SIZE) })}
-            </Text>
-            <ChevronDownIcon
-              size={15}
-              color={isGlass ? '#ffffff' : palette.primary}
-              strokeWidth={2.4}
-            />
-          </PressableScale>
-        )}
-
-        {remaining === 0 && filtered.length > PAGE_SIZE && (
-          <Text
-            className={[
-              'mt-5 text-center text-[12px]',
-              isGlass ? 'text-white/40' : 'text-ios-tertiary',
-            ].join(' ')}
-          >
-            {t('history.allLoaded')}
-          </Text>
-        )}
-          </>
-        )}
-      </View>
-      {/* Sheet mã VietQR SePay để thanh toán nợ phí gửi xe */}
-      <Sheet
-        visible={!!activeDebtQr}
-        onClose={() => setActiveDebtQr(null)}
-        title={language === 'vi' ? 'Thanh toán nợ phí gửi xe' : 'Pay Parking Fee'}
-        description={
-          language === 'vi'
-            ? 'Quét mã VietQR SePay bằng ứng dụng ngân hàng bất kỳ để thanh toán. Giao dịch sẽ được gạch nợ tự động.'
-            : 'Scan this VietQR code with any mobile banking app to settle the unpaid fee.'
-        }
-        footer={
-          <View className="gap-2.5">
-            <Button
-              title={
-                language === 'vi'
-                  ? 'Kiểm tra thanh toán ngay'
-                  : 'Check Payment Status'
-              }
-              isLoading={isCheckingPayment}
-              onPress={handleManualCheckPayment}
-            />
-            <Button
-              variant="secondary"
-              title={language === 'vi' ? 'Đóng' : 'Close'}
-              onPress={async () => {
-                setActiveDebtQr(null);
-                await refresh();
-              }}
-            />
-          </View>
-        }
-      >
-        {!!activeDebtQr && (
-          <View className="items-center">
-            <View className="rounded-[18px] bg-white p-4">
-              <Image
-                source={{ uri: activeDebtQr.qrCode }}
-                style={{ width: 220, height: 220 }}
-                resizeMode="contain"
+          {remaining > 0 && (
+            <View className="mt-4 items-center">
+              <TextButton
+                title={t('history.showMore', { count: Math.min(remaining, PAGE_SIZE) })}
+                onPress={() => setVisibleCount((count) => count + PAGE_SIZE)}
               />
             </View>
+          )}
 
-            <View className="my-3 flex-row items-center justify-center gap-2">
-              <ActivityIndicator size="small" color={IOS_COLORS.blue} />
-              <Text className="text-xs text-ios-tertiary">
-                {language === 'vi'
-                  ? 'Đang chờ hệ thống xác nhận thanh toán...'
-                  : 'Waiting for payment confirmation...'}
-              </Text>
-            </View>
+          {remaining === 0 && filtered.length > PAGE_SIZE && (
+            <Text className="mt-5 text-center text-[12.5px] text-ios-secondary">
+              {t('history.allLoaded')}
+            </Text>
+          )}
+      </View>
 
-            <View className="w-full">
-              <Group>
-                <ListRow
-                  tint={IOS_COLORS.blue}
-                  icon={<BankIcon size={17} color="#ffffff" strokeWidth={2} />}
-                  title={activeDebtQr.bankAccountName || 'MBBANK'}
-                  subtitle={activeDebtQr.bankAccountNumber}
-                  showChevron={false}
-                />
-                <ListRow
-                  title={language === 'vi' ? 'Số tiền' : 'Amount'}
-                  value={formatCurrency(activeDebtQr.amount, language)}
-                  showChevron={false}
-                />
-                <ListRow
-                  title={language === 'vi' ? 'Nội dung CK' : 'Transfer Note'}
-                  value={activeDebtQr.referenceCode}
-                  showChevron={false}
-                  last
-                />
-              </Group>
+      <Sheet
+        visible={!!selected || !!activeDebtQr}
+        onClose={closeSheet}
+        title={activeDebtQr ? t('history.debt.title') : t('history.detail.title')}
+        description={
+          activeDebtQr
+            ? t('history.debt.desc')
+            : selected
+              ? formatLongDate(new Date(selected.checkInAt), language)
+              : undefined
+        }
+        footer={
+          activeDebtQr ? (
+            <View className="gap-[10px]">
+              <Button
+                title={t('history.debt.check')}
+                isLoading={isCheckingPayment}
+                onPress={handleManualCheckPayment}
+              />
+              <Button
+                variant="neutral"
+                title={t('common.close')}
+                onPress={() => {
+                  closeSheet();
+                  void refresh();
+                }}
+              />
             </View>
-          </View>
+          ) : selected && isDebtItem(selected) ? (
+            <View className="gap-[10px]">
+              {!!selected.paymentTransactionId && (
+                <>
+                  <Button
+                    title={t('history.debt.payWallet')}
+                    isLoading={isPayingDebt}
+                    onPress={() => void handlePayDebt(selected)}
+                  />
+                  <Button
+                    title={t('history.debt.payQr')}
+                    variant="secondary"
+                    isLoading={isLoadingQr}
+                    onPress={() => void handleOpenDebtQr(selected.paymentTransactionId!)}
+                  />
+                </>
+              )}
+              <TextButton
+                title={t('history.debt.topUp')}
+                className="items-center"
+                onPress={() => {
+                  closeSheet();
+                  navigation.navigate('Wallet');
+                }}
+              />
+            </View>
+          ) : undefined
+        }
+      >
+        {activeDebtQr ? (
+          <DebtQrContent qr={activeDebtQr} />
+        ) : (
+          selected && <HistoryDetail item={selected} />
         )}
       </Sheet>
     </CollapsibleScreen>
   );
 }
 
-/**
- * Một lượt gửi xe. Không dùng icon lớn bên trái nữa: biển số là thông tin
- * người dùng quét mắt tìm trước tiên nên nó được đặt làm tiêu đề, giờ vào/ra
- * xếp thành hai cột cân nhau bên dưới.
- */
-function paymentLabel(item: ParkingHistoryItem, language: string): string | null {
-  const vi = language === 'vi';
-  if (item.paymentMethod === 'ACTIVE_PACKAGE') {
-    return vi ? 'Miễn phí do gói' : 'Covered by pass';
-  }
-  if (item.paymentMethod === 'WALLET_DEDUCTED') {
-    return vi ? 'Đã trừ ví' : 'Wallet paid';
-  }
-  if (item.paymentMethod === 'WALLET_DEBT') {
-    return item.paymentStatus === 'SUCCESS'
-      ? vi
-        ? 'Đã thanh toán nợ'
-        : 'Debt paid'
-      : vi
-        ? 'Đang nợ phí'
-        : 'Payment due';
-  }
-  if (item.paymentMethod === 'SEPAY_PENDING') {
-    return vi ? 'Chờ SePay' : 'Awaiting SePay';
-  }
-  return null;
-}
-
-function HistoryCard({
-  item,
-  onTopUp,
-  onPayDebt,
-  onOpenQr,
-  isLoadingQr,
+/** Nội dung thẻ tổng quan tháng - tách riêng để đọc bộ màu của kiểu thẻ đang chọn. */
+function MonthSummaryContent({
+  summary,
+  isLoading,
 }: {
-  item: ParkingHistoryItem;
-  onTopUp: () => void;
-  onPayDebt: (transactionId: number) => void;
-  onOpenQr: (transactionId: number) => void;
-  isLoadingQr?: boolean;
+  summary: ReturnType<typeof summarizeHistory>;
+  isLoading: boolean;
 }) {
   const { t, language } = useTranslation();
-  const { palette, isGlass } = useTheme();
-
-  const isActive = !item.checkOutAt;
-  const minutes = sessionMinutes(item);
-  const isDebt =
-    item.paymentMethod === 'WALLET_DEBT' && item.paymentStatus !== 'SUCCESS';
-  const paymentText = paymentLabel(item, language);
-
-  const feeLabel =
-    item.fee === null
-      ? t('history.pendingFee')
-      : item.isMonthlyPass
-        ? t('history.monthlyPass')
-        : formatCurrency(item.fee, language);
+  const card = useFeatureCardTheme();
+  if (!card) {
+    return null;
+  }
 
   return (
-    <Group>
-      <View className="px-4 pb-3 pt-[14px]">
-        <View className="flex-row items-start gap-3">
-          <View className="min-w-0 flex-1">
-            <Text
-              numberOfLines={1}
-              className={[
-                'text-[17px] font-bold tracking-tight',
-                isGlass ? 'text-white' : 'text-ios-label',
-              ].join(' ')}
-            >
-              {item.plate}
-            </Text>
-            <Text
-              numberOfLines={1}
-              className={[
-                'mt-[2px] text-[12.5px]',
-                isGlass ? 'text-white/55' : 'text-ios-secondary',
-              ].join(' ')}
-            >
-              {[item.zone, item.slot].filter(Boolean).join(' · ') || '—'}
-            </Text>
-          </View>
-          <Badge
-            label={isActive ? t('history.status.active') : t('history.status.completed')}
-            tone={isActive ? 'success' : 'info'}
-          />
-        </View>
-
-        <View className="mt-[14px] flex-row items-center gap-2">
-          <TimeCell
-            tone="in"
-            label={t('history.checkIn')}
-            time={formatTime(new Date(item.checkInAt), language)}
-            gate={item.gateIn}
-          />
-          <View
-            className={[
-              'h-[26px] w-[26px] items-center justify-center rounded-full',
-              isGlass ? 'bg-white/10' : 'bg-ios-fill',
-            ].join(' ')}
-          >
-            <ChevronRightIcon
-              size={12}
-              color={isGlass ? 'rgba(255,255,255,0.5)' : IOS_COLORS.tertiary}
-              strokeWidth={2.4}
-            />
-          </View>
-          <TimeCell
-            tone="out"
-            label={t('history.checkOut')}
-            time={
-              item.checkOutAt
-                ? formatTime(new Date(item.checkOutAt), language)
-                : t('history.stillParked')
-            }
-            gate={item.gateOut}
-          />
-        </View>
+    <>
+      <Text className={['px-4 pt-[14px] text-[13px] font-medium', card.muted].join(' ')}>
+        {t('history.summary.title')}
+      </Text>
+      <View className="flex-row pb-4 pt-[10px]">
+        <Metric value={summary.trips} label={t('history.summary.trips')} isLoading={isLoading} />
+        <VerticalDivider className="my-1" />
+        <Metric
+          value={Math.round(summary.minutes / 60)}
+          label={t('history.summary.hours')}
+          isLoading={isLoading}
+        />
+        <VerticalDivider className="my-1" />
+        <Metric
+          value={formatCurrency(summary.spent, language)}
+          label={t('history.summary.spent')}
+          isLoading={isLoading}
+        />
       </View>
-
-      <Separator />
-
-      <View className="flex-row items-center justify-between px-4 py-[11px]">
-        <View className="flex-row items-center gap-[6px]">
-          <ClockIcon
-            size={14}
-            color={isGlass ? 'rgba(255,255,255,0.5)' : IOS_COLORS.secondary}
-            strokeWidth={2}
-          />
-          <Text
-            className={[
-              'text-[12.5px] font-medium',
-              isGlass ? 'text-white/55' : 'text-ios-secondary',
-            ].join(' ')}
-          >
-            {minutes === null
-              ? t('history.stillParked')
-              : formatDuration(minutes, {
-                  hour: t('common.hour'),
-                  minute: t('common.minute'),
-                })}
-          </Text>
-        </View>
-
-        <View className="items-end">
-          <View className="flex-row items-center gap-[6px]">
-            {item.isMonthlyPass && (
-              <TicketIcon size={14} color={IOS_COLORS.orange} strokeWidth={2.1} />
-            )}
-            <Text
-              className={[
-                'text-[13.5px] font-bold tracking-tight',
-                isDebt
-                  ? 'text-ios-red'
-                  : item.isMonthlyPass
-                    ? 'text-ios-orange'
-                    : isGlass
-                      ? 'text-primary-light'
-                      : 'text-primary',
-              ].join(' ')}
-            >
-              {feeLabel}
-            </Text>
-          </View>
-          {!!paymentText && (
-            <Text
-              numberOfLines={1}
-              className={[
-                'mt-[2px] text-[11px] font-semibold',
-                isDebt ? 'text-ios-red' : isGlass ? 'text-white/45' : 'text-ios-tertiary',
-              ].join(' ')}
-            >
-              {paymentText}
-            </Text>
-          )}
-        </View>
-      </View>
-
-      {isDebt && (
+      {summary.saved > 0 && (
         <>
-          <Separator />
-          <View className="flex-row gap-2 px-4 py-3">
-            {!!item.paymentTransactionId && (
-              <Button
-                title={language === 'vi' ? 'Quét QR SePay' : 'SePay QR'}
-                size="sm"
-                className="flex-1"
-                disabled={isLoadingQr}
-                onPress={() => onOpenQr(item.paymentTransactionId!)}
-              />
-            )}
-            {!!item.paymentTransactionId && (
-              <Button
-                title={language === 'vi' ? 'Trừ ví' : 'Pay wallet'}
-                variant="secondary"
-                size="sm"
-                className="flex-1"
-                onPress={() => onPayDebt(item.paymentTransactionId!)}
-              />
-            )}
-            <Button
-              title={language === 'vi' ? 'Nạp ví' : 'Top up'}
-              variant="secondary"
-              size="sm"
-              className={item.paymentTransactionId ? 'px-3' : 'flex-1'}
-              onPress={onTopUp}
-            />
-          </View>
+          <View className={['mx-4 h-[0.5px]', card.divider].join(' ')} />
+          <Text className={['px-4 py-[11px] text-[13px]', card.muted].join(' ')}>
+            {t('history.summary.saved', { amount: formatCurrency(summary.saved, language) })}
+          </Text>
         </>
       )}
-    </Group>
+    </>
   );
 }
 
-function TimeCell({
-  tone,
-  label,
-  time,
-  gate,
-}: {
-  tone: 'in' | 'out';
-  label: string;
-  time: string;
-  gate?: string;
-}) {
-  const { isGlass } = useTheme();
-  const color = tone === 'in' ? IOS_COLORS.green : IOS_COLORS.blue;
+/** Giữ chỗ danh sách lượt gửi lúc tải lần đầu: nhãn tháng + vài dòng cùng khung HistoryRow. */
+function HistoryListSkeleton() {
+  const rows = [
+    { plate: '42%', time: '62%' },
+    { plate: '38%', time: '55%' },
+    { plate: '45%', time: '66%' },
+    { plate: '40%', time: '58%' },
+  ] as const;
 
   return (
-    <View
-      className={[
-        'min-w-0 flex-1 rounded-[13px] px-[11px] py-[9px]',
-        isGlass ? 'bg-white/[0.08]' : 'bg-ios-fill',
-      ].join(' ')}
-    >
-      <View className="flex-row items-center gap-[5px]">
-        {tone === 'in' ? (
-          <ArrowDownLeftIcon size={13} color={color} strokeWidth={2.4} />
-        ) : (
-          <ArrowUpRightIcon size={13} color={color} strokeWidth={2.4} />
-        )}
-        <Text
-          numberOfLines={1}
-          className={[
-            'text-[11px] font-semibold',
-            isGlass ? 'text-white/55' : 'text-ios-secondary',
-          ].join(' ')}
-        >
-          {label}
-        </Text>
-      </View>
-      <Text
-        numberOfLines={1}
-        className={[
-          'mt-[3px] text-[15px] font-bold tracking-tight',
-          isGlass ? 'text-white' : 'text-ios-label',
-        ].join(' ')}
+    <>
+      <SkeletonText size={13} width={96} className="mx-4 mb-[7px] mt-[26px]" />
+      <Group>
+        {rows.map((row, index) => (
+          <React.Fragment key={index}>
+            <View className="flex-row items-center gap-3 px-4 py-[12px]">
+              <View className="min-w-0 flex-1">
+                <SkeletonText size={16.5} width={row.plate} />
+                <SkeletonText size={13.5} width={row.time} className="mt-[2px]" />
+              </View>
+              <View className="items-end">
+                <SkeletonText size={15.5} width={64} />
+                <SkeletonText size={13} width={44} className="mt-[2px]" />
+              </View>
+            </View>
+            {index < rows.length - 1 && <Separator />}
+          </React.Fragment>
+        ))}
+      </Group>
+    </>
+  );
+}
+
+/** Một lượt gửi trong danh sách: biển số và giờ vào–ra bên trái, phí và thời lượng bên phải. */
+function HistoryRow({
+  item,
+  last,
+  onPress,
+}: {
+  item: ParkingHistoryItem;
+  last: boolean;
+  onPress: () => void;
+}) {
+  const { t, language } = useTranslation();
+  const { ios } = useTheme();
+
+  const isActive = !item.checkOutAt;
+  const isDebt = isDebtItem(item);
+  const minutes = sessionMinutes(item);
+  const checkIn = formatTime(new Date(item.checkInAt), language);
+
+  const timeRange = item.checkOutAt
+    ? `${checkIn} – ${formatTime(new Date(item.checkOutAt), language)}`
+    : t('history.since', { time: checkIn });
+  const timeLine = `${relativeDay(new Date(item.checkInAt), language, t)}, ${timeRange}`;
+
+  const amount = isActive
+    ? t('history.status.active')
+    : item.isMonthlyPass
+      ? t('history.monthlyPass')
+      : item.fee === null
+        ? t('history.pendingFee')
+        : formatCurrency(item.fee, language);
+
+  const detail = isDebt
+    ? t('history.payment.debt')
+    : minutes === null
+      ? ''
+      : formatDuration(minutes, { hour: t('common.hour'), minute: t('common.minute') });
+
+  return (
+    <>
+      <PressableScale
+        onPress={onPress}
+        scaleTo={0.99}
+        dimTo={0.7}
+        className="active:bg-ios-ink/[0.05]"
       >
-        {time}
-      </Text>
-      {!!gate && (
-        <Text
-          numberOfLines={1}
-          className={[
-            'mt-[1px] text-[10.5px] font-medium',
-            isGlass ? 'text-white/40' : 'text-ios-tertiary',
-          ].join(' ')}
-        >
-          {gate}
-        </Text>
-      )}
+        <View className="flex-row items-center gap-3 px-4 py-[12px]">
+          <View className="min-w-0 flex-1">
+            <Text
+              numberOfLines={1}
+              className="text-[16.5px] font-semibold tracking-tight text-ios-label"
+            >
+              {item.plate}
+            </Text>
+            <Text numberOfLines={1} className="mt-[2px] text-[13.5px] text-ios-secondary">
+              {timeLine}
+            </Text>
+          </View>
+          <View className="items-end">
+            <Text
+              numberOfLines={1}
+              className={[
+                'text-[15.5px] font-semibold tracking-tight',
+                isDebt ? 'text-ios-red' : isActive ? 'text-ios-green' : 'text-ios-label',
+              ].join(' ')}
+            >
+              {amount}
+            </Text>
+            {!!detail && (
+              <Text
+                numberOfLines={1}
+                className={[
+                  'mt-[2px] text-[13px]',
+                  isDebt ? 'text-ios-red' : 'text-ios-secondary',
+                ].join(' ')}
+              >
+                {detail}
+              </Text>
+            )}
+          </View>
+          <ChevronRightIcon color={ios.tertiary} />
+        </View>
+      </PressableScale>
+      {!last && <Separator />}
+    </>
+  );
+}
+
+/** Nội dung bảng chi tiết một lượt gửi. */
+function HistoryDetail({ item }: { item: ParkingHistoryItem }) {
+  const { t, language } = useTranslation();
+
+  const isActive = !item.checkOutAt;
+  const isDebt = isDebtItem(item);
+  const minutes = sessionMinutes(item);
+  const paymentKey = paymentLabelKey(item);
+
+  const at = (iso: string) =>
+    t('history.detail.at', {
+      time: formatTime(new Date(iso), language),
+      date: formatShortDate(new Date(iso), language),
+    });
+
+  const fee = item.isMonthlyPass
+    ? t('history.monthlyPass')
+    : item.fee === null
+      ? t('history.pendingFee')
+      : formatCurrency(item.fee, language);
+
+  return (
+    <View className="gap-4">
+      <View className="flex-row items-center justify-between px-1">
+        <PlateTag plate={item.plate} size="lg" />
+        {isActive && <StatusPill label={t('home.session.parked')} />}
+      </View>
+
+      <Group>
+        <ListRow
+          title={t('history.checkIn')}
+          subtitle={item.gateIn}
+          value={at(item.checkInAt)}
+          showChevron={false}
+        />
+        <ListRow
+          title={t('history.checkOut')}
+          subtitle={item.gateOut}
+          value={item.checkOutAt ? at(item.checkOutAt) : t('history.stillParked')}
+          showChevron={false}
+        />
+        <ListRow
+          title={t('history.duration')}
+          value={
+            minutes === null
+              ? t('history.stillParked')
+              : formatDuration(minutes, { hour: t('common.hour'), minute: t('common.minute') })
+          }
+          showChevron={false}
+          last={!item.zone && !item.slot}
+        />
+        {!!item.zone && (
+          <ListRow
+            title={t('history.detail.zone')}
+            value={item.zone}
+            showChevron={false}
+            last={!item.slot}
+          />
+        )}
+        {!!item.slot && (
+          <ListRow title={t('history.detail.slot')} value={item.slot} showChevron={false} last />
+        )}
+      </Group>
+
+      <Group>
+        <ListRow
+          title={t('history.fee')}
+          rightSlot={
+            <Text
+              className={[
+                'text-[16px] font-semibold',
+                isDebt ? 'text-ios-red' : 'text-ios-label',
+              ].join(' ')}
+            >
+              {fee}
+            </Text>
+          }
+          showChevron={false}
+          last={!paymentKey}
+        />
+        {!!paymentKey && (
+          <ListRow
+            title={t('history.detail.payment')}
+            rightSlot={
+              <Text
+                className={['text-[16px]', isDebt ? 'text-ios-red' : 'text-ios-secondary'].join(
+                  ' '
+                )}
+              >
+                {t(paymentKey)}
+              </Text>
+            }
+            showChevron={false}
+            last
+          />
+        )}
+      </Group>
+    </View>
+  );
+}
+
+/** Mã VietQR SePay để trả khoản nợ phí gửi xe. */
+function DebtQrContent({ qr }: { qr: DebtQr }) {
+  const { t } = useTranslation();
+  const { ios } = useTheme();
+
+  return (
+    <View>
+      <View className="mb-3 flex-row items-center justify-center gap-2">
+        <ActivityIndicator size="small" color={ios.secondary} />
+        <Text className="text-[12.5px] text-ios-secondary">{t('history.debt.waiting')}</Text>
+      </View>
+      <PaymentQrPanel payment={qr} />
     </View>
   );
 }

@@ -11,7 +11,18 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.unipark.plus"
+      "bundleIdentifier": "com.unipark.plus",
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true,
+          "NSExceptionDomains": {
+            "unipark-plus.duckdns.org": {
+              "NSExceptionAllowsInsecureHTTPLoads": true,
+              "NSIncludesSubdomains": true
+            }
+          }
+        }
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -46,11 +57,20 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Cho phép UniPark+ truy cập thư viện ảnh để chọn ảnh biển số xe.",
-          "cameraPermission": "Cho phép UniPark+ dùng camera để chụp ảnh biển số xe."
+          "photosPermission": "Cho phép UniPark+ truy cập thư viện ảnh để chọn ảnh đại diện và ảnh biển số xe.",
+          "cameraPermission": "Cho phép UniPark+ dùng camera để chụp ảnh đại diện và ảnh biển số xe."
         }
       ],
-      "expo-notifications"
+      "expo-notifications",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Cho phép UniPark+ truy cập thư viện ảnh để chọn ảnh đại diện và ảnh biển số xe.",
+          "savePhotosPermission": "Cho phép UniPark+ lưu mã QR thanh toán vào thư viện ảnh để quét bằng app ngân hàng.",
+          "isAccessMediaLocationEnabled": false,
+          "granularPermissions": ["photo"]
+        }
+      ]
     ],
     "extra": {
       "eas": {

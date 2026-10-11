@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Text, View } from 'react-native';
-import { useTranslation } from '../../../core/config/i18n';
-import { IOS_COLORS, useTheme } from '../../../core/config/theme';
+import { View } from 'react-native';
+import { greetingKey, LANGUAGE_OPTIONS, useTranslation } from '../../../core/config/i18n';
+import { useDisplaySizes, useTheme } from '../../../core/config/theme';
 import type { RootStackScreenProps } from '../../../core/navigation/navigation.types';
 import { useAuthStore } from '../../../shared/store/auth.store';
 import { useLoadingStore } from '../../../shared/store/loading.store';
@@ -11,18 +11,21 @@ import { isValidEmail } from '../../../shared/utils/format.util';
 import {
   AuthFooterNote,
   AuthScaffold,
-  BoltIcon,
   Button,
   FieldGroup,
+  GlassSurface,
+  GlobeIcon,
+  Group,
+  GroupTitle,
+  ListRow,
   LockIcon,
-  LogoWordmark,
   MailIcon,
-  NfcIcon,
   OTP_LENGTH,
   PressableScale,
-  ShieldIcon,
+  Text,
   TextButton,
   TextField,
+  WarnIcon,
 } from '../../../shared/ui';
 import { OtpStep } from './components/OtpStep';
 import { ServerSettingsSheet } from './components/ServerSettingsSheet';
@@ -31,21 +34,17 @@ import { ServerSettingsSheet } from './components/ServerSettingsSheet';
 // Đăng nhập bằng email trường + mật khẩu.
 // Nếu Backend báo đây là thiết bị mới thì màn chuyển sang bước nhập OTP
 // ngay tại chỗ, không đẩy sang màn khác - người dùng không mất ngữ cảnh.
+//
+// Bố cục theo trang chủ (ảnh phong cảnh + nút kính) và Cài đặt (thẻ nhóm): ô nhập liệu và nút
+// Đăng nhập là phần chính; đăng ký và máy chủ là các dòng nhóm bên dưới như trong Cài đặt.
 // ============================================================
 
 type Step = 'credentials' | 'device-otp';
 
-/** Ba lời hứa ngắn của sản phẩm, thay cho danh sách các bước dài dòng cũ. */
-const HIGHLIGHTS = [
-  { key: 'nfc', Icon: NfcIcon },
-  { key: 'auto', Icon: BoltIcon },
-  { key: 'trust', Icon: ShieldIcon },
-] as const;
-
 export function LoginScreen({ navigation }: RootStackScreenProps<'Login'>) {
   const { t, language } = useTranslation();
-  const { palette, isGlass } = useTheme();
-  const { login, applySession, isSubmitting } = useAuthStore();
+  const { login, applySession, isSubmitting, serverUrl } = useAuthStore();
+  const { ios } = useTheme();
 
   const [step, setStep] = useState<Step>('credentials');
   const [email, setEmail] = useState('');
@@ -134,162 +133,143 @@ export function LoginScreen({ navigation }: RootStackScreenProps<'Login'>) {
     );
   }
 
-  const iconColor = isGlass ? palette.primaryLight : palette.primary;
-
   return (
     <>
       <AuthScaffold
         showLogo
-      heading={t('auth.login.heading')}
-      subtitle={t('auth.login.subtitle')}
-      hero={
-        <View className="mt-6 flex-row gap-2">
-          {HIGHLIGHTS.map(({ key, Icon }) => (
-            <View
-              key={key}
-              className={[
-                'min-h-[74px] flex-1 justify-between rounded-[16px] p-[11px]',
-                isGlass
-                  ? 'border-[0.5px] border-white/20 bg-white/[0.10]'
-                  : 'border border-black/[0.05] bg-ios-card',
-              ].join(' ')}
-            >
-              <Icon size={19} color={iconColor} strokeWidth={2} />
-              <Text
-                numberOfLines={2}
-                className={[
-                  'text-[11.5px] font-semibold leading-[14px]',
-                  isGlass ? 'text-white/75' : 'text-ios-label',
-                ].join(' ')}
-              >
-                {t(`auth.login.highlights.${key}`)}
-              </Text>
-            </View>
-          ))}
-        </View>
-      }
-      footer={
-        <>
-          <AuthFooterNote>{t('auth.login.terms')}</AuthFooterNote>
-          <PressableScale
-            onPress={() => setServerSheetOpen(true)}
-            scaleTo={0.95}
-            className="mt-3 items-center py-1"
+        eyebrow={t(greetingKey())}
+        heading={t('auth.login.heading')}
+        subtitle={t('auth.login.subtitle')}
+        headerRight={<LanguageSwitch />}
+        footer={<AuthFooterNote>{t('auth.login.terms')}</AuthFooterNote>}
+      >
+        <FieldGroup>
+          <TextField
+            embedded
+            label={t('auth.login.emailLabel')}
+            leftIcon={<MailIcon size={20} color={ios.secondary} />}
+            value={email}
+            onChangeText={(value) => {
+              setEmail(value);
+              setError('');
+            }}
+            placeholder={t('auth.login.emailPlaceholder')}
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="email-address"
+            textContentType="emailAddress"
+            isValid={isValidEmail(email)}
+          />
+          <TextField
+            embedded
+            label={t('auth.login.passwordLabel')}
+            leftIcon={<LockIcon size={20} color={ios.secondary} />}
+            value={password}
+            onChangeText={(value) => {
+              setPassword(value);
+              setError('');
+            }}
+            placeholder={t('auth.login.passwordPlaceholder')}
+            secureTextEntry={!showPassword}
+            autoCapitalize="none"
+            textContentType="password"
+            returnKeyType="go"
+            onSubmitEditing={handleLogin}
+            togglePassword
+            passwordVisible={showPassword}
+            onTogglePassword={() => setShowPassword((value) => !value)}
+          />
+        </FieldGroup>
+
+        {!!error && (
+          <View
+            accessibilityLiveRegion="polite"
+            className="mx-4 mt-3 flex-row items-start gap-2"
           >
-            <Text
-              className={[
-                'text-[11px] font-medium',
-                isGlass ? 'text-white/40' : 'text-ios-tertiary',
-              ].join(' ')}
-            >
-              {t('settings.system.serverUrl')}
+            <View className="mt-[1px]">
+              <WarnIcon size={16} color={ios.red} strokeWidth={2.2} />
+            </View>
+            <Text className="min-w-0 flex-1 text-[13.5px] leading-[19px] text-ios-red">
+              {error}
             </Text>
-          </PressableScale>
-        </>
-      }
-    >
-      <FieldGroup>
-        <TextField
-          embedded
-          label={t('auth.login.emailLabel')}
-          leftIcon={
-            <MailIcon
-              size={20}
-              color={isGlass ? 'rgba(255,255,255,0.6)' : IOS_COLORS.secondary}
-            />
-          }
-          value={email}
-          onChangeText={(value) => {
-            setEmail(value);
-            setError('');
-          }}
-          placeholder={t('auth.login.emailPlaceholder')}
-          autoCapitalize="none"
-          autoCorrect={false}
-          keyboardType="email-address"
-          textContentType="emailAddress"
-          isValid={isValidEmail(email)}
-        />
-        <TextField
-          embedded
-          label={t('auth.login.passwordLabel')}
-          leftIcon={
-            <LockIcon
-              size={20}
-              color={isGlass ? 'rgba(255,255,255,0.6)' : IOS_COLORS.secondary}
-            />
-          }
-          value={password}
-          onChangeText={(value) => {
-            setPassword(value);
-            setError('');
-          }}
-          placeholder={t('auth.login.passwordPlaceholder')}
-          secureTextEntry={!showPassword}
-          autoCapitalize="none"
-          textContentType="password"
-          returnKeyType="go"
-          onSubmitEditing={handleLogin}
-          togglePassword
-          passwordVisible={showPassword}
-          onTogglePassword={() => setShowPassword((value) => !value)}
-        />
-      </FieldGroup>
+          </View>
+        )}
 
-      {!!error && (
-        <Text className="ml-1 mt-3 text-[13px] font-medium text-ios-red">{error}</Text>
-      )}
+        <View className="mt-1 flex-row justify-end px-1">
+          <TextButton
+            title={t('auth.login.forgotPassword')}
+            onPress={() => navigation.navigate('ForgotPassword')}
+          />
+        </View>
 
-      <View className="mt-2 flex-row justify-end">
-        <TextButton
-          title={t('auth.login.forgotPassword')}
-          onPress={() => navigation.navigate('ForgotPassword')}
-        />
-      </View>
-
-      <Button
-        title={t('auth.login.submit')}
-        isLoading={isSubmitting}
-        disabled={!canSubmit}
-        onPress={handleLogin}
-        className="mt-2"
-      />
-
-      <View className="mt-6 flex-row items-center gap-3">
-        <View className={['h-[0.5px] flex-1', isGlass ? 'bg-white/20' : 'bg-black/15'].join(' ')} />
-        <Text
-          className={['text-[12.5px]', isGlass ? 'text-white/50' : 'text-ios-secondary'].join(' ')}
-        >
-          {t('common.or')}
-        </Text>
-        <View className={['h-[0.5px] flex-1', isGlass ? 'bg-white/20' : 'bg-black/15'].join(' ')} />
-      </View>
-
-      <View className="mt-5 items-center">
-        <Text
-          className={[
-            'mb-[10px] text-[13px]',
-            isGlass ? 'text-white/60' : 'text-ios-secondary',
-          ].join(' ')}
-        >
-          {t('auth.login.noAccount')}
-        </Text>
+        {/* Không làm mờ nút khi còn trống ô: bấm vào sẽ báo đúng ô cần nhập */}
         <Button
-          title={t('auth.login.registerNow')}
-          variant={isGlass ? 'secondary' : 'neutral'}
-          onPress={() => navigation.navigate('Register')}
+          title={t('auth.login.submit')}
+          isLoading={isSubmitting}
+          onPress={handleLogin}
+          className="mt-1"
         />
-      </View>
 
-      <View className="mt-8 items-center opacity-70">
-        <LogoWordmark size={26} tagline={t('common.tagline')} />
-      </View>
-    </AuthScaffold>
+        <GroupTitle>{t('auth.login.noAccount')}</GroupTitle>
+        <Group>
+          <ListRow
+            title={t('auth.login.createAccount')}
+            onPress={() => navigation.navigate('Register')}
+            last
+          />
+        </Group>
 
-    <ServerSettingsSheet
-      visible={serverSheetOpen}
-      onClose={() => setServerSheetOpen(false)}
-    />
+        <GroupTitle>{t('settings.sections.system')}</GroupTitle>
+        <Group>
+          {/* Tên máy chủ dài - để ở dòng phụ cho hiện đủ thay vì bị cắt ở cột giá trị */}
+          <ListRow
+            title={t('settings.system.serverUrl')}
+            subtitle={serverHost(serverUrl)}
+            onPress={() => setServerSheetOpen(true)}
+            last
+          />
+        </Group>
+      </AuthScaffold>
+
+      <ServerSettingsSheet
+        visible={serverSheetOpen}
+        onClose={() => setServerSheetOpen(false)}
+      />
     </>
   );
+}
+
+/** Nút kính đổi ngôn ngữ ngay trên ảnh - chọn được trước khi đăng nhập. */
+function LanguageSwitch() {
+  const { t, language, setLanguage } = useTranslation();
+  const { ios } = useTheme();
+  const { component } = useDisplaySizes();
+  const height = Math.round(40 * component);
+  const next = LANGUAGE_OPTIONS.find((option) => option.id !== language) ?? LANGUAGE_OPTIONS[0];
+
+  return (
+    <PressableScale
+      onPress={() => setLanguage(next.id)}
+      scaleTo={0.94}
+      accessibilityRole="button"
+      accessibilityLabel={t(next.labelKey)}
+      hitSlop={6}
+    >
+      <GlassSurface
+        radius={height / 2}
+        style={{ height }}
+        contentClassName="flex-row items-center gap-[6px] px-[14px]"
+      >
+        <GlobeIcon size={17} color={ios.label} strokeWidth={1.9} />
+        <Text className="text-[14px] font-semibold tracking-tight text-ios-label">
+          {language.toUpperCase()}
+        </Text>
+      </GlassSurface>
+    </PressableScale>
+  );
+}
+
+/** Chỉ hiện tên máy, bỏ http:// và dấu / cuối cho vừa một dòng. */
+function serverHost(url: string): string {
+  return url.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
 }

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from '../../../../core/config/i18n';
-import { useTheme } from '../../../../core/config/theme';
+import { DEFAULT_BACKEND_URL } from '../../../../shared/constants/api.constants';
 import { useAuthStore } from '../../../../shared/store/auth.store';
 import {
   Button,
@@ -9,13 +9,16 @@ import {
   ListRow,
   ServerIcon,
   Sheet,
+  Text,
+  TextButton,
   TextField,
   useMutedIconColor,
 } from '../../../../shared/ui';
 
 // ============================================================
-// Cấu hình dành cho lúc phát triển: địa chỉ Backend và chế độ bỏ qua
-// đăng nhập. Đặt trong bảng trượt để màn đăng nhập giữ được bố cục sạch.
+// Cấu hình dành cho lúc phát triển: địa chỉ Backend (mặc định là máy chủ chung
+// DEFAULT_BACKEND_URL) và chế độ bỏ qua đăng nhập. Đặt trong bảng trượt để màn đăng nhập
+// giữ được bố cục sạch.
 // ============================================================
 
 export function ServerSettingsSheet({
@@ -27,8 +30,8 @@ export function ServerSettingsSheet({
 }) {
   const { t } = useTranslation();
   const iconColor = useMutedIconColor();
-  const { isGlass } = useTheme();
-  const { serverUrl, updateServerUrl, isBypassMode, setBypassMode } = useAuthStore();
+  const { serverUrl, updateServerUrl, resetServerUrl, isBypassMode, setBypassMode } =
+    useAuthStore();
   const [draftUrl, setDraftUrl] = useState(serverUrl);
 
   useEffect(() => {
@@ -45,6 +48,11 @@ export function ServerSettingsSheet({
     onClose();
   };
 
+  const handleUseDefault = () => {
+    resetServerUrl();
+    setDraftUrl(DEFAULT_BACKEND_URL);
+  };
+
   return (
     <Sheet
       visible={visible}
@@ -58,11 +66,19 @@ export function ServerSettingsSheet({
         label={t('settings.system.serverUrl')}
         value={draftUrl}
         onChangeText={setDraftUrl}
-        placeholder="http://192.168.1.10:3000"
+        placeholder={DEFAULT_BACKEND_URL}
         autoCapitalize="none"
         autoCorrect={false}
         keyboardType="url"
       />
+
+      {serverUrl !== DEFAULT_BACKEND_URL && (
+        <TextButton
+          title={t('settings.system.useDefault')}
+          className="mt-1 self-start px-4"
+          onPress={handleUseDefault}
+        />
+      )}
 
       <View className="mt-4">
         <Group>
@@ -76,14 +92,8 @@ export function ServerSettingsSheet({
         </Group>
       </View>
 
-      <Text
-        numberOfLines={2}
-        className={[
-          'mt-3 px-1 text-[12px] leading-[17px]',
-          isGlass ? 'text-white/50' : 'text-ios-secondary',
-        ].join(' ')}
-      >
-        {serverUrl}
+      <Text numberOfLines={2} className="mt-3 px-4 text-[13px] leading-[18px] text-ios-secondary">
+        {t('settings.system.currentUrl', { url: serverUrl })}
       </Text>
     </Sheet>
   );

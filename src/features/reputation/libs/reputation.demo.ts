@@ -43,7 +43,8 @@ export const DEMO_REPUTATION_EVENTS: ReputationEntry[] = [
     diemTruocKhi: 97,
     diemSauKhi: 90,
     anhMinhChung: null,
-    ghiChu: null,
+    ghiChu:
+      'Camera khu B ghi nhận xe đỗ lấn sang ô B-14 bên cạnh hơn 20 phút trong giờ cao điểm, bảo vệ đã nhắc qua loa nhưng xe chưa được dời đi.',
     thoiGian: daysAgo(6),
   },
   {
@@ -54,7 +55,7 @@ export const DEMO_REPUTATION_EVENTS: ReputationEntry[] = [
     diemTruocKhi: 100,
     diemSauKhi: 97,
     anhMinhChung: null,
-    ghiChu: null,
+    ghiChu: 'Bánh trước vượt vạch kẻ ô A-12 khoảng 30 cm.',
     thoiGian: daysAgo(12),
   },
 ];

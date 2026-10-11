@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Alert, Image, Text, View } from 'react-native';
+import { ActivityIndicator, Image, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useTranslation } from '../../../../core/config/i18n';
 import { useTheme } from '../../../../core/config/theme';
@@ -7,7 +7,16 @@ import { vehicleService } from '../../../../shared/services/parking.service';
 import { getApiErrorMessage } from '../../../../shared/utils/api-error.util';
 import type { PlateRecognitionResult } from '../../../../shared/models/user.model';
 import { useLoadingStore } from '../../../../shared/store/loading.store';
-import { Button, CameraIcon, ImageIcon, OptionCard, TextButton } from '../../../../shared/ui';
+import {
+  Button,
+  CameraIcon,
+  ChevronRightIcon,
+  ImageIcon,
+  OptionCard,
+  showAlert,
+  Text,
+  TextButton,
+} from '../../../../shared/ui';
 import {
   DEFAULT_VEHICLE_VALUES,
   VehicleForm,
@@ -23,18 +32,9 @@ import {
 
 type ScanStep = 'pick' | 'recognizing' | 'confirm' | 'failed';
 
+/** Khung cố định cho icon đầu dòng của thẻ lựa chọn - không nền, chỉ giữ thẳng hàng. */
 export function MethodIcon({ children }: { children: React.ReactNode }) {
-  const { isGlass } = useTheme();
-  return (
-    <View
-      className={[
-        'h-[42px] w-[42px] items-center justify-center rounded-[14px]',
-        isGlass ? 'border-[0.5px] border-white/[0.22] bg-white/[0.12]' : 'bg-primary/10',
-      ].join(' ')}
-    >
-      {children}
-    </View>
-  );
+  return <View className="w-[30px] items-center">{children}</View>;
 }
 
 export function PlateScanFlow({
@@ -50,8 +50,8 @@ export function PlateScanFlow({
   saveError?: string;
 }) {
   const { t, language } = useTranslation();
-  const { palette, isGlass } = useTheme();
-  const iconColor = isGlass ? '#ffffff' : palette.primary;
+  const { palette, ios } = useTheme();
+  const iconColor = palette.primary;
 
   const [step, setStep] = useState<ScanStep>('pick');
   const [photo, setPhoto] = useState<ImagePicker.ImagePickerAsset | null>(null);
@@ -65,7 +65,7 @@ export function PlateScanFlow({
         ? await ImagePicker.requestCameraPermissionsAsync()
         : await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') {
-      Alert.alert(t('vehicles.scan.permissionDeniedTitle'), t('vehicles.scan.permissionDenied'));
+      showAlert(t('vehicles.scan.permissionDeniedTitle'), t('vehicles.scan.permissionDenied'));
       return false;
     }
     return true;
@@ -120,9 +120,7 @@ export function PlateScanFlow({
     return (
       <View className="items-center gap-3 py-10">
         <ActivityIndicator size="large" color={iconColor} />
-        <Text className={isGlass ? 'text-white/70' : 'text-ios-secondary'}>
-          {t('vehicles.scan.recognizing')}
-        </Text>
+        <Text className="text-[14px] text-ios-secondary">{t('vehicles.scan.recognizing')}</Text>
       </View>
     );
   }
@@ -133,11 +131,11 @@ export function PlateScanFlow({
         {result.annotatedImage && (
           <Image
             source={{ uri: result.annotatedImage }}
-            className="h-56 w-full rounded-2xl bg-black/5"
+            className="h-56 w-full rounded-[20px] bg-ios-fill"
             resizeMode="contain"
           />
         )}
-        <Text className={isGlass ? 'text-white/70' : 'text-ios-secondary'}>
+        <Text className="px-1 text-[14px] leading-[19px] text-ios-secondary">
           {t('vehicles.scan.confirmDesc')}
         </Text>
         <VehicleForm
@@ -164,7 +162,9 @@ export function PlateScanFlow({
   if (step === 'failed') {
     return (
       <View className="gap-4">
-        <Text className="text-ios-red">{error || t('vehicles.scan.failedTitle')}</Text>
+        <Text className="px-1 text-[14px] leading-[19px] text-ios-red">
+          {error || t('vehicles.scan.failedTitle')}
+        </Text>
         <Button title={t('vehicles.scan.retake')} onPress={handleRetake} />
         <TextButton
           title={t('vehicles.scan.manualEntry')}
@@ -181,7 +181,7 @@ export function PlateScanFlow({
         <>
           <Image
             source={{ uri: photo.uri }}
-            className="h-56 w-full rounded-2xl bg-black/5"
+            className="h-56 w-full rounded-[20px] bg-ios-fill"
             resizeMode="contain"
           />
           <Button title={t('vehicles.scan.submit')} onPress={handleSubmitPhoto} />
@@ -197,18 +197,20 @@ export function PlateScanFlow({
             title={t('vehicles.scan.takePhoto')}
             leading={
               <MethodIcon>
-                <CameraIcon size={19} color={iconColor} strokeWidth={2} />
+                <CameraIcon size={24} color={iconColor} strokeWidth={1.8} />
               </MethodIcon>
             }
+            trailing={<ChevronRightIcon color={ios.tertiary} />}
             onPress={handlePickFromCamera}
           />
           <OptionCard
             title={t('vehicles.scan.pickFromLibrary')}
             leading={
               <MethodIcon>
-                <ImageIcon size={19} color={iconColor} strokeWidth={2} />
+                <ImageIcon size={24} color={iconColor} strokeWidth={1.8} />
               </MethodIcon>
             }
+            trailing={<ChevronRightIcon color={ios.tertiary} />}
             onPress={handlePickFromLibrary}
           />
           <TextButton

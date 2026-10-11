@@ -68,7 +68,7 @@ export function isoToBirthDate(iso: string | null): string {
   return match ? `${match[3]}/${match[2]}/${match[1]}` : '';
 }
 
-/** 135 phút -> '2 giờ 15 phút' / '2 h 15 m' tuỳ ngôn ngữ. */
+/** 135 phút -> '2 giờ 15 phút', 120 phút -> '2 giờ' (bỏ phần "0 phút" thừa). */
 export function formatDuration(
   minutes: number,
   labels: { hour: string; minute: string }
@@ -77,6 +77,9 @@ export function formatDuration(
   const remaining = minutes % 60;
   if (hours === 0) {
     return `${remaining} ${labels.minute}`;
+  }
+  if (remaining === 0) {
+    return `${hours} ${labels.hour}`;
   }
   return `${hours} ${labels.hour} ${remaining} ${labels.minute}`;
 }

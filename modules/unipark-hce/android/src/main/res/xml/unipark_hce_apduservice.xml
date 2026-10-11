@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  category="other": không tranh vai ví thanh toán mặc định (Google Wallet) - AID riêng của UniPark+.
+  Không bắt buộc mở khoá màn hình: thẻ chỉ trả lời khi khách đang mở app và bấm "Bắt đầu chạm".
+-->
+<host-apdu-service xmlns:android="http://schemas.android.com/apk/res/android"
+  android:description="@string/unipark_hce_service_description"
+  android:requireDeviceUnlock="false">
+  <aid-group
+    android:category="other"
+    android:description="@string/unipark_hce_aid_description">
+    <aid-filter android:name="F0554E495041524B" />
+  </aid-group>
+</host-apdu-service>

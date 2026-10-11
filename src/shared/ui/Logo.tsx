@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import Svg, {
   Circle,
   Defs,
@@ -11,6 +11,7 @@ import Svg, {
   Stop,
 } from 'react-native-svg';
 import { useTheme } from '../../core/config/theme';
+import { Text } from './Text';
 
 // ============================================================
 // Logo UniPark+ vẽ bằng SVG nên tự đổi màu theo theme đang chọn.
@@ -64,39 +65,20 @@ export function LogoMark({ size = 76 }: { size?: number }) {
   );
 }
 
-export function LogoWordmark({
-  size = 36,
-  onDark,
-  tagline,
-}: {
-  size?: number;
-  onDark?: boolean;
-  tagline?: string;
-}) {
-  const { isGlass } = useTheme();
-  const dark = onDark ?? isGlass;
-
+export function LogoWordmark({ size = 36, tagline }: { size?: number; tagline?: string }) {
   return (
     <View className="flex-row items-center gap-[10px]">
       <LogoMark size={size} />
       <View className="justify-center">
         <Text
           style={{ fontSize: size * 0.5 }}
-          className={[
-            'font-extrabold tracking-tighter',
-            dark ? 'text-white' : 'text-ios-label',
-          ].join(' ')}
+          className="font-extrabold tracking-tighter text-ios-label"
         >
           UniPark
-          <Text className={dark ? 'text-primary-light' : 'text-primary'}>+</Text>
+          <Text className="text-primary">+</Text>
         </Text>
         {!!tagline && (
-          <Text
-            className={[
-              'text-[10px] font-semibold tracking-tight',
-              dark ? 'text-white/60' : 'text-ios-secondary',
-            ].join(' ')}
-          >
+          <Text className="text-[10px] font-semibold tracking-tight text-ios-secondary">
             {tagline}
           </Text>
         )}

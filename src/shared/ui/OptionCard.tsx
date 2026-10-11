@@ -1,12 +1,14 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { useTheme } from '../../core/config/theme';
 import { CheckIcon } from './icons';
 import { PressableScale } from './motion';
+import { SkeletonText } from './Skeleton';
+import { Text } from './Text';
 
 // ============================================================
 // Thẻ lựa chọn có trạng thái "đang chọn" – dùng cho danh sách tài
-// khoản khi quên mật khẩu, chọn phương thức thanh toán, chọn gói tháng.
+// khoản khi quên mật khẩu, chọn phương thức thanh toán, cách thêm xe.
 // ============================================================
 
 export function OptionCard({
@@ -19,6 +21,7 @@ export function OptionCard({
   onPress,
   className = '',
   disabled = false,
+  isLoading = false,
 }: {
   title: string;
   subtitle?: string;
@@ -29,8 +32,10 @@ export function OptionCard({
   onPress?: () => void;
   className?: string;
   disabled?: boolean;
+  /** Dòng phụ phụ thuộc dữ liệu đang tải (số dư…): giữ chỗ thay vì hiện số tạm. */
+  isLoading?: boolean;
 }) {
-  const { palette, isGlass } = useTheme();
+  const { palette } = useTheme();
 
   return (
     <PressableScale
@@ -38,14 +43,8 @@ export function OptionCard({
       disabled={disabled}
       scaleTo={0.98}
       className={[
-        'flex-row items-center gap-3 rounded-[18px] p-4',
-        isGlass
-          ? selected
-            ? 'border-2 border-white/70 bg-white/[0.18]'
-            : 'border-[0.5px] border-white/20 bg-white/[0.10]'
-          : selected
-            ? 'border-2 border-primary bg-primary/[0.05]'
-            : 'border border-black/[0.06] bg-ios-card',
+        'flex-row items-center gap-3 rounded-[22px] bg-ios-card p-4',
+        selected ? 'border-2 border-primary' : 'border-2 border-transparent',
         disabled ? 'opacity-45' : '',
         className,
       ].join(' ')}
@@ -55,31 +54,21 @@ export function OptionCard({
       <View className="min-w-0 flex-1">
         <Text
           numberOfLines={1}
-          className={[
-            'text-[16px] font-semibold tracking-tight',
-            isGlass ? 'text-white' : 'text-ios-label',
-          ].join(' ')}
+          className="text-[16.5px] font-semibold tracking-tight text-ios-label"
         >
           {title}
         </Text>
-        {!!subtitle && (
-          <Text
-            numberOfLines={1}
-            className={[
-              'mt-[2px] text-[13.5px]',
-              isGlass ? 'text-white/60' : 'text-ios-secondary',
-            ].join(' ')}
-          >
-            {subtitle}
-          </Text>
+        {isLoading ? (
+          <SkeletonText size={13.5} lineHeight={18} width="75%" className="mt-[2px]" />
+        ) : (
+          !!subtitle && (
+            <Text numberOfLines={2} className="mt-[2px] text-[13.5px] leading-[18px] text-ios-secondary">
+              {subtitle}
+            </Text>
+          )
         )}
         {!!caption && (
-          <Text
-            className={[
-              'mt-[6px] text-[12.5px] leading-[17px]',
-              isGlass ? 'text-white/50' : 'text-ios-secondary',
-            ].join(' ')}
-          >
+          <Text className="mt-[6px] text-[12.5px] leading-[17px] text-ios-secondary">
             {caption}
           </Text>
         )}
@@ -87,25 +76,11 @@ export function OptionCard({
 
       {trailing ??
         (selected ? (
-          <View
-            className={[
-              'h-[22px] w-[22px] items-center justify-center rounded-full',
-              isGlass ? 'bg-white' : 'bg-primary',
-            ].join(' ')}
-          >
-            <CheckIcon
-              size={13}
-              color={isGlass ? palette.glassDeep : palette.onPrimary}
-              strokeWidth={3}
-            />
+          <View className="h-[22px] w-[22px] items-center justify-center rounded-full bg-primary">
+            <CheckIcon size={13} color={palette.onPrimary} strokeWidth={3} />
           </View>
         ) : (
-          <View
-            className={[
-              'h-[22px] w-[22px] rounded-full border-[1.5px]',
-              isGlass ? 'border-white/35' : 'border-ios-quaternary',
-            ].join(' ')}
-          />
+          <View className="h-[22px] w-[22px] rounded-full border-[1.5px] border-ios-quaternary" />
         ))}
     </PressableScale>
   );
@@ -116,73 +91,47 @@ export function OfferCard({
   title,
   price,
   description,
-  icon,
   action,
-  highlighted = false,
+  tag,
+  isLoading = false,
 }: {
   title: string;
   price?: string;
   description: string;
-  icon?: React.ReactNode;
   action?: React.ReactNode;
-  highlighted?: boolean;
+  /** Nhãn nhỏ góc phải, vd "Phổ biến". */
+  tag?: string;
+  /** Tên và giá gói còn đang tải: giữ chỗ thay vì hiện tên/giá mặc định rồi mới đổi. */
+  isLoading?: boolean;
 }) {
-  const { isGlass } = useTheme();
-
   return (
-    <View
-      className={[
-        'rounded-[20px] p-4',
-        isGlass
-          ? highlighted
-            ? 'border-2 border-white/60 bg-white/[0.16]'
-            : 'border-[0.5px] border-white/20 bg-white/[0.10]'
-          : highlighted
-            ? 'border-2 border-primary bg-primary/[0.06]'
-            : 'bg-ios-card',
-      ].join(' ')}
-    >
-      <View className="flex-row items-center gap-[10px]">
-        {!!icon && (
-          <View
-            className={[
-              'h-[38px] w-[38px] items-center justify-center rounded-[12px]',
-              isGlass ? 'border-[0.5px] border-white/30 bg-white/20' : 'bg-primary',
-            ].join(' ')}
-          >
-            {icon}
-          </View>
-        )}
+    <View className="rounded-[24px] bg-ios-card p-4">
+      <View className="flex-row items-start gap-3">
         <View className="min-w-0 flex-1">
-          <Text
-            className={[
-              'text-[16px] font-semibold tracking-tight',
-              isGlass ? 'text-white' : 'text-ios-label',
-            ].join(' ')}
-          >
-            {title}
-          </Text>
-          {!!price && (
-            <Text
-              className={[
-                'mt-[1px] text-[14px] font-bold',
-                isGlass ? 'text-primary-light' : 'text-primary',
-              ].join(' ')}
-            >
-              {price}
-            </Text>
+          {isLoading ? (
+            <>
+              <SkeletonText size={17} width="65%" />
+              {!!price && <SkeletonText size={15} width="45%" className="mt-[2px]" />}
+            </>
+          ) : (
+            <>
+              <Text className="text-[17px] font-semibold tracking-tight text-ios-label">
+                {title}
+              </Text>
+              {!!price && (
+                <Text className="mt-[2px] text-[15px] font-semibold text-primary">{price}</Text>
+              )}
+            </>
           )}
         </View>
+        {!!tag && (
+          <View className="rounded-full bg-primary/[0.12] px-[9px] py-[3px]">
+            <Text className="text-[12px] font-semibold text-primary">{tag}</Text>
+          </View>
+        )}
       </View>
 
-      <Text
-        className={[
-          'mt-[10px] text-[13.5px] leading-[19px]',
-          isGlass ? 'text-white/60' : 'text-ios-secondary',
-        ].join(' ')}
-      >
-        {description}
-      </Text>
+      <Text className="mt-[8px] text-[14px] leading-[19px] text-ios-secondary">{description}</Text>
 
       {!!action && <View className="mt-[14px]">{action}</View>}
     </View>

@@ -1,7 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import { useTranslation } from '../../../../core/config/i18n';
-import { IOS_COLORS, useTheme } from '../../../../core/config/theme';
+import { useTheme } from '../../../../core/config/theme';
 import type { VehicleType } from '../../../../shared/models/user.model';
 import {
   BikeIcon,
@@ -48,10 +48,9 @@ export function VehicleForm({
   errors?: { plate?: string };
 }) {
   const { t } = useTranslation();
-  const { isGlass } = useTheme();
   const typeOptions = useVehicleTypeOptions();
 
-  const iconColor = isGlass ? 'rgba(255,255,255,0.6)' : IOS_COLORS.secondary;
+  const iconColor = useTheme().ios.secondary;
 
   return (
     <View>

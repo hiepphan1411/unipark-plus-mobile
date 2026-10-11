@@ -28,6 +28,8 @@ export function useReputation() {
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+  // Lần tải đầu chưa xong: màn giữ chỗ thay vì báo "chưa có nhật ký" rồi mới hiện danh sách
+  const [isLoading, setIsLoading] = useState(!isBypassMode);
 
   const load = useCallback(async () => {
     if (isBypassMode) {
@@ -54,6 +56,7 @@ export function useReputation() {
       setPage(1);
     }
     if (complaintsRes.status === 'fulfilled') setComplaints(complaintsRes.value.items);
+    setIsLoading(false);
   }, [isBypassMode, setReputationPoint]);
 
   // Không giữ socket cho SV/GV: vi phạm/kết quả khiếu nại đã có push, mở lại màn là thấy số mới
@@ -118,6 +121,7 @@ export function useReputation() {
     complaints,
     complaintByEventId,
     hasMore: events.length < total,
+    isLoading,
     isLoadingMore,
     reload: load,
     loadMore,

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import * as Notifications from 'expo-notifications';
 import { useAuthStore } from '../store/auth.store';
@@ -37,15 +38,19 @@ export function useRealtimeSync() {
       }
     }, refreshAll);
 
-    const pushSubscription = Notifications.addNotificationReceivedListener((received) => {
-      const type = received.request.content.data?.type;
-      if (typeof type === 'string' && SESSION_NOTIFICATION_TYPES.includes(type)) {
-        refreshAll();
-      }
-    });
+    // Web không có push FCM - chỉ dựa vào WebSocket.
+    const pushSubscription =
+      Platform.OS === 'web'
+        ? null
+        : Notifications.addNotificationReceivedListener((received) => {
+            const type = received.request.content.data?.type;
+            if (typeof type === 'string' && SESSION_NOTIFICATION_TYPES.includes(type)) {
+              refreshAll();
+            }
+          });
 
     return () => {
-      pushSubscription.remove();
+      pushSubscription?.remove();
       socket.disconnect();
     };
   }, [isAuthenticated, isBypassMode, queryClient, bumpSession]);

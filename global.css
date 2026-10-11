@@ -1,3 +1,34 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/*
+ * Giá trị mặc định của biến màu (theme Nature, chế độ sáng) cho phần dựng trước khi
+ * ThemeProvider mount (màn chờ đọc cài đặt). Sau đó ThemeProvider ghi đè bằng vars().
+ */
+:root {
+  --color-primary: 5 150 105;
+  --color-primary-dark: 4 120 87;
+  --color-primary-light: 127 240 196;
+  --color-on-primary: 255 255 255;
+  --color-glass-base: 6 43 33;
+  --color-glass-deep: 4 25 20;
+  --ios-bg: 242 242 247;
+  --ios-card: 255 255 255;
+  --ios-elevated: 255 255 255;
+  --ios-label: 0 0 0;
+  --ios-secondary: 142 142 147;
+  --ios-tertiary: 199 199 204;
+  --ios-quaternary: 209 209 214;
+  --ios-fill: 120 120 128;
+  --ios-separator: 60 60 67;
+  --ios-ink: 0 0 0;
+  --ios-red: 255 59 48;
+  --ios-orange: 255 149 0;
+  --ios-yellow: 255 204 0;
+  --ios-green: 52 199 89;
+  --ios-blue: 0 122 255;
+  --ios-indigo: 88 86 214;
+  --ios-purple: 175 82 222;
+  --ios-gray: 142 142 147;
+}

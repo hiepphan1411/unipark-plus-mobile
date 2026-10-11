@@ -1,0 +1,23 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+  <uses-permission android:name="android.permission.NFC" />
+  <!-- Không bắt buộc: máy không có HCE vẫn cài được app, chỉ ẩn mục chạm điện thoại -->
+  <uses-feature
+    android:name="android.hardware.nfc.hce"
+    android:required="false" />
+
+  <application>
+    <!-- Thẻ UniPark+ giả lập: đầu đọc RFID ở cổng gọi tới qua AID F0554E495041524B -->
+    <service
+      android:name="expo.modules.uniparkhce.UniparkHceService"
+      android:exported="true"
+      android:permission="android.permission.BIND_NFC_SERVICE">
+      <intent-filter>
+        <action android:name="android.nfc.cardemulation.action.HOST_APDU_SERVICE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.nfc.cardemulation.host_apdu_service"
+        android:resource="@xml/unipark_hce_apduservice" />
+    </service>
+  </application>
+</manifest>

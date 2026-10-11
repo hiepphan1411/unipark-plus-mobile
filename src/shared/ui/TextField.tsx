@@ -1,19 +1,17 @@
-import React, { forwardRef, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react';
+import { Pressable, TextInput, View } from 'react-native';
 import type { TextInputProps } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { IOS_COLORS, useTheme } from '../../core/config/theme';
-import { BlurView } from './blur';
+import { useDisplaySizes, useTheme } from '../../core/config/theme';
 import { CheckCircleIcon, EyeIcon, EyeOffIcon } from './icons';
+import { useKeyboardAwareField } from './keyboard';
 import { PressableScale } from './motion';
+import { Text } from './Text';
 
 // ============================================================
 // Ô nhập liệu kiểu iOS: thẻ bo góc, nhãn nhỏ phía trên, icon trái,
-// dấu hợp lệ / nút hiện mật khẩu ở bên phải.
-//
-// Ở Liquid Glass thẻ đổi sang mặt kính mờ trên nền tối; ô đang gõ sáng lên
-// một chút để biết con trỏ đang ở đâu.
+// dấu hợp lệ / nút hiện mật khẩu ở bên phải. Ô đứng riêng có viền màu nhấn nhạt khi đang nhập.
 // Nhiều field liền nhau thì bọc trong <FieldGroup> để dùng chung 1 thẻ.
+// Ô nằm trong KeyboardAwareScrollView tự được cuộn lên trên bàn phím khi chạm vào.
 // ============================================================
 
 export interface TextFieldProps extends Omit<TextInputProps, 'className'> {
@@ -48,24 +46,28 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
   },
   ref
 ) {
-  const { isGlass } = useTheme();
+  const { ios, isDark, palette } = useTheme();
+  const { body, component } = useDisplaySizes();
+  const keyboardScroll = useKeyboardAwareField();
+  const inputRef = useRef<TextInput>(null);
   const [focused, setFocused] = useState(false);
+
+  useImperativeHandle(ref, () => inputRef.current as TextInput);
 
   return (
     <View>
       <View
+        style={{ paddingVertical: Math.round(12 * component) }}
         className={[
-          'flex-row items-center gap-3 px-4 py-[13px]',
+          'flex-row items-center gap-3 px-4',
           embedded
             ? focused
-              ? isGlass
-                ? 'bg-white/[0.08]'
-                : 'bg-primary/[0.03]'
+              ? 'bg-ios-ink/[0.03]'
               : ''
-            : isGlass
-              ? 'overflow-hidden rounded-[16px] border-[0.5px] border-white/25 bg-white/[0.12]'
-              : 'overflow-hidden rounded-[16px] bg-ios-card',
-          error ? 'border border-ios-red' : '',
+            : [
+                'overflow-hidden rounded-[20px] border bg-ios-card',
+                error ? 'border-ios-red' : focused ? 'border-primary/40' : 'border-transparent',
+              ].join(' '),
           className,
         ]
           .filter(Boolean)
@@ -74,54 +76,49 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
         {leftIcon}
         <View className="min-w-0 flex-1">
           {!!label && (
-            <Text
-              className={[
-                'text-[11.5px] font-semibold tracking-tight',
-                isGlass ? 'text-white/55' : 'text-ios-secondary',
-              ].join(' ')}
-            >
-              {label}
-            </Text>
+            <Text className="text-[12px] font-medium text-ios-secondary">{label}</Text>
           )}
           <TextInput
-            ref={ref}
-            placeholderTextColor={isGlass ? 'rgba(255,255,255,0.35)' : IOS_COLORS.tertiary}
-            selectionColor={isGlass ? '#ffffff' : undefined}
+            ref={inputRef}
+            placeholderTextColor={ios.tertiary}
+            selectionColor={palette.primary}
+            keyboardAppearance={isDark ? 'dark' : 'light'}
             onFocus={(event) => {
               setFocused(true);
+              keyboardScroll?.onFieldFocus(inputRef.current);
               onFocus?.(event);
             }}
             onBlur={(event) => {
               setFocused(false);
               onBlur?.(event);
             }}
-            className={[
-              'mt-[2px] p-0 text-[16px] font-medium',
-              isGlass ? 'text-white' : 'text-ios-label',
-            ].join(' ')}
+            className="mt-[2px] p-0 text-ios-label"
             {...inputProps}
+            // Cỡ chữ đặt qua style để nhân theo "Cỡ hiển thị" (TextInput không đi qua Text chung).
+            style={[{ fontSize: 16.5 * body }, inputProps.style]}
           />
         </View>
         {togglePassword ? (
           <Pressable onPress={onTogglePassword} hitSlop={10} className="active:opacity-60">
             {passwordVisible ? (
-              <EyeOffIcon
-                size={19}
-                color={isGlass ? 'rgba(255,255,255,0.6)' : IOS_COLORS.secondary}
-              />
+              <EyeOffIcon size={20} color={ios.secondary} />
             ) : (
-              <EyeIcon
-                size={19}
-                color={isGlass ? 'rgba(255,255,255,0.6)' : IOS_COLORS.secondary}
-              />
+              <EyeIcon size={20} color={ios.secondary} />
             )}
           </Pressable>
         ) : (
-          isValid && <CheckCircleIcon size={18} color={IOS_COLORS.green} />
+          isValid && <CheckCircleIcon size={18} color={ios.green} />
         )}
       </View>
       {!!error && (
-        <Text className="ml-1 mt-[6px] text-[12.5px] font-medium text-ios-red">{error}</Text>
+        <Text
+          className={[
+            'mt-[6px] text-[13px] text-ios-red',
+            embedded ? 'mb-2 ml-[52px]' : 'ml-4',
+          ].join(' ')}
+        >
+          {error}
+        </Text>
       )}
     </View>
   );
@@ -135,48 +132,16 @@ export function FieldGroup({
   children: React.ReactNode;
   className?: string;
 }) {
-  const { isGlass } = useTheme();
   const items = React.Children.toArray(children).filter(Boolean);
 
-  const rows = items.map((child, index) => (
-    <View key={index}>
-      {child}
-      {index < items.length - 1 && (
-        <View
-          className={[
-            'ml-[52px] h-[0.5px]',
-            isGlass ? 'bg-white/15' : 'bg-ios-separator',
-          ].join(' ')}
-        />
-      )}
-    </View>
-  ));
-
-  if (!isGlass) {
-    return (
-      <View className={['overflow-hidden rounded-[16px] bg-ios-card', className].join(' ')}>
-        {rows}
-      </View>
-    );
-  }
-
   return (
-    <View
-      className={[
-        'overflow-hidden rounded-[20px] border-[0.5px] border-white/25',
-        className,
-      ].join(' ')}
-    >
-      <BlurView intensity={26} tint="light" className="w-full">
-        <LinearGradient
-          colors={['rgba(255,255,255,0.20)', 'rgba(255,255,255,0.07)']}
-          start={{ x: 0.1, y: 0 }}
-          end={{ x: 0.9, y: 1 }}
-        >
-          <View pointerEvents="none" className="absolute left-0 right-0 top-0 h-[1px] bg-white/45" />
-          {rows}
-        </LinearGradient>
-      </BlurView>
+    <View className={['overflow-hidden rounded-[22px] bg-ios-card', className].join(' ')}>
+      {items.map((child, index) => (
+        <View key={index}>
+          {child}
+          {index < items.length - 1 && <View className="ml-[52px] h-[0.5px] bg-ios-separator" />}
+        </View>
+      ))}
     </View>
   );
 }
@@ -195,19 +160,12 @@ export function ChipGroup<T extends string>({
   label?: string;
   error?: string;
 }) {
-  const { isGlass } = useTheme();
+  const { component } = useDisplaySizes();
 
   return (
     <View>
       {!!label && (
-        <Text
-          className={[
-            'mb-[7px] ml-1 text-[11.5px] font-semibold tracking-tight',
-            isGlass ? 'text-white/55' : 'text-ios-secondary',
-          ].join(' ')}
-        >
-          {label}
-        </Text>
+        <Text className="mb-[7px] ml-4 text-[13px] font-medium text-ios-secondary">{label}</Text>
       )}
       <View className="flex-row gap-2">
         {options.map((option) => {
@@ -218,28 +176,17 @@ export function ChipGroup<T extends string>({
               grow
               scaleTo={0.95}
               onPress={() => onChange(option.value)}
+              contentStyle={{ height: Math.round(44 * component) }}
               className={[
-                'h-11 items-center justify-center rounded-[13px]',
-                active
-                  ? isGlass
-                    ? 'border-[0.5px] border-white/50 bg-white'
-                    : 'bg-primary'
-                  : isGlass
-                    ? 'border-[0.5px] border-white/20 bg-white/10'
-                    : 'bg-ios-card',
+                'items-center justify-center rounded-full px-2',
+                active ? 'bg-primary' : 'bg-ios-card',
               ].join(' ')}
             >
               <Text
                 numberOfLines={1}
                 className={[
                   'text-[14.5px] font-semibold tracking-tight',
-                  active
-                    ? isGlass
-                      ? 'text-glass-deep'
-                      : 'text-on-primary'
-                    : isGlass
-                      ? 'text-white/80'
-                      : 'text-ios-label',
+                  active ? 'text-on-primary' : 'text-ios-label',
                 ].join(' ')}
               >
                 {option.label}
@@ -248,9 +195,7 @@ export function ChipGroup<T extends string>({
           );
         })}
       </View>
-      {!!error && (
-        <Text className="ml-1 mt-[6px] text-[12.5px] font-medium text-ios-red">{error}</Text>
-      )}
+      {!!error && <Text className="ml-4 mt-[6px] text-[13px] text-ios-red">{error}</Text>}
     </View>
   );
 }

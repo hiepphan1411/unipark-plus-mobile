@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from '../../../core/config/i18n';
 import type { RootStackScreenProps } from '../../../core/navigation/navigation.types';
 import { authService } from '../../../shared/services/auth.service';
@@ -15,9 +15,10 @@ import {
   EmptyState,
   LockIcon,
   MailIcon,
-  OTP_LENGTH,
   OptionCard,
+  OTP_LENGTH,
   SearchIcon,
+  Text,
   TextButton,
   TextField,
   useMutedIconColor,
@@ -242,7 +243,7 @@ export function ForgotPasswordScreen({
             </View>
 
             {!!error && (
-              <Text className="ml-1 mt-3 text-[13px] font-medium text-ios-red">
+              <Text className="mx-4 mt-3 text-[13px] text-ios-red">
                 {error}
               </Text>
             )}
@@ -329,7 +330,7 @@ export function ForgotPasswordScreen({
 
       {!!error && (
         <View className="mt-3">
-          <Text className="ml-1 text-[13px] font-medium text-ios-red">{error}</Text>
+          <Text className="mx-4 text-[13px] text-ios-red">{error}</Text>
           <TextButton
             title={t('auth.otp.heading')}
             tone="muted"

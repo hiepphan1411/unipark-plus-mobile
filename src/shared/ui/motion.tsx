@@ -62,6 +62,11 @@ export interface PressableScaleProps extends Omit<PressableProps, 'style'> {
   /** Độ mờ đi lúc nhấn giữ. */
   dimTo?: number;
   style?: ViewStyle;
+  /**
+   * Style của lớp Pressable bên trong - nơi mang nền/viền của nút. Chiều cao tính theo
+   * "Cỡ hiển thị" phải đặt ở đây, đặt ở `style` (lớp ngoài) thì nền nút không giãn theo.
+   */
+  contentStyle?: ViewStyle;
   /** true khi phần tử nằm trong hàng flex và cần tự giãn. */
   grow?: boolean;
 }
@@ -76,6 +81,7 @@ export function PressableScale({
   scaleTo = 0.97,
   dimTo = 0.9,
   style,
+  contentStyle,
   grow = false,
   disabled,
   ...pressableProps
@@ -99,7 +105,10 @@ export function PressableScale({
         }}
         // grow đặt flex ở lớp bao ngoài, nên lớp trong cũng phải giãn theo,
         // nếu không thẻ sẽ thấp hơn hàng khi các ô cạnh nhau lệch chiều cao.
-        className={[grow ? 'flex-1' : '', className].filter(Boolean).join(' ')}
+        // Dùng flexGrow chứ không dùng flex-1: flex-1 đặt flexBasis 0 làm chiều cao cố định
+        // (h-10…) của nút bị bỏ qua và nút co lại bằng đúng dòng chữ.
+        className={[grow ? 'grow' : '', className].filter(Boolean).join(' ')}
+        style={contentStyle}
         {...pressableProps}
       >
         {children}

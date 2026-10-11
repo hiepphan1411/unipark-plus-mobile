@@ -17,6 +17,10 @@ export type RootStackParamList = {
   ForgotPassword: undefined;
   MainTabs: NavigatorScreenParams<MainTabParamList> | undefined;
   Settings: undefined;
+  /** Ảnh nền đầu trang chủ và kiểu thẻ tổng quan. */
+  HomeCustomize: undefined;
+  /** Cỡ chữ tiêu đề, chữ nội dung và độ cao thành phần. */
+  DisplaySize: undefined;
   NfcGate: undefined;
   Checkout: { packageId: string };
   ChangePassword: undefined;

@@ -1,6 +1,7 @@
+import type { HomeData } from '../libs/use-home-data';
+
 // ============================================================
-// Các hành động trang chủ, khai báo chung để bản HIG và bản Liquid Glass
-// nhận cùng một bộ callback - đổi phong cách không đổi hành vi.
+// Hành động và dữ liệu của trang chủ: HomeScreen dựng, HomeView chỉ hiển thị.
 // ============================================================
 
 export interface HomeActions {
@@ -9,8 +10,8 @@ export interface HomeActions {
   onBuyPackage: () => void;
   onOpenSession: () => void;
   onOpenZones: () => void;
-  /** Mở màn chạm NFC tại cổng (thay cho mã QR trước đây). */
-  onOpenNfc: () => void;
+  /** Mở màn chạm NFC tại cổng. Không có = máy không có NFC, ẩn mọi lối vào chạm NFC. */
+  onOpenNfc?: () => void;
   onOpenRfid: () => void;
   onFindCar: () => void;
   onOpenReputation: () => void;
@@ -18,15 +19,18 @@ export interface HomeActions {
   onOpenProfile: () => void;
   onOpenSettings: () => void;
   onOpenNotifications: () => void;
+  /** Mở "Tuỳ chỉnh trang chủ" (ảnh nền, kiểu thẻ tổng quan). */
+  onCustomize: () => void;
 }
 
-/** Phần dữ liệu chung mà cả hai bản trang chủ đều nhận. */
+/** Dữ liệu HomeView nhận từ HomeScreen. */
 export interface HomeViewProps {
+  data: HomeData;
   actions: HomeActions;
   isRefreshing: boolean;
   onRefresh: () => void;
-  userName: string;
-  roleLabel: string;
+  /** Họ tên đầy đủ - hiện lớn ở lời chào đầu trang. null = hồ sơ đang tải, hiện khung giữ chỗ. */
+  userName: string | null;
   /** Số thông báo chưa đọc, hiện trên nút chuông. */
   unreadCount: number;
 }

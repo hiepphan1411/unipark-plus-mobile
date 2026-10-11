@@ -1,25 +1,34 @@
 import React, { useRef } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import type { GestureResponderEvent, PressableProps } from 'react-native';
-import { useTheme } from '../../core/config/theme';
+import { useDisplaySizes, useTheme } from '../../core/config/theme';
+import type { IosColors } from '../../core/config/theme';
 import { useLoadingStore } from '../store/loading.store';
 import { PressableScale } from './motion';
+import { Text } from './Text';
 
 // ============================================================
 // Nút bấm dùng chung cho toàn app.
 //
-// Variant mô tả *vai trò* chứ không mô tả màu: cùng một `variant="primary"`
-// sẽ ra nút đặc màu nhấn ở HIG và nút trắng nổi trên nền tối ở Liquid Glass.
-// Nhờ vậy màn hình không phải rẽ nhánh theo phong cách.
+// Variant mô tả *vai trò* chứ không mô tả màu. Hình viên thuốc bo tròn hẳn như iOS 26;
+// màu nền/chữ đi theo token nên chạy đúng ở cả chế độ sáng lẫn tối.
 // ============================================================
 
+/**
+ * Bốn variant cuối chỉ dùng trong FeatureCard (lấy qua `useFeatureCardTheme()`, không tự chọn):
+ * `contrast`/`translucent` trên nền màu nhấn, `onDark` trên nền tối (Cực quang, Titan),
+ * `ink`/`onLight` trên nền sáng cố định (Xà cừ).
+ */
 export type ButtonVariant =
   | 'primary'
   | 'secondary'
   | 'neutral'
   | 'destructive'
-  | 'glass'
-  | 'glass-solid';
+  | 'contrast'
+  | 'translucent'
+  | 'onDark'
+  | 'ink'
+  | 'onLight';
 
 export type ButtonSize = 'lg' | 'md' | 'sm';
 
@@ -35,84 +44,86 @@ export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> 
 }
 
 const SIZE_CLASS: Record<ButtonSize, string> = {
-  lg: 'h-[52px] rounded-[16px] px-5',
-  md: 'h-11 rounded-[13px] px-4',
-  sm: 'h-9 rounded-[11px] px-3',
+  lg: 'px-5',
+  md: 'px-4',
+  sm: 'px-[14px]',
 };
+
+/** Chiều cao ở cỡ hiển thị "Vừa" - nhân theo hệ số thành phần trong Cài đặt. */
+const BUTTON_HEIGHT: Record<ButtonSize, number> = { lg: 52, md: 44, sm: 34 };
 
 const TEXT_SIZE_CLASS: Record<ButtonSize, string> = {
   lg: 'text-[17px]',
-  md: 'text-[14.5px]',
-  sm: 'text-[13px]',
+  md: 'text-[15px]',
+  sm: 'text-[14px]',
 };
 
-const LIGHT_CONTAINER: Record<ButtonVariant, string> = {
+const CONTAINER_CLASS: Record<ButtonVariant, string> = {
   primary: 'bg-primary',
-  secondary: 'bg-primary/10',
-  neutral: 'border border-black/[0.08] bg-white',
+  secondary: 'bg-primary/[0.12]',
+  neutral: 'bg-ios-fill',
   destructive: 'bg-ios-red',
-  glass: 'border-[0.5px] border-white/35 bg-white/[0.16]',
-  'glass-solid': 'bg-white',
+  contrast: 'bg-on-primary',
+  translucent: 'bg-on-primary/[0.18]',
+  onDark: 'bg-white/[0.16]',
+  ink: 'bg-black/85',
+  onLight: 'bg-black/[0.07]',
 };
 
-const DARK_CONTAINER: Record<ButtonVariant, string> = {
-  primary: 'bg-white',
-  secondary: 'border-[0.5px] border-white/35 bg-white/[0.16]',
-  neutral: 'border-[0.5px] border-white/25 bg-white/[0.10]',
-  destructive: 'bg-ios-red',
-  glass: 'border-[0.5px] border-white/35 bg-white/[0.16]',
-  'glass-solid': 'bg-white',
-};
-
-const LIGHT_TEXT: Record<ButtonVariant, string> = {
+const TEXT_CLASS: Record<ButtonVariant, string> = {
   primary: 'text-on-primary',
   secondary: 'text-primary',
   neutral: 'text-ios-label',
   destructive: 'text-white',
-  glass: 'text-white',
-  'glass-solid': 'text-glass-deep',
+  // primary-dark: nền thẻ là màu nhấn nên chữ trên nút trắng cần tông đậm hơn mới đủ tương phản.
+  contrast: 'text-primary-dark',
+  translucent: 'text-on-primary',
+  onDark: 'text-white',
+  ink: 'text-white',
+  onLight: 'text-black/80',
 };
 
-const DARK_TEXT: Record<ButtonVariant, string> = {
-  primary: 'text-glass-deep',
-  secondary: 'text-white',
-  neutral: 'text-white',
-  destructive: 'text-white',
-  glass: 'text-white',
-  'glass-solid': 'text-glass-deep',
-};
+/**
+ * Nút đặc thường bị khoá thì đổi sang nền xám trung tính + chữ xám như iOS, thay vì làm mờ cả
+ * khối (màu nhấn mờ 40% ra xanh bạc / xanh đục, trông như lỗi). Các variant trong FeatureCard
+ * nằm trên nền màu nên vẫn làm mờ.
+ */
+const MUTED_WHEN_DISABLED: ReadonlySet<ButtonVariant> = new Set<ButtonVariant>([
+  'primary',
+  'secondary',
+  'neutral',
+  'destructive',
+]);
 
-/** Màu của spinner/icon mặc định theo từng variant và phong cách đang bật. */
+/** Class nền + chữ của một variant - cho ảnh xem trước dựng nút thu nhỏ đúng màu nút thật. */
+export function buttonVariantClasses(variant: ButtonVariant): { container: string; text: string } {
+  return { container: CONTAINER_CLASS[variant], text: TEXT_CLASS[variant] };
+}
+
+/** Màu của spinner/icon mặc định theo từng variant. */
 export function buttonForegroundColor(
   variant: ButtonVariant,
-  palette: { primary: string; primaryLight: string; onPrimary: string; glassDeep: string },
-  isGlass = false
+  palette: { primary: string; primaryDark: string; onPrimary: string },
+  ios: Pick<IosColors, 'label'>
 ): string {
-  if (isGlass) {
-    switch (variant) {
-      case 'primary':
-      case 'glass-solid':
-        return palette.glassDeep;
-      case 'destructive':
-        return '#ffffff';
-      default:
-        return '#ffffff';
-    }
-  }
-
   switch (variant) {
     case 'primary':
       return palette.onPrimary;
     case 'secondary':
       return palette.primary;
     case 'neutral':
-      return '#000000';
+      return ios.label;
     case 'destructive':
       return '#ffffff';
-    case 'glass':
+    case 'contrast':
+      return palette.primaryDark;
+    case 'translucent':
+      return palette.onPrimary;
+    case 'onDark':
+    case 'ink':
       return '#ffffff';
-    case 'glass-solid':
-      return palette.glassDeep;
+    case 'onLight':
+      return 'rgba(0,0,0,0.8)';
   }
 }
 
@@ -129,13 +140,13 @@ export function Button({
   onPress,
   ...pressableProps
 }: ButtonProps) {
-  const { palette, isGlass } = useTheme();
+  const { palette, ios } = useTheme();
+  const { component } = useDisplaySizes();
   const isGlobalLoading = useLoadingStore((s) => s.isLoading);
   const isDisabled = disabled || isLoading || isGlobalLoading;
+  // Đang tải thì giữ màu và hiện vòng xoay; chỉ nút bị khoá thật mới chuyển sang xám
+  const isMuted = !!disabled && !isLoading && MUTED_WHEN_DISABLED.has(variant);
   const lastPressRef = useRef(0);
-
-  const containerClass = isGlass ? DARK_CONTAINER[variant] : LIGHT_CONTAINER[variant];
-  const textClass = isGlass ? DARK_TEXT[variant] : LIGHT_TEXT[variant];
 
   const handlePress = (e: GestureResponderEvent) => {
     const now = Date.now();
@@ -151,13 +162,15 @@ export function Button({
       accessibilityRole="button"
       disabled={isDisabled}
       scaleTo={0.97}
-      dimTo={0.88}
+      dimTo={0.85}
       style={fullWidth ? { width: '100%' } : undefined}
+      contentStyle={{ height: Math.round(BUTTON_HEIGHT[size] * component) }}
       className={[
         'flex-row items-center justify-center gap-2',
+        'rounded-full',
         SIZE_CLASS[size],
-        containerClass,
-        isDisabled ? 'opacity-40' : '',
+        isMuted ? 'bg-ios-fill' : CONTAINER_CLASS[variant],
+        isDisabled && !isMuted && !isLoading ? 'opacity-40' : '',
         className,
       ]
         .filter(Boolean)
@@ -166,7 +179,7 @@ export function Button({
       {...pressableProps}
     >
       {isLoading ? (
-        <ActivityIndicator color={buttonForegroundColor(variant, palette, isGlass)} />
+        <ActivityIndicator color={buttonForegroundColor(variant, palette, ios)} />
       ) : (
         <>
           {leftIcon}
@@ -175,7 +188,7 @@ export function Button({
             className={[
               'font-semibold tracking-tight',
               TEXT_SIZE_CLASS[size],
-              textClass,
+              isMuted ? 'text-ios-tertiary' : TEXT_CLASS[variant],
             ].join(' ')}
           >
             {title}
@@ -196,24 +209,15 @@ export function TextButton({
   onPress,
   ...pressableProps
 }: Omit<ButtonProps, 'variant' | 'size' | 'isLoading' | 'fullWidth'> & {
-  tone?: 'primary' | 'muted' | 'danger' | 'onGlass';
+  tone?: 'primary' | 'muted' | 'danger';
   disabled?: boolean;
 }) {
-  const { isGlass } = useTheme();
   const isGlobalLoading = useLoadingStore((s) => s.isLoading);
   const isDisabled = disabled || isGlobalLoading;
   const lastPressRef = useRef(0);
 
   const toneClass =
-    tone === 'muted'
-      ? isGlass
-        ? 'text-white/60'
-        : 'text-ios-secondary'
-      : tone === 'danger'
-        ? 'text-ios-red'
-        : tone === 'onGlass' || isGlass
-          ? 'text-primary-light'
-          : 'text-primary';
+    tone === 'muted' ? 'text-ios-secondary' : tone === 'danger' ? 'text-ios-red' : 'text-primary';
 
   const handlePress = (e: GestureResponderEvent) => {
     const now = Date.now();
@@ -242,4 +246,3 @@ export function TextButton({
     </PressableScale>
   );
 }
-

@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from '../../../../core/config/i18n';
 import {
   AuthScaffold,
   Button,
   LockIcon,
+  Text,
   TextField,
   useMutedIconColor,
 } from '../../../../shared/ui';
@@ -70,7 +71,7 @@ export function RegisterPasswordStep({
       </View>
 
       {!!error && (
-        <Text className="ml-1 mt-3 text-[13px] font-medium text-ios-red">{error}</Text>
+        <Text className="mx-4 mt-3 text-[13px] text-ios-red">{error}</Text>
       )}
 
       <Button

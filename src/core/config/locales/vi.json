@@ -10,6 +10,7 @@
     "skip": "Bỏ qua",
     "close": "Đóng",
     "confirm": "Xác nhận",
+    "ok": "OK",
     "retry": "Thử lại",
     "loading": "Đang tải…",
     "error": "Lỗi",
@@ -63,8 +64,8 @@
   },
   "auth": {
     "login": {
-      "heading": "Chào mừng\ntrở lại",
-      "subtitle": "Đăng nhập bằng email trường để quản lý phương tiện, ví điện tử và sổ uy tín của bạn.",
+      "heading": "Chào mừng trở lại",
+      "subtitle": "Đăng nhập bằng email trường để tiếp tục.",
       "emailLabel": "Email trường",
       "emailPlaceholder": "an.nguyen@student.iuh.edu.vn",
       "passwordLabel": "Mật khẩu",
@@ -73,11 +74,7 @@
       "forgotPassword": "Quên mật khẩu?",
       "noAccount": "Chưa có tài khoản?",
       "registerNow": "Đăng ký ngay",
-      "highlights": {
-        "nfc": "Chạm NFC qua cổng",
-        "auto": "Trừ phí tự động",
-        "trust": "Sổ uy tín minh bạch"
-      },
+      "createAccount": "Tạo tài khoản bằng email trường",
       "steps": {
         "one": "Xác thực email sinh viên / giảng viên",
         "two": "Chạm NFC để ghép thiết bị với tài khoản",
@@ -202,7 +199,6 @@
     "title": "Trang chủ",
     "wallet": {
       "label": "Số dư ví",
-      "labelWithName": "Số dư ví · {{greeting}}, {{name}}",
       "change": "{{amount}} hôm nay",
       "topUp": "Nạp tiền",
       "buyPackage": "Mua gói"
@@ -213,36 +209,35 @@
       "reminders": "Nhắc nhở"
     },
     "session": {
-      "title": "Phiên đỗ hiện tại",
+      "title": "Xe trong bãi",
       "parked": "Đang đỗ",
-      "realtime": "Cập nhật theo thời gian thực",
-      "empty": "Bạn chưa có xe nào trong bãi",
+      "empty": "Không có xe trong bãi",
       "checkIn": "Giờ vào",
       "duration": "Thời lượng",
       "estimate": "Tạm tính",
-      "slot": "Ô {{slot}} · {{zone}} · {{gate}}",
-      "correctSlot": "Đỗ đúng ô {{slot}} · {{zone}}",
       "since": "Đang gửi từ {{time}}",
       "coveredByPackage": "Miễn phí nhờ gói tháng",
-      "packageBadge": "GÓI THÁNG",
-      "free": "Miễn phí"
+      "free": "Miễn phí",
+      "emptyDesc": "Chạm NFC tại cổng để bắt đầu một lượt gửi mới.",
+      "emptyDescCard": "Quẹt thẻ UniPark+ tại cổng để bắt đầu một lượt gửi mới.",
+      "tapNfc": "Chạm NFC tại cổng",
+      "slotLine": "Ô {{slot}}, {{zone}}"
     },
     "attention": {
       "title": "Cần chú ý",
       "violationTitle": "Đậu lệch góc · Mức {{level}}",
-      "violationDesc": "{{time}} · {{points}} điểm uy tín",
+      "violationDesc": "Lúc {{time}}, {{points}} điểm uy tín",
       "packageTitle": "Gói tháng còn {{days}} ngày",
       "packageDesc": "Gia hạn để giữ giá ưu đãi sinh viên",
       "packageAutoRenewDesc": "Sẽ tự gia hạn từ ví khi hết hạn"
     },
     "zones": {
       "title": "Tình trạng bãi xe",
-      "openCount": "{{count}} khu đang mở"
+      "free": "{{count}} chỗ trống"
     },
     "quickAccess": {
       "title": "Truy cập nhanh",
       "nfc": "Chạm NFC tại cổng",
-      "nfcShort": "Chạm NFC",
       "rfid": "Thẻ RFID đã ghép",
       "rfidShort": "Thẻ RFID",
       "rfidValue": "{{count}} thẻ",
@@ -289,7 +284,16 @@
           "title": "Bảo trì khu B tối nay",
           "body": "Khu B tạm đóng từ 22:00 hôm nay đến 05:00 sáng mai, vui lòng gửi xe ở khu A."
         }
-      }
+      },
+      "showAll": "Xem tất cả thông báo"
+    },
+    "greeting": "{{greeting}}, {{name}}",
+    "hero": {
+      "greeting": "{{greeting}},",
+      "reputationLabel": "Uy tín",
+      "packageLabel": "Gói tháng",
+      "packageDays": "còn {{days}} ngày",
+      "noPackage": "Chưa có"
     }
   },
   "wallet": {
@@ -297,12 +301,11 @@
     "subtitle": "Số dư và vé tháng của bạn",
     "balanceLabel": "Số dư ví điện tử",
     "balanceHint": "Tự động trừ phí khi qua cổng nếu không dùng gói tháng",
-    "quickTopUp": "Nạp nhanh",
+    "quickTopUp": "Chọn số tiền nạp",
     "topUpSuccess": "Đã nạp {{amount}} vào ví điện tử",
-    "topUpCta": "Nạp tiền",
-    "estimateTrips": "≈ {{count}} lượt gửi xe",
+    "estimateTrips": "Đủ cho khoảng {{count}} lượt gửi xe",
     "activePackage": "Gói đang dùng",
-    "activePackageDesc": "Còn {{days}} ngày · hết hạn {{date}}",
+    "activePackageDesc": "Còn {{days}} ngày, hết hạn {{date}}",
     "noPackage": "Chưa đăng ký gói tháng",
     "noPackageDesc": "Mua gói để qua cổng không cần trừ phí từng lượt",
     "packagesTitle": "Gói tháng cố định",
@@ -311,8 +314,8 @@
     "packagePrice": "50.000 đ / tháng",
     "packageDesc": "Gói có hiệu lực ngay khi thanh toán. Gia hạn khi còn 1-2 ngày: thời gian mới nối tiếp sau hạn cũ, không bị mất ngày.",
     "perDuration": "/ {{count}} ngày",
-    "popular": "PHỔ BIẾN",
-    "currentPlan": "ĐANG DÙNG",
+    "popular": "Phổ biến",
+    "currentPlan": "Đang dùng",
     "buyPackage": "Đăng ký / Gia hạn gói tháng",
     "buySuccess": "Đăng ký gói tháng thành công",
     "renew": "Gia hạn",
@@ -360,7 +363,10 @@
       "qrTitle": "Chuyển khoản để mua gói",
       "qrDesc": "Quét mã bằng app ngân hàng, giữ nguyên số tiền và nội dung. Gói được kích hoạt ngay khi tiền vào ví.",
       "qrAmount": "Số tiền cần chuyển",
-      "startAfter": "Nối tiếp sau {{date}}"
+      "startAfter": "Nối tiếp sau {{date}}",
+      "confirmTitle": "Xác nhận thanh toán",
+      "confirmDesc": "Thanh toán {{amount}} cho {{name}}, hiệu lực từ {{start}} đến {{end}}.\n\nHủy trong {{hours}} giờ và chưa gửi xe được hoàn 100%; sau đó chỉ hoàn theo số ngày còn lại, trừ {{fee}}% phí hủy.",
+      "confirmAction": "Thanh toán"
     },
     "noPackages": "Hiện chưa có gói nào mở bán cho bạn.",
     "packageUnavailable": "Gói này không còn mở bán hoặc không dành cho tài khoản của bạn.",
@@ -379,12 +385,83 @@
         "PENDING": "Đang chờ",
         "SUCCESS": "Hoàn tất",
         "FAILED": "Thất bại"
-      }
+      },
+      "withStatus": "{{status}}, {{date}}"
     },
     "inUse": "Đang dùng",
     "autoRenew": "Tự động gia hạn",
     "autoRenewOnDesc": "Hết hạn sẽ tự trừ ví mua lại gói này",
-    "autoRenewOffDesc": "Tắt - hết hạn thì gói dừng, không trừ ví"
+    "autoRenewOffDesc": "Tắt - hết hạn thì gói dừng, không trừ ví",
+    "amountShort": "{{value}}k",
+    "topUpAmount": "Nạp {{amount}}",
+    "renewNow": "Gia hạn ngay",
+    "amountLabel": "Số tiền",
+    "cancel": {
+      "action": "Hủy gói",
+      "title": "Hủy gói tháng",
+      "desc": "Xem kỹ số tiền hoàn và các lưu ý trước khi xác nhận.",
+      "refundLabel": "Số tiền hoàn về ví",
+      "nothingToRefund": "Gói còn dưới 1 ngày nên không có tiền để hoàn. Hãy tắt tự gia hạn nếu bạn không muốn gia hạn tiếp.",
+      "changed": "Số tiền hoàn vừa thay đổi (đã qua mốc hoàn 100% hoặc vừa có lượt gửi xe). Vui lòng xem lại trước khi hủy.",
+      "loadError": "Không tải được bảng tính hoàn tiền, vui lòng thử lại.",
+      "itemsTitle": "Chi tiết từng lần mua",
+      "sessionsUsed": "Đã gửi {{count}} lượt từ khi gói có hiệu lực",
+      "noSessions": "Chưa gửi xe lượt nào",
+      "tiers": {
+        "notStarted": "Gói mua nối tiếp, chưa bắt đầu - hoàn 100%",
+        "fullWindow": "Hủy trong {{hours}} giờ kể từ lúc mua và chưa gửi xe - hoàn 100%",
+        "prorated": "Còn {{remaining}}/{{total}} ngày, trừ {{fee}}% phí hủy",
+        "none": "Còn dưới 1 ngày - không hoàn"
+      },
+      "formula": "{{price}} × {{remaining}}/{{total}} ngày × {{rate}}% = {{refund}}",
+      "noteTitle": "Lưu ý khi hủy",
+      "vehicleInLot": "Xe của bạn đang trong bãi - lượt gửi này sẽ tính phí theo lượt khi ra cổng.",
+      "effect": "Gói hết hiệu lực ngay khi hủy, các lượt gửi xe sau đó tính phí theo lượt. Tự gia hạn cũng tắt.",
+      "irreversible": "Thao tác không thể hoàn tác. Muốn dùng lại cần mua gói mới.",
+      "policyTitle": "Chính sách hoàn tiền",
+      "policy": {
+        "one": "Hoàn 100% nếu hủy trong {{hours}} giờ kể từ lúc mua và chưa gửi xe lượt nào, hoặc gói mua nối tiếp chưa tới ngày bắt đầu.",
+        "two": "Sau đó hoàn theo số ngày tròn còn lại, trừ {{fee}}% phí hủy, làm tròn xuống đến đồng. Tiền hoàn tính trên số tiền bạn đã trả.",
+        "three": "Gói còn dưới 1 ngày không được hoàn tiền và không thể hủy."
+      },
+      "submit": "Hủy gói và hoàn {{amount}}",
+      "submitDisabled": "Không thể hủy gói",
+      "keep": "Giữ gói",
+      "confirmTitle": "Xác nhận hủy gói?",
+      "confirmDesc": "{{amount}} sẽ được hoàn vào ví. Gói hết hiệu lực ngay và không thể hoàn tác.",
+      "confirmAction": "Hủy gói",
+      "successTitle": "Hủy gói thành công",
+      "successDesc": "Đã hoàn {{amount}} vào ví. Số dư hiện tại {{balance}}."
+    }
+  },
+  "paymentQr": {
+    "qrLabel": "Mã QR chuyển khoản",
+    "save": "Lưu mã QR",
+    "openBank": "Mở app ngân hàng",
+    "savedTitle": "Đã lưu mã QR",
+    "savedDesc": "Mở app ngân hàng, chọn quét mã QR rồi chọn ảnh vừa lưu trong thư viện ảnh.",
+    "deniedTitle": "Chưa có quyền lưu ảnh",
+    "deniedDesc": "Cho phép UniPark+ lưu ảnh trong Cài đặt để tải mã QR về máy.",
+    "openSettings": "Mở Cài đặt",
+    "saveFailed": "Không lưu được mã QR. Bạn vẫn có thể chuyển khoản bằng thông tin bên dưới.",
+    "bank": "Ngân hàng",
+    "accountName": "Chủ tài khoản",
+    "accountNumber": "Số tài khoản",
+    "amount": "Số tiền",
+    "content": "Nội dung chuyển khoản",
+    "contentHint": "Chuyển đúng số tiền và nội dung để hệ thống tự xác nhận.",
+    "copy": "Sao chép {{label}}",
+    "copyShort": "Sao chép",
+    "copied": "Đã chép",
+    "bankApps": {
+      "title": "Chọn ứng dụng ngân hàng",
+      "desc": "App có hỗ trợ sẽ điền sẵn số tài khoản, số tiền và nội dung. App khác: chọn quét mã QR từ ảnh đã lưu.",
+      "search": "Tìm ngân hàng",
+      "empty": "Không tìm thấy ngân hàng phù hợp",
+      "autofill": "Điền sẵn thông tin chuyển khoản",
+      "openFailedTitle": "Không mở được ứng dụng",
+      "openFailedDesc": "Kiểm tra ứng dụng ngân hàng đã được cài trên máy, hoặc lưu mã QR rồi quét trong app."
+    }
   },
   "history": {
     "title": "Lịch sử gửi xe",
@@ -392,25 +469,14 @@
     "checkIn": "Vào cổng",
     "checkOut": "Ra cổng",
     "stillParked": "Đang gửi trong bãi",
-    "fee": "Phí thanh toán",
+    "fee": "Phí gửi xe",
     "pendingFee": "Chờ tính phí",
     "duration": "Thời lượng",
     "status": {
-      "active": "ĐANG TRONG BÃI",
-      "completed": "HOÀN THÀNH"
+      "active": "Đang gửi"
     },
     "empty": "Chưa có lượt gửi xe nào",
     "emptyFiltered": "Không có lượt nào ở bộ lọc này",
-    "overview": {
-      "activeTitle": "Đang gửi trong bãi",
-      "activeDesc": "Vào lúc {{time}} · {{zone}}",
-      "idleTitle": "Không có xe trong bãi",
-      "idleDesc": "Chạm NFC tại cổng để bắt đầu một lượt gửi mới",
-      "trips": "Lượt tháng này",
-      "hours": "Giờ gửi xe",
-      "spent": "Phí đã trả",
-      "saved": "Tiết kiệm nhờ gói"
-    },
     "filter": {
       "all": "Tất cả",
       "active": "Đang gửi",
@@ -418,14 +484,60 @@
     },
     "showMore": "Xem thêm {{count}} lượt",
     "allLoaded": "Đã hiển thị toàn bộ lịch sử",
-    "monthlyPass": "Gói tháng"
+    "monthlyPass": "Gói tháng",
+    "loading": "Đang tải lịch sử gửi xe…",
+    "since": "từ {{time}}",
+    "emptyDesc": "Mỗi lần qua cổng sẽ được ghi lại tại đây.",
+    "payment": {
+      "package": "Miễn phí nhờ gói tháng",
+      "wallet": "Đã trừ ví",
+      "debtPaid": "Đã thanh toán nợ",
+      "debt": "Chưa thanh toán",
+      "sepay": "Chờ chuyển khoản"
+    },
+    "debtBanner": {
+      "title": "{{count}} lượt chưa thanh toán",
+      "desc": "Tổng {{amount}}. Thanh toán để qua cổng không bị chặn.",
+      "action": "Thanh toán"
+    },
+    "summary": {
+      "title": "Tháng này",
+      "trips": "Lượt gửi",
+      "hours": "Giờ gửi",
+      "spent": "Đã trả",
+      "saved": "Tiết kiệm {{amount}} nhờ gói tháng"
+    },
+    "detail": {
+      "title": "Chi tiết lượt gửi",
+      "at": "{{time}}, {{date}}",
+      "zone": "Khu vực",
+      "slot": "Ô đỗ",
+      "payment": "Thanh toán"
+    },
+    "debt": {
+      "title": "Thanh toán nợ phí",
+      "desc": "Quét mã VietQR bằng app ngân hàng bất kỳ. Khoản nợ được gạch tự động khi tiền vào.",
+      "check": "Kiểm tra thanh toán",
+      "waiting": "Đang chờ xác nhận thanh toán…",
+      "amount": "Số tiền",
+      "payWallet": "Trừ vào ví",
+      "payQr": "Chuyển khoản VietQR",
+      "topUp": "Nạp thêm tiền vào ví",
+      "successTitle": "Thanh toán thành công",
+      "successDesc": "Khoản nợ phí gửi xe {{amount}} đã được thanh toán.",
+      "pendingTitle": "Chưa nhận được thanh toán",
+      "pendingDesc": "Hệ thống chưa nhận được báo có. Nếu bạn vừa chuyển khoản, hãy đợi vài giây rồi kiểm tra lại."
+    },
+    "emptyActive": "Không có xe nào đang gửi",
+    "emptyActiveDesc": "Chạm NFC tại cổng khi gửi xe, lượt gửi sẽ hiện ở đây.",
+    "viewAll": "Xem tất cả lượt gửi"
   },
   "vehicles": {
     "title": "Xe của tôi",
     "subtitle": "Khai báo biển số chính chủ để qua cổng tự động",
     "addNew": "Đăng ký biển số xe mới",
     "listTitle": "Đã khai báo ({{count}})",
-    "default": "XE MẶC ĐỊNH",
+    "default": "Mặc định",
     "typeLabel": "Loại xe",
     "brandLabel": "Nhãn hiệu",
     "empty": "Bạn chưa khai báo xe nào",
@@ -470,7 +582,9 @@
       "remove": "Gỡ xe khỏi tài khoản",
       "removeConfirm": "Xe sẽ không còn được cổng nhận diện cho tài khoản của bạn. Lịch sử ra vào vẫn được giữ lại.",
       "title": "Tuỳ chọn phương tiện"
-    }
+    },
+    "emptyDesc": "Khai báo biển số chính chủ để cổng tự nhận diện xe của bạn.",
+    "listHint": "Chạm vào một xe để đặt làm mặc định hoặc gỡ khỏi tài khoản."
   },
   "reputation": {
     "title": "Sổ uy tín",
@@ -486,19 +600,19 @@
     "toNextRank": "Còn {{points}} điểm nữa để lên hạng {{rank}}",
     "maxRank": "Bạn đang ở hạng cao nhất, giữ vững nhé!",
     "logsTitle": "Nhật ký sự kiện",
-    "logsSubtitle": "Ghi nhận tự động từ camera và cổng ra vào - chạm vào dòng vi phạm để khiếu nại",
+    "logsSubtitle": "Ghi nhận tự động từ camera và cổng ra vào - chạm vào một dòng để xem chi tiết",
     "tipsTitle": "Cách giữ điểm cao",
     "tips": {
       "one": "Đỗ đúng ô được gợi ý trên app",
       "two": "Ra cổng đúng biển số đã khai báo",
       "three": "Mỗi lượt gửi xe đúng quy định được cộng 1 điểm"
     },
-    "complaintBanner": "Thấy vi phạm bị ghi nhận sai? Chạm vào dòng vi phạm trong nhật ký để gửi khiếu nại tới bảo vệ.",
     "stats": {
-      "minor": "Vi phạm nhẹ",
-      "moderate": "Vi phạm trung bình",
-      "severe": "Vi phạm nghiêm trọng",
-      "window": "{{days}} ngày gần nhất"
+      "minor": "Mức nhẹ",
+      "moderate": "Trung bình",
+      "severe": "Nghiêm trọng",
+      "window": "Trong {{days}} ngày gần nhất",
+      "title": "Vi phạm"
     },
     "loadMore": "Xem thêm",
     "complaint": {
@@ -531,55 +645,167 @@
       "FRAUD_SUSPECTED": "Nghi vấn gian lận định danh",
       "CHECKIN_CLEAN": "Gửi xe đúng quy định",
       "COMPLAINT_ACCEPTED": "Hoàn điểm do khiếu nại được chấp nhận"
+    },
+    "at": "{{date}} lúc {{time}}",
+    "outOf": "trên {{max}}",
+    "emptyLogs": "Chưa có sự kiện nào",
+    "detail": {
+      "title": "Chi tiết sự kiện",
+      "points": "điểm uy tín",
+      "scoreChange": "Điểm trước và sau",
+      "time": "Thời gian",
+      "note": "Ghi chú của hệ thống",
+      "complaint": "Khiếu nại của bạn",
+      "complain": "Khiếu nại sự kiện này",
+      "back": "Quay lại chi tiết",
+      "complainable": "Có thể khiếu nại",
+      "sentAt": "Gửi ngày {{date}}"
     }
   },
   "nfc": {
     "title": "Chạm NFC tại cổng",
-    "subtitle": "Xác thực bằng chip NFC của điện thoại",
+    "subtitle": "Dùng điện thoại thay thẻ ở đầu đọc RFID",
+    "checking": {
+      "title": "Đang kiểm tra NFC",
+      "desc": "Chờ một chút để điện thoại sẵn sàng."
+    },
+    "unsupported": {
+      "title": "Máy không hỗ trợ",
+      "desc": "Điện thoại này không giả lập được thẻ NFC. Bạn vẫn vào ra bằng thẻ UniPark+ ở đầu đọc."
+    },
+    "disabled": {
+      "title": "NFC đang tắt",
+      "desc": "Bật NFC trong Cài đặt của điện thoại rồi quay lại để dùng điện thoại thay thẻ."
+    },
     "idle": {
-      "title": "Đưa điện thoại lại gần đầu đọc",
-      "desc": "Giữ mặt lưng điện thoại cách đầu đọc NFC ở trụ cổng khoảng 2cm cho tới khi có phản hồi."
+      "title": "Sẵn sàng",
+      "desc": "Bấm Bắt đầu chạm rồi đưa mặt lưng điện thoại vào đầu đọc RFID ở làn vào hoặc làn ra."
     },
-    "scanning": {
-      "title": "Đang xác thực…",
-      "desc": "Giữ nguyên điện thoại, đừng rời khỏi đầu đọc."
+    "arming": {
+      "title": "Đang chuẩn bị",
+      "desc": "Đang lấy mã lượt chạm từ hệ thống."
     },
-    "success": {
-      "title": "Mở cổng thành công",
-      "desc": "Xe {{plate}} đã được ghi nhận tại {{gate}} lúc {{time}}."
+    "waiting": {
+      "title": "Chạm vào đầu đọc RFID",
+      "desc": "Đưa mặt lưng điện thoại vào đầu đọc thẻ ở làn, giữ yên 1 đến 2 giây."
     },
-    "error": {
-      "title": "Chưa nhận được tín hiệu",
-      "desc": "Đầu đọc chưa bắt được thẻ. Thử đổi vị trí điện thoại rồi chạm lại."
+    "tapped": {
+      "title": "Đã chạm",
+      "desc": "Đầu đọc đã nhận điện thoại, đang gửi tới cổng."
+    },
+    "processing": {
+      "title": "Đang kiểm tra xe",
+      "desc": {
+        "entry": "Camera làn vào đang chụp và đối chiếu biển số với xe của bạn. Giữ xe đứng yên trước barrier.",
+        "exit": "Camera làn ra đang chụp và đối chiếu biển số lúc vào. Giữ xe đứng yên trước barrier.",
+        "any": "Camera đang chụp và đối chiếu biển số. Giữ xe đứng yên trước barrier."
+      }
+    },
+    "expired": {
+      "title": "Hết thời gian chờ",
+      "desc": "Chưa chạm vào đầu đọc trong thời gian cho phép. Bấm Chạm lại để bắt đầu lượt mới."
+    },
+    "requestError": {
+      "title": "Chưa bắt đầu được"
+    },
+    "outcomes": {
+      "MATCHED": {
+        "title": {
+          "entry": "Mời xe vào",
+          "exit": "Mời xe ra"
+        },
+        "desc": {
+          "entry": "Barrier đang mở. Xe {{plate}} vào bãi lúc {{time}}.",
+          "package": "Barrier đang mở. Lượt này miễn phí nhờ gói tháng.",
+          "wallet": "Barrier đang mở. Đã trừ {{fee}} từ ví.",
+          "debt": "Barrier đang mở. Ví không đủ nên đã ghi nợ {{fee}}, thanh toán trong mục Lịch sử."
+        }
+      },
+      "GATE_BUSY": {
+        "title": "Làn đang bận",
+        "desc": "Làn đang xử lý xe phía trước. Chờ xe đó qua barrier rồi chạm lại."
+      },
+      "LOT_FULL": {
+        "title": "Bãi đã hết chỗ",
+        "desc": "Hiện không còn chỗ trống. Vui lòng quay lại sau."
+      },
+      "ACCOUNT_INVALID": {
+        "title": "Tài khoản không dùng được",
+        "desc": "Tài khoản đang bị khoá nên không vào ra bằng điện thoại được. Liên hệ bảo vệ để được hỗ trợ."
+      },
+      "ALREADY_PARKED": {
+        "title": "Bạn đang có xe trong bãi",
+        "desc": "Xe {{plate}} đang gửi từ {{time}}. Mỗi tài khoản chỉ gửi một xe một lúc."
+      },
+      "NO_REGISTERED_VEHICLE": {
+        "title": "Chưa khai báo xe",
+        "desc": "Thêm biển số xe vào tài khoản rồi chạm lại để camera đối chiếu được."
+      },
+      "SESSION_NOT_FOUND": {
+        "title": "Không có xe đang gửi",
+        "desc": "Tài khoản này không có xe nào trong bãi. Nếu xe đang ở làn ra, nhờ bảo vệ hỗ trợ."
+      },
+      "CAMERA_ERROR": {
+        "title": "Camera chưa chụp được",
+        "desc": "Camera ở làn đang gặp sự cố. Chạm lại, hoặc nhờ bảo vệ hỗ trợ."
+      },
+      "AI_LOW_CONFIDENCE": {
+        "title": "Chưa đọc rõ biển số",
+        "desc": "Dừng xe đúng vạch, để biển số không bị che rồi chạm lại."
+      },
+      "PLATE_MISMATCH": {
+        "title": "Biển số không khớp",
+        "desc": "Camera đọc được {{plate}}, không khớp với xe của bạn. Kiểm tra đúng xe đang đứng ở làn rồi chạm lại."
+      },
+      "SYSTEM_ERROR": {
+        "title": "Có lỗi xảy ra",
+        "desc": "Hệ thống chưa xử lý được lượt này. Chạm lại sau giây lát."
+      }
+    },
+    "busyNotice": "Làn đang xử lý xe phía trước. Chờ xe đó qua rồi chạm lại.",
+    "countdown": "Còn {{seconds}} giây",
+    "guardNotified": "Bảo vệ đã được báo và sẽ xác nhận giúp bạn.",
+    "lane": {
+      "entry": "Làn vào",
+      "exit": "Làn ra"
+    },
+    "detailTitle": "Lượt vừa chạm",
+    "detail": {
+      "lane": "Vị trí",
+      "plate": "Biển số",
+      "detected": "Camera đọc được",
+      "entryTime": "Giờ vào",
+      "duration": "Thời gian gửi",
+      "fee": "Phí",
+      "payment": "Thanh toán"
     },
     "start": "Bắt đầu chạm",
     "again": "Chạm lại",
+    "done": "Xong",
+    "addVehicle": "Khai báo xe",
+    "openSettings": "Mở cài đặt NFC",
     "backHome": "Về trang chủ",
-    "unsupported": "Thiết bị này chưa bật NFC",
-    "unsupportedDesc": "Bật NFC trong Cài đặt hệ thống, hoặc nhờ bảo vệ quét mã dự phòng ở trụ cổng.",
-    "cardTitle": "Thẻ định danh của bạn",
-    "uid": "Mã định danh: {{uid}}",
+    "accountTitle": "Tài khoản dùng ở cổng",
     "vehicleLabel": "Xe mặc định",
+    "noVehicle": "Chưa khai báo",
     "tipsTitle": "Mẹo chạm nhanh",
     "tips": {
-      "one": "Đặt phần trên mặt lưng điện thoại vào giữa đầu đọc",
-      "two": "Tháo ốp quá dày hoặc ốp có ví đựng thẻ từ",
-      "three": "Chờ đèn xanh trên trụ rồi mới rút điện thoại ra"
-    },
-    "pendingApi": "Đang chạy ở chế độ mô phỏng: chưa có module NFC gốc và endpoint xác thực cổng."
+      "one": "Mở app và bấm Bắt đầu chạm trước, rồi mới đưa điện thoại vào đầu đọc",
+      "two": "Chạm phần giữa mặt lưng vào giữa đầu đọc, tháo ốp có ví đựng thẻ",
+      "three": "Giữ màn hình sáng và app mở đến khi barrier mở"
+    }
   },
   "profile": {
     "title": "Cá nhân",
     "subtitle": "Hồ sơ và hoạt động của bạn",
     "memberSince": "Thành viên từ {{date}}",
     "stats": {
-      "trips": "Lượt gửi xe",
+      "trips": "Lượt tháng này",
       "reputation": "Điểm uy tín",
       "vehicles": "Phương tiện"
     },
     "sections": {
       "account": "Hồ sơ",
-      "activity": "Hoạt động",
       "app": "Ứng dụng"
     },
     "fields": {
@@ -589,46 +815,44 @@
       "birthDate": "Ngày sinh",
       "studentId": "Mã số sinh viên",
       "notProvided": "Chưa cập nhật"
+    },
+    "bypassBadge": "Chế độ thử nghiệm",
+    "avatar": {
+      "title": "Ảnh đại diện",
+      "desc": "Ảnh hiện chỉ lưu trên điện thoại này.",
+      "view": "Xem ảnh",
+      "pickLibrary": "Chọn từ thư viện",
+      "takePhoto": "Chụp ảnh mới",
+      "remove": "Xoá ảnh",
+      "removeTitle": "Xoá ảnh đại diện?",
+      "removeDesc": "Avatar sẽ quay về chữ cái đầu trong tên của bạn.",
+      "saving": "Đang lưu ảnh…",
+      "saveError": "Không lưu được ảnh, vui lòng thử lại.",
+      "permissionTitle": "Chưa có quyền dùng camera",
+      "permissionDesc": "Vào Cài đặt của máy để cho phép UniPark+ dùng camera."
     }
   },
   "settings": {
     "title": "Cài đặt",
     "sections": {
-      "appearance": "Giao diện",
-      "quickAccess": "Menu truy cập nhanh",
       "language": "Ngôn ngữ",
       "account": "Tài khoản",
       "system": "Hệ thống",
       "about": "Giới thiệu"
     },
     "uiStyle": {
-      "label": "Phong cách giao diện",
-      "hig": "Chuẩn HIG",
-      "higDesc": "Danh sách nhóm, nền sáng, đúng chuẩn Apple HIG",
+      "label": "Giao diện",
       "liquidGlass": "Liquid Glass",
-      "liquidGlassDesc": "Nền tối, thẻ kính mờ, thanh tab nổi"
+      "dark": "Chế độ tối"
     },
     "theme": {
-      "label": "Màu chủ đề",
-      "desc": "Đổi màu nhấn của toàn bộ ứng dụng",
-      "descriptions": {
-        "nature": "Thiên nhiên tươi mát",
-        "luxury": "Sang trọng, đẳng cấp",
-        "pastel": "Tươi vui, sáng tạo",
-        "sunset": "Cam ấm áp, nhiệt huyết",
-        "monochrome": "Tối giản, không phân tâm",
-        "latte": "Nâu be mộc mạc",
-        "lavender": "Tím nhẹ nhàng, thanh lịch",
-        "solarized": "Vàng cổ điển, dịu mắt",
-        "liquid-glass": "Kính trong suốt phong cách iOS"
-      }
+      "label": "Màu nhấn"
     },
     "quickAccess": {
       "title": "Menu truy cập nhanh",
       "desc": "Chọn tối đa {{max}} màn hình hiển thị ở thanh dưới. Trang chủ luôn đứng đầu và không thể gỡ.",
-      "currentTitle": "Đang hiển thị ({{count}}/{{max}})",
+      "currentTitle": "Thanh tab ({{count}}/{{max}})",
       "availableTitle": "Có thể thêm",
-      "allAdded": "Đã thêm hết màn hình khả dụng",
       "full": "Thanh dưới đã đủ {{max}} ô, hãy gỡ bớt một mục trước khi thêm",
       "locked": "Cố định",
       "moveUp": "Đưa lên trước",
@@ -651,7 +875,6 @@
       "en": "English"
     },
     "account": {
-      "profile": "Thông tin cá nhân",
       "changePassword": "Đổi mật khẩu",
       "devices": "Thiết bị tin cậy",
       "logout": "Đăng xuất",
@@ -660,15 +883,35 @@
     },
     "system": {
       "serverUrl": "Địa chỉ máy chủ",
-      "serverUrlDesc": "Nhập IP máy chạy Backend, ví dụ http://192.168.1.10:3000",
+      "serverUrlDesc": "Mặc định app dùng máy chủ chung. Chỉ đổi khi cần trỏ về Backend chạy trên máy khác, ví dụ http://192.168.1.10:3000",
       "serverUrlSaved": "Đã cập nhật địa chỉ máy chủ: {{url}}",
       "bypass": "Bỏ qua đăng nhập",
-      "bypassDesc": "Vào thẳng app mà không gọi Backend – chỉ dùng khi phát triển"
+      "bypassDesc": "Vào thẳng app mà không gọi Backend – chỉ dùng khi phát triển",
+      "currentUrl": "Đang dùng: {{url}}",
+      "useDefault": "Dùng máy chủ mặc định"
     },
     "about": {
       "version": "Phiên bản",
       "terms": "Điều khoản sử dụng",
       "privacy": "Chính sách bảo mật"
+    },
+    "devices": {
+      "revokeTitle": "Thu hồi thiết bị?",
+      "revokeDesc": "Thiết bị sẽ bị đăng xuất và phải nhập OTP khi đăng nhập lại.",
+      "revoke": "Thu hồi",
+      "empty": "Chưa có thiết bị tin cậy",
+      "emptyDesc": "Thiết bị đăng nhập thành công bằng OTP sẽ hiện ở đây.",
+      "unknown": "Thiết bị không rõ tên",
+      "lastUsed": "Dùng lần cuối {{date}} lúc {{time}}",
+      "hint": "Thiết bị tin cậy đăng nhập không cần nhập OTP."
+    },
+    "changePassword": {
+      "current": "Mật khẩu hiện tại",
+      "hint": "Mật khẩu mới tối thiểu 8 ký tự.",
+      "success": "Đổi mật khẩu thành công.",
+      "errors": {
+        "emptyCurrent": "Vui lòng nhập mật khẩu hiện tại"
+      }
     }
   },
   "errors": {
@@ -677,5 +920,69 @@
     "unauthorized": "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại",
     "tooManyRequests": "Bạn thao tác quá nhanh, vui lòng thử lại sau ít phút",
     "accountLocked": "Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên."
+  },
+  "customize": {
+    "title": "Tuỳ chỉnh trang chủ",
+    "entryDesc": "Ảnh nền đầu trang và kiểu thẻ tổng quan",
+    "heroTitle": "Ảnh nền đầu trang",
+    "heroHint": "Chế độ sáng và chế độ tối có ảnh nền riêng, đổi chế độ là ảnh đổi theo.",
+    "light": "Chế độ sáng",
+    "dark": "Chế độ tối",
+    "upload": "Tải ảnh lên",
+    "custom": "Ảnh của bạn",
+    "changeCustom": "Chọn ảnh khác",
+    "removeCustom": "Xoá ảnh của bạn",
+    "saving": "Đang lưu ảnh…",
+    "saveError": "Không lưu được ảnh, vui lòng thử lại.",
+    "cardTitle": "Kiểu thẻ tổng quan",
+    "cardHint": "Áp dụng cho thẻ số dư, điểm uy tín và thống kê tháng.",
+    "reset": "Khôi phục mặc định",
+    "heroes": {
+      "day-tea": "Đồi chè",
+      "day-bay": "Vịnh xanh",
+      "day-karst": "Hang Múa",
+      "day-terraces": "Ruộng bậc thang",
+      "day-mountains": "Núi Tây Bắc",
+      "day-coast": "Bờ biển",
+      "night-milkyway": "Ngân Hà",
+      "night-saigon": "Sài Gòn",
+      "night-hoian": "Phố Hội",
+      "night-aurora": "Cực quang",
+      "night-forest": "Rừng thông",
+      "night-lake": "Hồ đêm"
+    },
+    "cards": {
+      "accent": "Màu nhấn",
+      "aurora": "Cực quang",
+      "glass": "Liquid Glass",
+      "titanium": "Titan",
+      "holo": "Xà cừ",
+      "minimal": "Tối giản"
+    }
+  },
+  "displaySize": {
+    "title": "Cỡ hiển thị",
+    "preview": "Xem trước",
+    "levelTitle": "Kích thước",
+    "presets": {
+      "small": "Nhỏ",
+      "medium": "Vừa",
+      "large": "Lớn",
+      "custom": "Tuỳ chỉnh"
+    },
+    "scales": {
+      "title": "Chữ tiêu đề",
+      "body": "Chữ nội dung",
+      "component": "Độ cao thành phần"
+    },
+    "hint": "Vừa là kích thước gốc của UniPark+. Cỡ hiển thị áp dụng cho toàn bộ ứng dụng.",
+    "customHint": "Tiêu đề {{title}}, nội dung {{body}}, thành phần {{component}} so với cỡ Vừa. Độ cao thành phần gồm nút, dòng danh sách, ô nhập và thanh tab.",
+    "reset": "Về cỡ Vừa",
+    "sample": {
+      "heading": "Ví & Gói",
+      "body": "Số dư đủ cho khoảng 10 lượt gửi xe. Nạp thêm trước khi ra cổng để không bị chặn.",
+      "rowTitle": "Gói tháng Sinh viên",
+      "rowSubtitle": "Còn 6 ngày"
+    }
   }
 }

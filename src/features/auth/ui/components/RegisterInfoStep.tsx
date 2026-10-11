@@ -1,7 +1,5 @@
 import React from 'react';
-import { Text } from 'react-native';
 import { useTranslation } from '../../../../core/config/i18n';
-import { useTheme } from '../../../../core/config/theme';
 import { formatBirthDateInput, isValidEmail } from '../../../../shared/utils/format.util';
 import {
   AuthScaffold,
@@ -10,9 +8,10 @@ import {
   FieldGroup,
   MailIcon,
   PressableScale,
+  Text,
   TextField,
-  UserIcon,
   useMutedIconColor,
+  UserIcon,
 } from '../../../../shared/ui';
 
 // ============================================================
@@ -48,7 +47,6 @@ export function RegisterInfoStep({
   progress: { current: number; total: number; label?: string };
 }) {
   const { t } = useTranslation();
-  const { isGlass } = useTheme();
   const iconColor = useMutedIconColor();
 
   const canSubmit =
@@ -68,12 +66,7 @@ export function RegisterInfoStep({
           scaleTo={0.95}
           className="items-center py-1"
         >
-          <Text
-            className={[
-              'text-[11px] font-medium',
-              isGlass ? 'text-white/40' : 'text-ios-tertiary',
-            ].join(' ')}
-          >
+          <Text className="text-[12px] text-ios-secondary">
             {t('settings.system.serverUrl')}
           </Text>
         </PressableScale>
@@ -117,7 +110,7 @@ export function RegisterInfoStep({
       </FieldGroup>
 
       {!!errors.form && (
-        <Text className="ml-1 mt-4 text-[13px] font-medium text-ios-red">{errors.form}</Text>
+        <Text className="mx-4 mt-4 text-[13px] text-ios-red">{errors.form}</Text>
       )}
 
       <Button

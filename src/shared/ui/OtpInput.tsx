@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
-import { useTheme } from '../../core/config/theme';
+import { Pressable, TextInput, View } from 'react-native';
+import { useDisplaySizes, useTheme } from '../../core/config/theme';
+import { Text } from './Text';
 
 // ============================================================
 // Ô nhập OTP: vẽ N ô vuông, ô đang nhập viền màu nhấn.
@@ -14,8 +15,6 @@ export interface OtpInputProps {
   onChange: (value: string) => void;
   length?: number;
   autoFocus?: boolean;
-  /** true khi đặt trên nền tối của Liquid Glass. */
-  onDark?: boolean;
   onComplete?: (value: string) => void;
 }
 
@@ -24,12 +23,12 @@ export function OtpInput({
   onChange,
   length = OTP_LENGTH,
   autoFocus = true,
-  onDark,
   onComplete,
 }: OtpInputProps) {
   const inputRef = useRef<TextInput>(null);
-  const { isGlass } = useTheme();
-  const dark = onDark ?? isGlass;
+  const { isDark } = useTheme();
+  const { component } = useDisplaySizes();
+  const boxHeight = Math.round(58 * component);
 
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
@@ -58,24 +57,13 @@ export function OtpInput({
           return (
             <View
               key={index}
+              style={{ height: boxHeight }}
               className={[
-                'h-[58px] flex-1 items-center justify-center rounded-[12px]',
-                dark ? 'bg-white/[0.14]' : 'bg-ios-card',
-                isActive
-                  ? dark
-                    ? 'border-2 border-white/70'
-                    : 'border-2 border-primary'
-                  : dark
-                    ? 'border-[0.5px] border-white/25'
-                    : 'border border-black/[0.08]',
+                'flex-1 items-center justify-center rounded-[16px] bg-ios-card',
+                isActive ? 'border-2 border-primary' : 'border-2 border-transparent',
               ].join(' ')}
             >
-              <Text
-                className={[
-                  'text-[24px] font-semibold tracking-tight',
-                  dark ? 'text-white' : 'text-ios-label',
-                ].join(' ')}
-              >
+              <Text className="text-[24px] font-semibold tracking-tight text-ios-label">
                 {char}
               </Text>
             </View>
@@ -93,7 +81,9 @@ export function OtpInput({
         maxLength={length}
         autoFocus={autoFocus}
         caretHidden
-        className="absolute h-[58px] w-full opacity-0"
+        keyboardAppearance={isDark ? 'dark' : 'light'}
+        style={{ height: boxHeight }}
+        className="absolute w-full opacity-0"
       />
     </View>
   );

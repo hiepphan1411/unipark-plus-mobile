@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
-import { Alert, Image, RefreshControl, Text, View } from 'react-native';
+import { RefreshControl, View } from 'react-native';
 import { formatCurrency, formatShortDate, useTranslation } from '../../../core/config/i18n';
-import { IOS_COLORS, useTheme } from '../../../core/config/theme';
+import { useDisplaySizes, useTheme } from '../../../core/config/theme';
 import type { MainTabScreenProps } from '../../../core/navigation/navigation.types';
 import {
   parseMoney,
@@ -15,48 +15,52 @@ import { getApiErrorMessage } from '../../../shared/utils/api-error.util';
 import { usePaymentSocket } from '../../../shared/hooks/use-payment-socket';
 import type {
   ActivePackage,
+  PackageCancellationResult,
   PaymentTransaction,
   TopupResult,
 } from '../../../shared/models/user.model';
 import { DEMO_WALLET_BALANCE } from '../../home/libs/home.demo';
 import {
   Appear,
-  BankIcon,
+  Badge,
   Button,
   CheckIcon,
   CollapsibleScreen,
+  FeatureCard,
   Group,
-  InfinityIcon,
   ListRow,
-  PlusIcon,
   PressableScale,
   SectionTitle,
-  Separator,
   Sheet,
-  TicketIcon,
-  WalletIcon,
+  showAlert,
+  Skeleton,
+  SkeletonRow,
+  SkeletonText,
+  Text,
+  useFeatureCardTheme,
 } from '../../../shared/ui';
 import type { PackageOffer } from '../libs/packages.demo';
+import { CancelPackageSheet } from './components/CancelPackageSheet';
 import {
   DEMO_ACTIVE_PACKAGE,
   DEMO_PACKAGES,
   FLAT_FEE_PER_TRIP,
   toPackageOffer,
 } from '../libs/packages.demo';
+import { PaymentQrPanel } from './components/PaymentQrPanel';
 
 // ============================================================
-// Ví & Gói: số dư, nạp nhanh bằng mã VietQR và danh mục gói tháng.
-//
-// Gói tháng hiển thị dạng thẻ đăng ký (tên, giá, quyền lợi) thay cho danh
-// sách dòng như trước; bấm "Thanh toán" là sang màn Checkout riêng.
+// Ví & Gói: số dư, nạp nhanh bằng mã VietQR, gói đang dùng, danh mục gói tháng
+// và giao dịch gần đây. Bấm chọn một gói là sang màn Checkout riêng.
 // ============================================================
 
 export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
   const { t, language } = useTranslation();
-  const { palette, isGlass } = useTheme();
+  const { palette } = useTheme();
   const isBypassMode = useAuthStore((s) => s.isBypassMode);
 
-  const [balance, setBalance] = useState(DEMO_WALLET_BALANCE);
+  // Chạy thật thì không mượn số dư mẫu: khung giữ chỗ che lúc đang tải, tải lỗi thì hiện 0
+  const [balance, setBalance] = useState(() => (isBypassMode ? DEMO_WALLET_BALANCE : 0));
   // Chạy thật thì bắt đầu rỗng - không hiện gói mẫu lẫn với gói Admin đang bán
   const [packages, setPackages] = useState<PackageOffer[]>(() => (isBypassMode ? DEMO_PACKAGES : []));
   const [activePackage, setActivePackage] = useState<ActivePackage | null>(() =>
@@ -64,9 +68,14 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
   );
   const [transactions, setTransactions] = useState<PaymentTransaction[]>([]);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  // Lần tải đầu chưa xong: giữ chỗ thay vì hiện "chưa có gói"/số dư 0 rồi mới nhảy sang số thật
+  const [isLoading, setIsLoading] = useState(!isBypassMode);
   const [topup, setTopup] = useState<TopupResult | null>(null);
   const [isCreatingTopup, setIsCreatingTopup] = useState(false);
+  // Mức nạp đang chọn; mặc định mức thứ hai (50.000 đ) - mức hay dùng nhất
+  const [topUpAmount, setTopUpAmount] = useState(TOPUP_QUICK_AMOUNTS[1]);
   const [isSimulating, setIsSimulating] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
 
   // Kết nối WebSocket /ws/wallet CHỈ trong lúc Sheet chờ chuyển khoản đang mở - tự đóng Sheet +
   // cập nhật số dư ngay khi webhook SePay báo về, không cần người dùng tự kéo-làm-mới.
@@ -96,6 +105,7 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
     if (transactionList) {
       setTransactions(transactionList);
     }
+    setIsLoading(false);
   }, [isBypassMode]);
 
   useFocusEffect(
@@ -115,7 +125,7 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
 
   const handleTopUp = async (amount: number) => {
     if (isBypassMode) {
-      Alert.alert(t('common.notice'), t('settings.system.bypassDesc'));
+      showAlert(t('common.notice'), t('settings.system.bypassDesc'));
       return;
     }
 
@@ -127,7 +137,7 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
         .withLoading(() => paymentService.createTopup(amount), t('common.loading'));
       setTopup(res);
     } catch (err) {
-      Alert.alert(t('common.error'), getApiErrorMessage(err, language));
+      showAlert(t('common.error'), getApiErrorMessage(err, language), undefined, { tone: 'danger' });
     } finally {
       setIsCreatingTopup(false);
     }
@@ -147,9 +157,11 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
 
     setTopup(null);
     void load();
-    Alert.alert(
+    showAlert(
       t('common.success'),
-      t('wallet.topUpSuccess', { amount: formatCurrency(topup.amount, language) })
+      t('wallet.topUpSuccess', { amount: formatCurrency(topup.amount, language) }),
+      undefined,
+      { tone: 'success' }
     );
   }, [walletUpdate, topup, load, t, language]);
 
@@ -167,7 +179,7 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
       setActivePackage(await paymentService.setAutoRenew(autoRenew));
     } catch (err) {
       setActivePackage(previous);
-      Alert.alert(t('common.error'), getApiErrorMessage(err, language));
+      showAlert(t('common.error'), getApiErrorMessage(err, language), undefined, { tone: 'danger' });
     }
   };
 
@@ -181,10 +193,27 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
     try {
       await paymentService.simulateTopupWebhook(topup.referenceCode);
     } catch (err) {
-      Alert.alert(t('common.error'), getApiErrorMessage(err, language));
+      showAlert(t('common.error'), getApiErrorMessage(err, language), undefined, { tone: 'danger' });
     } finally {
       setIsSimulating(false);
     }
+  };
+
+  // Hủy xong: số dư lấy đúng số BE trả về, tải lại gói + giao dịch rồi mới báo thành công
+  const handleCancelled = (result: PackageCancellationResult) => {
+    setCancelOpen(false);
+    setBalance(parseMoney(result.balance));
+    setActivePackage(null);
+    void load();
+    showAlert(
+      t('wallet.cancel.successTitle'),
+      t('wallet.cancel.successDesc', {
+        amount: formatCurrency(parseMoney(result.refundAmount), language),
+        balance: formatCurrency(parseMoney(result.balance), language),
+      }),
+      undefined,
+      { tone: 'success' }
+    );
   };
 
   const estimatedTrips = useMemo(
@@ -192,130 +221,45 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
     [balance]
   );
 
-
   return (
     <CollapsibleScreen
       title={t('wallet.title')}
       eyebrow={t('wallet.subtitle')}
       refreshControl={
-        <RefreshControl
-          refreshing={isRefreshing}
-          onRefresh={refresh}
-          tintColor={isGlass ? '#ffffff' : palette.primary}
-        />
+        <RefreshControl refreshing={isRefreshing} onRefresh={refresh} tintColor={palette.primary} />
       }
     >
       <View className="px-4">
-        {/* Số dư */}
+        {/* Số dư + nạp tiền: chọn mức trước rồi mới bấm nạp, tránh lỡ tay tạo lệnh */}
         <Appear index={0}>
-          <Group>
-            <View className="px-4 pb-[15px] pt-4">
-              <View className="flex-row items-center gap-2">
-                <WalletIcon
-                  size={16}
-                  color={isGlass ? palette.primaryLight : palette.primary}
-                  strokeWidth={2}
-                />
-                <Text
-                  className={[
-                    'text-[12.5px] font-semibold tracking-tight',
-                    isGlass ? 'text-white/60' : 'text-ios-secondary',
-                  ].join(' ')}
-                >
-                  {t('wallet.balanceLabel')}
-                </Text>
-              </View>
-
-              <Text
-                className={[
-                  'mt-[6px] text-[36px] font-bold leading-[40px] tracking-tighter',
-                  isGlass ? 'text-white' : 'text-ios-label',
-                ].join(' ')}
-              >
-                {formatCurrency(balance, language)}
-              </Text>
-              <Text
-                className={[
-                  'mt-[4px] text-[12.5px]',
-                  isGlass ? 'text-white/50' : 'text-ios-secondary',
-                ].join(' ')}
-              >
-                {t('wallet.estimateTrips', { count: estimatedTrips })}
-              </Text>
-
-              <View className="mt-[14px] flex-row flex-wrap gap-2">
-                {TOPUP_QUICK_AMOUNTS.map((amount) => (
-                  <PressableScale
-                    key={amount}
-                    onPress={() => handleTopUp(amount)}
-                    disabled={isCreatingTopup}
-                    scaleTo={0.93}
-                    style={{ width: '23%' }}
-                    className={[
-                      'h-10 items-center justify-center rounded-[12px]',
-                      isGlass
-                        ? 'border-[0.5px] border-white/25 bg-white/[0.12]'
-                        : 'bg-primary/10',
-                    ].join(' ')}
-                  >
-                    <Text
-                      className={[
-                        'text-[13.5px] font-bold tracking-tight',
-                        isGlass ? 'text-white' : 'text-primary',
-                      ].join(' ')}
-                    >
-                      +{amount / 1000}k
-                    </Text>
-                  </PressableScale>
-                ))}
-              </View>
-            </View>
-
-            <Separator />
-
-            <View className="p-3">
-              <Button
-                title={t('wallet.topUpCta')}
-                size="md"
-                leftIcon={
-                  <PlusIcon
-                    size={15}
-                    color={isGlass ? palette.glassDeep : palette.onPrimary}
-                    strokeWidth={2.5}
-                  />
-                }
-                onPress={() => handleTopUp(TOPUP_QUICK_AMOUNTS[1])}
-                isLoading={isCreatingTopup}
-              />
-            </View>
-          </Group>
+          <FeatureCard className="p-5">
+            <BalanceCardContent
+              balance={balance}
+              isLoading={isLoading}
+              estimatedTrips={estimatedTrips}
+              topUpAmount={topUpAmount}
+              onSelectAmount={setTopUpAmount}
+              onTopUp={() => handleTopUp(topUpAmount)}
+              isCreatingTopup={isCreatingTopup}
+            />
+          </FeatureCard>
         </Appear>
 
         {/* Gói đang dùng */}
         <Appear index={1}>
           <SectionTitle title={t('wallet.activePackage')} />
           <Group>
-            {activePackage ? (
+            {isLoading ? (
+              <SkeletonRow titleWidth="45%" subtitleWidth="75%" last />
+            ) : activePackage ? (
               <>
-                {/* Chỉ cho gia hạn khi sắp hết (BE trả renewable) - gia hạn sẽ nối tiếp hạn cũ */}
                 <ListRow
-                  tint={IOS_COLORS.orange}
-                  icon={<TicketIcon size={17} color="#ffffff" strokeWidth={2.1} />}
                   title={activePackage.name}
                   subtitle={t('wallet.activePackageDesc', {
                     days: activePackage.daysLeft,
                     date: formatShortDate(new Date(activePackage.expiresAt), language),
                   })}
-                  value={activePackage.renewable ? t('wallet.renew') : undefined}
-                  showChevron={activePackage.renewable}
-                  onPress={
-                    activePackage.renewable
-                      ? () =>
-                          navigation.navigate('Checkout', {
-                            packageId: String(activePackage.packageId),
-                          })
-                      : undefined
-                  }
+                  showChevron={false}
                 />
                 <ListRow
                   title={t('wallet.autoRenew')}
@@ -326,13 +270,30 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
                   }
                   switchValue={activePackage.autoRenew}
                   onSwitchChange={(value) => void toggleAutoRenew(value)}
+                />
+                {/* Chỉ cho gia hạn khi sắp hết (BE trả renewable) - gia hạn sẽ nối tiếp hạn cũ */}
+                {activePackage.renewable && (
+                  <ListRow
+                    title={t('wallet.renewNow')}
+                    centered
+                    onPress={() =>
+                      navigation.navigate('Checkout', {
+                        packageId: String(activePackage.packageId),
+                      })
+                    }
+                  />
+                )}
+                {/* Hủy luôn mở bảng tính hoàn tiền trước - không hủy thẳng từ một lần chạm */}
+                <ListRow
+                  title={t('wallet.cancel.action')}
+                  destructive
+                  centered
+                  onPress={() => setCancelOpen(true)}
                   last
                 />
               </>
             ) : (
               <ListRow
-                tint={IOS_COLORS.gray}
-                icon={<TicketIcon size={17} color="#ffffff" strokeWidth={2.1} />}
                 title={t('wallet.noPackage')}
                 subtitle={t('wallet.noPackageDesc')}
                 showChevron={false}
@@ -344,20 +305,20 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
 
         {/* Danh mục gói */}
         <Appear index={2}>
-          <SectionTitle
-            title={t('wallet.packagesTitle')}
-            subtitle={t('wallet.packagesSubtitle')}
-          />
+          <SectionTitle title={t('wallet.packagesTitle')} subtitle={t('wallet.packagesSubtitle')} />
           <View className="gap-3">
-            {packages.length === 0 && (
-              <Text
-                className={[
-                  'rounded-[16px] px-4 py-6 text-center text-[13.5px]',
-                  isGlass ? 'bg-white/[0.08] text-white/60' : 'bg-ios-card text-ios-secondary',
-                ].join(' ')}
-              >
-                {t('wallet.noPackages')}
-              </Text>
+            {isLoading && (
+              <>
+                <PackageCardSkeleton />
+                <PackageCardSkeleton />
+              </>
+            )}
+            {!isLoading && packages.length === 0 && (
+              <Group>
+                <Text className="px-4 py-6 text-center text-[14px] text-ios-secondary">
+                  {t('wallet.noPackages')}
+                </Text>
+              </Group>
             )}
             {packages.map((offer) => (
               <PackageCard
@@ -371,38 +332,69 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
               />
             ))}
           </View>
+          <Text className="mt-3 px-4 text-[12.5px] leading-[17px] text-ios-secondary">
+            {t('wallet.packageDesc')}
+          </Text>
         </Appear>
 
-        <Text
-          className={[
-            'mt-4 px-1 text-[12px] leading-[17px]',
-            isGlass ? 'text-white/40' : 'text-ios-tertiary',
-          ].join(' ')}
-        >
-          {t('wallet.packageDesc')}
-        </Text>
-
-        {transactions.length > 0 && (
+        {isLoading && (
           <Appear index={3}>
             <SectionTitle title={t('wallet.transactions.title')} />
             <Group>
-              {transactions.map((item, index) => (
-                <ListRow
-                  key={item.id}
-                  title={t(transactionTitleKey(item))}
-                  subtitle={`${t(`wallet.transactions.status.${item.status}`)} · ${formatShortDate(
-                    new Date(item.createdAt),
-                    language
-                  )}`}
-                  value={`${isIncoming(item) ? '+' : '−'}${formatCurrency(parseMoney(item.amount), language)}`}
-                  showChevron={false}
-                  last={index === transactions.length - 1}
-                />
-              ))}
+              <SkeletonRow titleWidth="50%" subtitleWidth="30%" value />
+              <SkeletonRow titleWidth="40%" subtitleWidth="35%" value />
+              <SkeletonRow titleWidth="55%" subtitleWidth="30%" value last />
+            </Group>
+          </Appear>
+        )}
+
+        {!isLoading && transactions.length > 0 && (
+          <Appear index={3}>
+            <SectionTitle title={t('wallet.transactions.title')} />
+            <Group>
+              {transactions.map((item, index) => {
+                const incoming = isIncoming(item);
+                return (
+                  <ListRow
+                    key={item.id}
+                    title={t(transactionTitleKey(item))}
+                    subtitle={
+                      item.status === 'SUCCESS'
+                        ? formatShortDate(new Date(item.createdAt), language)
+                        : t('wallet.transactions.withStatus', {
+                            date: formatShortDate(new Date(item.createdAt), language),
+                            status: t(`wallet.transactions.status.${item.status}`),
+                          })
+                    }
+                    rightSlot={
+                      <Text
+                        className={[
+                          'text-[16px] font-medium tracking-tight',
+                          incoming ? 'text-ios-green' : 'text-ios-label',
+                        ].join(' ')}
+                      >
+                        {`${incoming ? '+' : '−'}${formatCurrency(parseMoney(item.amount), language)}`}
+                      </Text>
+                    }
+                    showChevron={false}
+                    last={index === transactions.length - 1}
+                  />
+                );
+              })}
             </Group>
           </Appear>
         )}
       </View>
+
+      <CancelPackageSheet
+        visible={cancelOpen}
+        onClose={() => setCancelOpen(false)}
+        activePackage={activePackage}
+        demoPrice={parseMoney(
+          packages.find((offer) => offer.id === activePackage?.packageId)?.price ?? '50000'
+        )}
+        onCancelled={handleCancelled}
+      />
 
       {/* Mã VietQR để chuyển khoản nạp ví */}
       <Sheet
@@ -411,13 +403,8 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
         title={t('wallet.topupTitle')}
         description={t('wallet.topupDesc')}
         footer={
-          <View className="gap-2">
-            <Text
-              className={[
-                'text-center text-[12.5px]',
-                isGlass ? 'text-white/60' : 'text-ios-secondary',
-              ].join(' ')}
-            >
+          <View className="gap-[10px]">
+            <Text className="text-center text-[12.5px] text-ios-secondary">
               {t('wallet.waitingTransfer')}
             </Text>
             {__DEV__ && (
@@ -428,50 +415,119 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
                 onPress={simulatePaid}
               />
             )}
-            <Button title={t('common.close')} onPress={() => setTopup(null)} />
+            <Button title={t('common.close')} variant="neutral" onPress={() => setTopup(null)} />
           </View>
         }
       >
-        {!!topup && (
-          <View className="items-center">
-            <View className="rounded-[18px] bg-white p-4">
-              <Image
-                source={{ uri: topup.qrCode }}
-                style={{ width: 220, height: 220 }}
-                resizeMode="contain"
-              />
-            </View>
-
-            <View className="mt-4 w-full">
-              <Group>
-                <ListRow
-                  tint={IOS_COLORS.blue}
-                  icon={<BankIcon size={17} color="#ffffff" strokeWidth={2} />}
-                  title={topup.bankAccountName}
-                  subtitle={topup.bankAccountNumber}
-                  showChevron={false}
-                />
-                <ListRow
-                  title={t('wallet.quickTopUp')}
-                  value={formatCurrency(topup.amount, language)}
-                  showChevron={false}
-                />
-                <ListRow
-                  title={t('wallet.transferNote')}
-                  value={topup.referenceCode}
-                  showChevron={false}
-                  last
-                />
-              </Group>
-            </View>
-          </View>
-        )}
+        {!!topup && <PaymentQrPanel payment={topup} />}
       </Sheet>
     </CollapsibleScreen>
   );
 }
 
 const RECENT_TRANSACTIONS = 5;
+
+/**
+ * Nội dung thẻ số dư: số dư, ước số lượt, chọn mức nạp rồi mới bấm nạp (tránh lỡ tay tạo
+ * lệnh). Tách riêng để đọc được bộ màu của kiểu thẻ tổng quan đang chọn.
+ */
+function BalanceCardContent({
+  balance,
+  isLoading,
+  estimatedTrips,
+  topUpAmount,
+  onSelectAmount,
+  onTopUp,
+  isCreatingTopup,
+}: {
+  balance: number;
+  isLoading: boolean;
+  estimatedTrips: number;
+  topUpAmount: number;
+  onSelectAmount: (amount: number) => void;
+  onTopUp: () => void;
+  isCreatingTopup: boolean;
+}) {
+  const { t, language } = useTranslation();
+  const card = useFeatureCardTheme();
+  const { component } = useDisplaySizes();
+  if (!card) {
+    return null;
+  }
+
+  return (
+    <>
+      <Text className={['text-[15px] font-medium', card.muted].join(' ')}>
+        {t('wallet.balanceLabel')}
+      </Text>
+      {isLoading ? (
+        <>
+          <SkeletonText size={40} lineHeight={46} width="62%" className="mt-[6px]" />
+          <SkeletonText size={14} width="45%" className="mt-[2px]" />
+        </>
+      ) : (
+        <>
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            className={[
+              'mt-[6px] text-[40px] font-bold leading-[46px] tracking-tighter',
+              card.highlight,
+            ].join(' ')}
+          >
+            {formatCurrency(balance, language)}
+          </Text>
+          <Text className={['mt-[2px] text-[14px]', card.muted].join(' ')}>
+            {t('wallet.estimateTrips', { count: estimatedTrips })}
+          </Text>
+        </>
+      )}
+
+      <Text className={['mt-5 text-[13px] font-medium', card.muted].join(' ')}>
+        {t('wallet.quickTopUp')}
+      </Text>
+      <View className="mt-2 flex-row gap-2">
+        {TOPUP_QUICK_AMOUNTS.map((amount) => {
+          const active = amount === topUpAmount;
+          return (
+            <PressableScale
+              key={amount}
+              grow
+              onPress={() => onSelectAmount(amount)}
+              scaleTo={0.94}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: active }}
+              contentStyle={{ height: Math.round(40 * component) }}
+              // Mức đang chọn chỉ đậm hơn + viền, để nút Nạp bên dưới vẫn là điểm nhấn chính.
+              className={[
+                'items-center justify-center rounded-full border-[1.5px]',
+                active ? card.chipActive : card.chip,
+              ].join(' ')}
+            >
+              <Text
+                className={[
+                  'text-[14px] tracking-tight',
+                  active ? ['font-bold', card.chipActiveText].join(' ') : ['font-medium', card.chipText].join(' '),
+                ].join(' ')}
+              >
+                {t('wallet.amountShort', { value: amount / 1000 })}
+              </Text>
+            </PressableScale>
+          );
+        })}
+      </View>
+
+      <Button
+        title={t('wallet.topUpAmount', { amount: formatCurrency(topUpAmount, language) })}
+        className="mt-4"
+        size="md"
+        variant={card.primaryButton}
+        onPress={onTopUp}
+        isLoading={isCreatingTopup}
+      />
+    </>
+  );
+}
 
 /** Khoá i18n tiêu đề giao dịch - nợ phí gửi xe (PENDING) tách riêng để người dùng nhận ra. */
 function transactionTitleKey(item: PaymentTransaction): string {
@@ -486,7 +542,31 @@ function isIncoming(item: PaymentTransaction): boolean {
   return item.type === 'TOPUP' || item.type === 'REFUND';
 }
 
-/** Thẻ đăng ký một gói: tên, giá, quyền lợi và nút chuyển sang màn thanh toán. */
+/** Giữ chỗ một thẻ gói - cùng khung với PackageCard để danh mục thật thay vào không xô. */
+function PackageCardSkeleton() {
+  const { component } = useDisplaySizes();
+
+  return (
+    <Group>
+      <View className="p-5">
+        <SkeletonText size={17} width="50%" />
+        <SkeletonText size={26} width="42%" className="mt-[6px]" />
+        <SkeletonText size={14} lineHeight={20} width="88%" className="mt-[10px]" />
+        <View className="mt-[12px] gap-[8px]">
+          {(['70%', '58%', '64%'] as const).map((width) => (
+            <View key={width} className="flex-row items-center gap-[10px]">
+              <Skeleton width={15} height={15} radius={8} />
+              <SkeletonText size={14.5} width={width} className="min-w-0 flex-1" />
+            </View>
+          ))}
+        </View>
+        <Skeleton height={Math.round(44 * component)} radius={999} className="mt-5" />
+      </View>
+    </Group>
+  );
+}
+
+/** Thẻ một gói: tên, giá, quyền lợi và nút chuyển sang màn thanh toán. */
 function PackageCard({
   offer,
   isActive,
@@ -500,130 +580,51 @@ function PackageCard({
   onSelect: () => void;
 }) {
   const { t, language } = useTranslation();
-  const { palette, isGlass } = useTheme();
+  const { palette } = useTheme();
 
   const price = parseMoney(offer.price);
-  const highlighted = !!offer.popular;
+  const tag = isActive ? t('wallet.currentPlan') : offer.popular ? t('wallet.popular') : null;
 
   return (
-    <View
-      className={[
-        'overflow-hidden rounded-[22px]',
-        isGlass
-          ? highlighted
-            ? 'border-2 border-white/55 bg-white/[0.16]'
-            : 'border-[0.5px] border-white/20 bg-white/[0.09]'
-          : highlighted
-            ? 'border-2 border-primary bg-ios-card'
-            : 'border border-black/[0.05] bg-ios-card',
-      ].join(' ')}
-    >
-      {(highlighted || isActive) && (
-        <View
-          className={[
-            'flex-row items-center justify-between px-4 py-[7px]',
-            isGlass ? 'bg-white/[0.14]' : 'bg-primary/10',
-          ].join(' ')}
-        >
-          <Text
-            className={[
-              'text-[10.5px] font-bold uppercase tracking-[1.2px]',
-              isGlass ? 'text-white' : 'text-primary',
-            ].join(' ')}
-          >
-            {isActive ? t('wallet.currentPlan') : t('wallet.popular')}
-          </Text>
-          <InfinityIcon
-            size={15}
-            color={isGlass ? '#ffffff' : palette.primary}
-            strokeWidth={2}
-          />
-        </View>
-      )}
-
-      <View className="p-4">
+    <Group>
+      <View className="p-5">
         <View className="flex-row items-start gap-3">
-          <View className="min-w-0 flex-1">
-            <Text
-              numberOfLines={1}
-              className={[
-                'text-[17px] font-bold tracking-tight',
-                isGlass ? 'text-white' : 'text-ios-label',
-              ].join(' ')}
-            >
-              {offer.name}
-            </Text>
-            <View className="mt-[3px] flex-row items-baseline gap-[5px]">
-              <Text
-                className={[
-                  'text-[24px] font-extrabold tracking-tighter',
-                  isGlass ? 'text-primary-light' : 'text-primary',
-                ].join(' ')}
-              >
-                {formatCurrency(price, language)}
-              </Text>
-              <Text
-                className={[
-                  'text-[12.5px] font-semibold',
-                  isGlass ? 'text-white/50' : 'text-ios-secondary',
-                ].join(' ')}
-              >
-                {t('wallet.perDuration', { count: offer.durationDays })}
-              </Text>
-            </View>
-          </View>
-          <View
-            className={[
-              'h-[38px] w-[38px] items-center justify-center rounded-[13px]',
-              isGlass ? 'border-[0.5px] border-white/25 bg-white/15' : 'bg-primary/10',
-            ].join(' ')}
+          <Text
+            numberOfLines={2}
+            className="min-w-0 flex-1 text-[17px] font-semibold tracking-tight text-ios-label"
           >
-            <TicketIcon
-              size={19}
-              color={isGlass ? palette.primaryLight : palette.primary}
-              strokeWidth={2}
-            />
-          </View>
+            {offer.name}
+          </Text>
+          {!!tag && <Badge label={tag} tone={isActive ? 'success' : 'primary'} />}
+        </View>
+
+        <View className="mt-[6px] flex-row items-baseline gap-[5px]">
+          <Text className="text-[26px] font-bold tracking-tighter text-ios-label">
+            {formatCurrency(price, language)}
+          </Text>
+          <Text className="text-[14px] text-ios-secondary">
+            {t('wallet.perDuration', { count: offer.durationDays })}
+          </Text>
         </View>
 
         {offer.description ? (
-          <Text
-            className={[
-              'mt-[12px] text-[13px] leading-[19px]',
-              isGlass ? 'text-white/75' : 'text-ios-label',
-            ].join(' ')}
-          >
+          <Text className="mt-[10px] text-[14px] leading-[20px] text-ios-secondary">
             {offer.description}
           </Text>
         ) : null}
 
-        <View className="mt-[14px] gap-[9px]">
-          {offer.featureKeys.map((key) => (
-            <View key={key} className="flex-row items-center gap-[9px]">
-              <View
-                className={[
-                  'h-[18px] w-[18px] items-center justify-center rounded-full',
-                  isGlass ? 'bg-white/20' : 'bg-primary/[0.12]',
-                ].join(' ')}
-              >
-                <CheckIcon
-                  size={11}
-                  color={isGlass ? '#ffffff' : palette.primary}
-                  strokeWidth={3}
-                />
+        {offer.featureKeys.length > 0 && (
+          <View className="mt-[12px] gap-[8px]">
+            {offer.featureKeys.map((key) => (
+              <View key={key} className="flex-row items-center gap-[10px]">
+                <CheckIcon size={15} color={palette.primary} strokeWidth={2.6} />
+                <Text numberOfLines={2} className="min-w-0 flex-1 text-[14.5px] text-ios-label">
+                  {t(key)}
+                </Text>
               </View>
-              <Text
-                numberOfLines={1}
-                className={[
-                  'min-w-0 flex-1 text-[13px]',
-                  isGlass ? 'text-white/75' : 'text-ios-label',
-                ].join(' ')}
-              >
-                {t(key)}
-              </Text>
-            </View>
-          ))}
-        </View>
+            ))}
+          </View>
+        )}
 
         <Button
           title={
@@ -633,13 +634,13 @@ function PackageCard({
                 : t('wallet.inUse')
               : t('wallet.choosePackage')
           }
-          variant={highlighted || isActive ? 'primary' : 'secondary'}
+          variant={offer.popular && !isActive ? 'primary' : 'secondary'}
           size="md"
-          className="mt-4"
+          className="mt-5"
           disabled={isActive && !canRenew}
           onPress={onSelect}
         />
       </View>
-    </View>
+    </Group>
   );
 }

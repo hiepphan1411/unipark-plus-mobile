@@ -27,7 +27,7 @@ export const DEMO_HISTORY: ParkingHistoryItem[] = [
     checkOutAt: null,
     fee: null,
     isMonthlyPass: false,
-    zone: 'Khu A · Nhà xe chính',
+    zone: 'Nhà xe chính',
     slot: 'A-12',
     gateIn: 'GATE_IN_01',
   },
@@ -38,7 +38,7 @@ export const DEMO_HISTORY: ParkingHistoryItem[] = [
     checkOutAt: hoursAgo(19),
     fee: 3000,
     isMonthlyPass: false,
-    zone: 'Khu A · Nhà xe chính',
+    zone: 'Nhà xe chính',
     slot: 'A-08',
     gateIn: 'GATE_IN_01',
     gateOut: 'GATE_OUT_01',
@@ -50,7 +50,7 @@ export const DEMO_HISTORY: ParkingHistoryItem[] = [
     checkOutAt: hoursAgo(45),
     fee: 0,
     isMonthlyPass: true,
-    zone: 'Khu A · Nhà xe chính',
+    zone: 'Nhà xe chính',
     slot: 'A-21',
     gateIn: 'GATE_IN_02',
     gateOut: 'GATE_OUT_01',
@@ -62,7 +62,7 @@ export const DEMO_HISTORY: ParkingHistoryItem[] = [
     checkOutAt: hoursAgo(69),
     fee: 3000,
     isMonthlyPass: false,
-    zone: 'Khu B · Khối X',
+    zone: 'Nhà xe khối X',
     slot: 'B-04',
     gateIn: 'GATE_IN_02',
     gateOut: 'GATE_OUT_02',
@@ -74,7 +74,7 @@ export const DEMO_HISTORY: ParkingHistoryItem[] = [
     checkOutAt: hoursAgo(92),
     fee: 0,
     isMonthlyPass: true,
-    zone: 'Khu A · Nhà xe chính',
+    zone: 'Nhà xe chính',
     slot: 'A-15',
     gateIn: 'GATE_IN_01',
     gateOut: 'GATE_OUT_01',
@@ -86,7 +86,7 @@ export const DEMO_HISTORY: ParkingHistoryItem[] = [
     checkOutAt: hoursAgo(118),
     fee: 3000,
     isMonthlyPass: false,
-    zone: 'Khu C · Giảng viên',
+    zone: 'Khu giảng viên',
     slot: 'C-02',
     gateIn: 'GATE_IN_03',
     gateOut: 'GATE_OUT_03',
@@ -98,7 +98,7 @@ export const DEMO_HISTORY: ParkingHistoryItem[] = [
     checkOutAt: hoursAgo(139),
     fee: 4000,
     isMonthlyPass: false,
-    zone: 'Khu B · Khối X',
+    zone: 'Nhà xe khối X',
     slot: 'B-17',
     gateIn: 'GATE_IN_02',
     gateOut: 'GATE_OUT_02',
@@ -110,7 +110,7 @@ export const DEMO_HISTORY: ParkingHistoryItem[] = [
     checkOutAt: hoursAgo(165),
     fee: 0,
     isMonthlyPass: true,
-    zone: 'Khu A · Nhà xe chính',
+    zone: 'Nhà xe chính',
     slot: 'A-06',
     gateIn: 'GATE_IN_01',
     gateOut: 'GATE_OUT_01',
@@ -122,7 +122,7 @@ export const DEMO_HISTORY: ParkingHistoryItem[] = [
     checkOutAt: hoursAgo(188),
     fee: 3000,
     isMonthlyPass: false,
-    zone: 'Khu A · Nhà xe chính',
+    zone: 'Nhà xe chính',
     slot: 'A-19',
     gateIn: 'GATE_IN_01',
     gateOut: 'GATE_OUT_02',
@@ -134,7 +134,7 @@ export const DEMO_HISTORY: ParkingHistoryItem[] = [
     checkOutAt: hoursAgo(214),
     fee: 3000,
     isMonthlyPass: false,
-    zone: 'Khu B · Khối X',
+    zone: 'Nhà xe khối X',
     slot: 'B-09',
     gateIn: 'GATE_IN_02',
     gateOut: 'GATE_OUT_02',
@@ -146,7 +146,7 @@ export const DEMO_HISTORY: ParkingHistoryItem[] = [
     checkOutAt: hoursAgo(236),
     fee: 0,
     isMonthlyPass: true,
-    zone: 'Khu A · Nhà xe chính',
+    zone: 'Nhà xe chính',
     slot: 'A-11',
     gateIn: 'GATE_IN_01',
     gateOut: 'GATE_OUT_01',
@@ -158,7 +158,7 @@ export const DEMO_HISTORY: ParkingHistoryItem[] = [
     checkOutAt: hoursAgo(259),
     fee: 4000,
     isMonthlyPass: false,
-    zone: 'Khu C · Giảng viên',
+    zone: 'Khu giảng viên',
     slot: 'C-07',
     gateIn: 'GATE_IN_03',
     gateOut: 'GATE_OUT_03',
@@ -166,7 +166,7 @@ export const DEMO_HISTORY: ParkingHistoryItem[] = [
 ];
 
 export interface HistorySummary {
-  /** Số lượt đã hoàn thành trong 30 ngày gần nhất. */
+  /** Số lượt đã hoàn thành trong tháng hiện tại. */
   trips: number;
   /** Tổng số phút đã gửi xe. */
   minutes: number;
@@ -178,11 +178,17 @@ export interface HistorySummary {
 
 const FLAT_FEE_PER_TRIP = 3000;
 
-/** Tính nhanh vài con số tổng quan từ chính danh sách đang hiển thị. */
-export function summarizeHistory(items: ParkingHistoryItem[]): HistorySummary {
+/** Tổng quan tháng hiện tại, tính từ chính danh sách đang hiển thị (khớp nhãn "Tháng này"). */
+export function summarizeHistory(
+  items: ParkingHistoryItem[],
+  now: Date = new Date()
+): HistorySummary {
   return items.reduce<HistorySummary>(
     (acc, item) => {
-      if (!item.checkOutAt) {
+      const checkIn = new Date(item.checkInAt);
+      const inThisMonth =
+        checkIn.getFullYear() === now.getFullYear() && checkIn.getMonth() === now.getMonth();
+      if (!item.checkOutAt || !inThisMonth) {
         return acc;
       }
       const minutes = Math.round(

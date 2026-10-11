@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from '../../../../core/config/i18n';
 import {
   AuthScaffold,
   Button,
   OTP_LENGTH,
   OtpInput,
+  Text,
   TextButton,
 } from '../../../../shared/ui';
 
@@ -91,10 +92,10 @@ export function OtpStep({
       />
 
       {!!error && (
-        <Text className="ml-1 mt-3 text-[13px] font-medium text-ios-red">{error}</Text>
+        <Text className="mx-4 mt-3 text-[13px] text-ios-red">{error}</Text>
       )}
       {!error && !!resentMessage && (
-        <Text className="ml-1 mt-3 text-[13px] font-medium text-ios-green">
+        <Text className="mx-4 mt-3 text-[13px] text-ios-green">
           {resentMessage}
         </Text>
       )}

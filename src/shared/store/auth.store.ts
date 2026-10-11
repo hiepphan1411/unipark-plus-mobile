@@ -2,7 +2,11 @@ import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { authService } from '../services/auth.service';
 import { ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY } from '../services/http.service';
-import { getActiveBaseUrl, setActiveBaseUrl } from '../constants/api.constants';
+import {
+  getActiveBaseUrl,
+  resetActiveBaseUrl,
+  setActiveBaseUrl,
+} from '../constants/api.constants';
 import type { AuthSession, LoginResult, User } from '../models/user.model';
 
 // ============================================================
@@ -55,6 +59,8 @@ interface AuthState {
   setReputationPoint: (points: number) => void;
   logout: () => Promise<void>;
   updateServerUrl: (newUrl: string) => void;
+  /** Quay về máy chủ mặc định (DEFAULT_BACKEND_URL). */
+  resetServerUrl: () => void;
 }
 
 async function persistTokens(session: {
@@ -128,8 +134,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   applySession: async (session, activate = true) => {
     await persistTokens(session);
+    // Phiên thiếu hồ sơ (OTP thiết bị mới) thì hỏi /auth/me luôn, để trang chủ có tên ngay
+    // chứ không hiện tạm "Sinh viên" tới lần làm mới đầu tiên.
+    const user = session.user ?? (await authService.getMe().catch(() => null));
     set({
-      user: session.user,
+      user,
       isAuthenticated: activate,
       isBypassMode: false,
     });
@@ -175,6 +184,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   updateServerUrl: (newUrl) => {
     setActiveBaseUrl(newUrl);
+    set({ serverUrl: getActiveBaseUrl() });
+  },
+
+  resetServerUrl: () => {
+    resetActiveBaseUrl();
     set({ serverUrl: getActiveBaseUrl() });
   },
 }));

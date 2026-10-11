@@ -1,17 +1,9 @@
 import React from 'react';
 import { View } from 'react-native';
 import { formatCurrency, useTranslation } from '../../../../core/config/i18n';
-import { useTheme } from '../../../../core/config/theme';
 import { parseMoney } from '../../../../shared/services/parking.service';
 import type { ServicePackage } from '../../../../shared/models/user.model';
-import {
-  AuthScaffold,
-  Button,
-  CardIcon,
-  OfferCard,
-  TextButton,
-  WalletIcon,
-} from '../../../../shared/ui';
+import { AuthScaffold, Button, OfferCard, TextButton } from '../../../../shared/ui';
 
 // ============================================================
 // Bước 4: giới thiệu gói tháng và ví điện tử.
@@ -21,17 +13,19 @@ import {
 
 export function RegisterOfferStep({
   packages,
+  isLoadingPackages,
   onChoose,
   onSkip,
   progress,
 }: {
   packages: ServicePackage[];
+  /** Danh mục gói còn đang tải (tải song song lúc khai báo xe ở bước 3). */
+  isLoadingPackages: boolean;
   onChoose: () => void;
   onSkip: () => void;
   progress: { current: number; total: number; label?: string };
 }) {
   const { t, language } = useTranslation();
-  const { palette } = useTheme();
 
   const monthlyPackage = packages[0];
   const packagePrice = monthlyPackage
@@ -54,10 +48,10 @@ export function RegisterOfferStep({
     >
       <View className="gap-3">
         <OfferCard
-          highlighted
-          icon={<CardIcon size={19} color={palette.onPrimary} strokeWidth={2.1} />}
+          tag={t('wallet.popular')}
           title={monthlyPackage?.name ?? t('auth.register.offer.packageTitle')}
           price={packagePrice}
+          isLoading={isLoadingPackages}
           description={t('auth.register.offer.packageDesc')}
           action={
             <Button
@@ -69,7 +63,6 @@ export function RegisterOfferStep({
         />
 
         <OfferCard
-          icon={<WalletIcon size={19} color={palette.onPrimary} strokeWidth={2.1} />}
           title={t('auth.register.offer.topUpTitle')}
           description={t('auth.register.offer.topUpDesc')}
           action={

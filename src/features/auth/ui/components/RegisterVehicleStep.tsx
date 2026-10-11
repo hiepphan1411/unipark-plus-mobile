@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from '../../../../core/config/i18n';
 import { useTheme } from '../../../../core/config/theme';
 import {
   AuthScaffold,
   Button,
   CameraIcon,
-  CardIcon,
+  ChevronRightIcon,
+  EditIcon,
   OptionCard,
+  Text,
   TextButton,
 } from '../../../../shared/ui';
 import {
@@ -46,8 +48,8 @@ export function RegisterVehicleStep({
   progress: { current: number; total: number; label?: string };
 }) {
   const { t } = useTranslation();
-  const { palette, isGlass } = useTheme();
-  const iconColor = isGlass ? '#ffffff' : palette.primary;
+  const { palette, ios } = useTheme();
+  const iconColor = palette.primary;
   const [method, setMethod] = useState<VehicleMethod>('choose');
 
   return (
@@ -71,18 +73,20 @@ export function RegisterVehicleStep({
             subtitle={t('vehicles.scan.chooseAiOptionDesc')}
             leading={
               <MethodIcon>
-                <CameraIcon size={19} color={iconColor} strokeWidth={2} />
+                <CameraIcon size={24} color={iconColor} strokeWidth={1.8} />
               </MethodIcon>
             }
+            trailing={<ChevronRightIcon color={ios.tertiary} />}
             onPress={() => setMethod('scan')}
           />
           <OptionCard
             title={t('vehicles.scan.chooseManualOption')}
             leading={
               <MethodIcon>
-                <CardIcon size={19} color={iconColor} strokeWidth={2} />
+                <EditIcon size={24} color={iconColor} strokeWidth={1.8} />
               </MethodIcon>
             }
+            trailing={<ChevronRightIcon color={ios.tertiary} />}
             onPress={() => setMethod('manual')}
           />
         </View>
@@ -111,12 +115,7 @@ export function RegisterVehicleStep({
         </>
       )}
 
-      <Text
-        className={[
-          'mt-3 px-1 text-center text-[12.5px] leading-[18px]',
-          isGlass ? 'text-white/55' : 'text-ios-secondary',
-        ].join(' ')}
-      >
+      <Text className="mt-3 px-4 text-center text-[13px] leading-[18px] text-ios-secondary">
         {t('vehicles.form.desc')}
       </Text>
     </AuthScaffold>

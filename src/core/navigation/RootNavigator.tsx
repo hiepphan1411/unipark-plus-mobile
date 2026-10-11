@@ -4,6 +4,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useTheme } from '../config/theme';
 import { useAuthStore } from '../../shared/store/auth.store';
+import { useHasNfc } from '../../shared/store/nfc.store';
 import { AppTabBar } from '../../shared/ui';
 import type { MainTabParamList, RootStackParamList } from './navigation.types';
 
@@ -18,6 +19,8 @@ import { ReputationScreen } from '../../features/reputation/ui/ReputationScreen'
 import { VehiclesScreen } from '../../features/vehicles/ui/VehiclesScreen';
 import { ProfileScreen } from '../../features/profile/ui/ProfileScreen';
 import { SettingsScreen } from '../../features/settings/ui/SettingsScreen';
+import { HomeCustomizeScreen } from '../../features/settings/ui/HomeCustomizeScreen';
+import { DisplaySizeScreen } from '../../features/settings/ui/DisplaySizeScreen';
 import { NfcGateScreen } from '../../features/nfc/ui/NfcGateScreen';
 import { ChangePasswordScreen } from '../../features/auth/ui/ChangePasswordScreen';
 import { TrustedDevicesScreen } from '../../features/auth/ui/TrustedDevicesScreen';
@@ -37,13 +40,18 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 function MainTabNavigator() {
   // Người vừa đăng ký và chọn quan tâm gói tháng thì mở thẳng tab Ví & Gói.
   const onboardingTarget = useAuthStore((s) => s.onboardingTarget);
+  // Máy không có NFC thì không có nút chạm NFC trên thanh tab (không có phương án thay thế)
+  const hasNfc = useHasNfc();
 
   return (
     <Tab.Navigator
       initialRouteName={onboardingTarget ?? 'Home'}
       screenOptions={{ headerShown: false, animation: 'shift' }}
       tabBar={(props) => (
-        <AppTabBar {...props} onScan={() => props.navigation.navigate('NfcGate' as never)} />
+        <AppTabBar
+          {...props}
+          onScan={hasNfc ? () => props.navigation.navigate('NfcGate' as never) : undefined}
+        />
       )}
     >
       <Tab.Screen name="Home" component={HomeScreen} />
@@ -59,16 +67,11 @@ function MainTabNavigator() {
 export function RootNavigator() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const isInitializing = useAuthStore((s) => s.isInitializing);
-  const { palette, isGlass } = useTheme();
-
+  const { ios } = useTheme();
   if (isInitializing) {
     return (
-      <View
-        className={['flex-1 items-center justify-center', isGlass ? 'bg-glass-deep' : 'bg-ios-bg'].join(
-          ' '
-        )}
-      >
-        <ActivityIndicator size="large" color={isGlass ? '#ffffff' : palette.primary} />
+      <View className="flex-1 items-center justify-center bg-ios-bg">
+        <ActivityIndicator size="large" color={ios.secondary} />
       </View>
     );
   }
@@ -97,6 +100,8 @@ export function RootNavigator() {
             options={{ animation: 'fade' }}
           />
           <Stack.Screen name="Settings" component={SettingsScreen} />
+          <Stack.Screen name="HomeCustomize" component={HomeCustomizeScreen} />
+          <Stack.Screen name="DisplaySize" component={DisplaySizeScreen} />
           <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
           <Stack.Screen name="TrustedDevices" component={TrustedDevicesScreen} />
           <Stack.Screen name="Checkout" component={CheckoutScreen} />

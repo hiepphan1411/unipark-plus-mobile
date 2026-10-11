@@ -4,6 +4,7 @@
 // ============================================================
 
 export { BlurView } from './blur';
+export { Text } from './Text';
 export * from './icons';
 export {
   Animated,
@@ -17,7 +18,7 @@ export {
   useCollapsibleHeader,
 } from './motion';
 export type { CollapsibleHeaderMotion, PressableScaleProps } from './motion';
-export { Button, TextButton, buttonForegroundColor } from './Button';
+export { Button, TextButton, buttonForegroundColor, buttonVariantClasses } from './Button';
 export type { ButtonProps, ButtonSize, ButtonVariant } from './Button';
 export { TextField, FieldGroup, ChipGroup } from './TextField';
 export type { TextFieldProps } from './TextField';
@@ -34,19 +35,25 @@ export {
 } from './ListGroup';
 export type { ListRowProps } from './ListGroup';
 export { ProgressBar, ProgressRing, Segmented, StatTile } from './Cards';
-export {
-  GlassBackground,
-  GlassCard,
-  GlassAlertCard,
-  GlassButton,
-  GlassStat,
-  GlassSectionHeader,
-  GlassShortcut,
-} from './Glass';
+export { GlassButton, GlassCard, GlassShortcut, GlassSurface } from './Glass';
 export { Badge, StatusPill } from './Badge';
+export { PlateTag } from './Plate';
 export type { BadgeTone } from './Badge';
-export { Avatar, initialsOf } from './Avatar';
+export { Avatar, UserAvatar, initialsOf } from './Avatar';
+export { ImageViewer } from './ImageViewer';
+export { FeatureCard, useFeatureCardTheme } from './FeatureCard';
+export type { FeatureCardTheme } from './FeatureCard';
 export { Sheet } from './Sheet';
+export { StepSlider } from './StepSlider';
+export { Portal, PortalHost, useHardwareBack } from './Portal';
+export { DialogHost, showAlert, showDialog } from './Dialog';
+export type { DialogAction, DialogActionStyle, DialogOptions, DialogTone } from './Dialog';
+export {
+  KeyboardAwareScrollView,
+  useKeyboardAwareField,
+  useKeyboardMetrics,
+} from './keyboard';
+export type { KeyboardAwareScrollViewProps, KeyboardMetrics } from './keyboard';
 export { OptionCard, OfferCard } from './OptionCard';
 export { AuthScaffold, StepProgress, AuthFooterNote } from './AuthScaffold';
 export type { AuthScaffoldProps } from './AuthScaffold';
@@ -61,6 +68,8 @@ export {
 } from './Screen';
 export { useMutedIconColor } from './tint';
 export { LogoMark, LogoWordmark } from './Logo';
-export { AppTabBar } from './TabBar';
+export { AppTabBar, useTabBarClearance } from './TabBar';
 export { LoadingOverlay } from './LoadingOverlay';
+export { Skeleton, SkeletonRow, SkeletonText } from './Skeleton';
+export type { SkeletonProps } from './Skeleton';
 

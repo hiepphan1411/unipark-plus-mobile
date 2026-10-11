@@ -2,7 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
-import { Alert, Platform } from 'react-native';
+import { Platform } from 'react-native';
+import { showAlert } from '../../../shared/ui';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -42,7 +43,7 @@ export function usePushNotifications() {
       }
       if (finalStatus !== 'granted') {
         console.log('Failed to get push token for push notification!');
-        // Tùy chọn: Alert.alert('Quyền thông báo bị từ chối');
+        // Tùy chọn: showAlert('Quyền thông báo bị từ chối');
         return;
       }
 
@@ -51,7 +52,7 @@ export function usePushNotifications() {
         console.log('FCM Token:', token);
       } catch (e: any) {
         console.error('Lỗi khi lấy FCM token:', e);
-        Alert.alert('Lỗi FCM Token', e?.message || 'Không thể lấy token');
+        showAlert('Lỗi FCM Token', e?.message || 'Không thể lấy token', undefined, { tone: 'danger' });
       }
     } else {
       console.log('Must use physical device for Push Notifications on iOS');

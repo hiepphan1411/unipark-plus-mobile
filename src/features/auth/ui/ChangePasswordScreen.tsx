@@ -1,18 +1,26 @@
 import React, { useState } from 'react';
-import { View, Text, Alert } from 'react-native';
+
 import { useTranslation } from '../../../core/config/i18n';
 import type { RootStackScreenProps } from '../../../core/navigation/navigation.types';
 import { authService } from '../../../shared/services/auth.service';
 import { getApiErrorMessage } from '../../../shared/utils/api-error.util';
 import {
-  ScreenContainer,
-  NavigationHeader,
-  TextField,
   Button,
+  FieldGroup,
+  KeyboardAwareScrollView,
   LockIcon,
+  NavigationHeader,
+  ScreenContainer,
+  showAlert,
+  Text,
+  TextField,
   useMutedIconColor,
 } from '../../../shared/ui';
 import { isValidPassword } from '../../../shared/utils/format.util';
+
+// ============================================================
+// Đổi mật khẩu khi đã đăng nhập: mật khẩu hiện tại + mật khẩu mới nhập hai lần.
+// ============================================================
 
 export function ChangePasswordScreen({ navigation }: RootStackScreenProps<'ChangePassword'>) {
   const { t, language } = useTranslation();
@@ -27,7 +35,7 @@ export function ChangePasswordScreen({ navigation }: RootStackScreenProps<'Chang
 
   const handleSubmit = async () => {
     if (!currentPassword) {
-      setError(t('auth.forgot.errors.emptyCurrent', { defaultValue: 'Vui lòng nhập mật khẩu hiện tại.' }));
+      setError(t('settings.changePassword.errors.emptyCurrent'));
       return;
     }
     if (!isValidPassword(newPassword)) {
@@ -43,9 +51,9 @@ export function ChangePasswordScreen({ navigation }: RootStackScreenProps<'Chang
     setError('');
     try {
       await authService.changePassword(currentPassword, newPassword);
-      Alert.alert(t('common.success'), t('settings.account.changePasswordSuccess', { defaultValue: 'Đổi mật khẩu thành công.' }), [
-        { text: 'OK', onPress: () => navigation.goBack() },
-      ]);
+      showAlert(t('common.success'), t('settings.changePassword.success'), [
+        { text: t('common.done'), onPress: () => navigation.goBack() },
+      ], { tone: 'success' });
     } catch (err) {
       setError(getApiErrorMessage(err, language));
     } finally {
@@ -53,65 +61,77 @@ export function ChangePasswordScreen({ navigation }: RootStackScreenProps<'Chang
     }
   };
 
+  const clearError = () => setError('');
+
   return (
     <ScreenContainer>
       <NavigationHeader title={t('settings.account.changePassword')} onBack={() => navigation.goBack()} />
 
-      <View className="p-4 gap-4">
-        <TextField
-          label={t('auth.forgot.newPassword.passwordLabel', { defaultValue: 'Mật khẩu hiện tại' })}
-          leftIcon={<LockIcon size={20} color={iconColor} />}
-          value={currentPassword}
-          onChangeText={(value) => {
-            setCurrentPassword(value);
-            setError('');
-          }}
-          placeholder="••••••••"
-          secureTextEntry={!showPassword}
-          autoCapitalize="none"
-          togglePassword
-          passwordVisible={showPassword}
-          onTogglePassword={() => setShowPassword((value) => !value)}
-        />
-        <TextField
-          label={t('auth.forgot.newPassword.newLabel', { defaultValue: 'Mật khẩu mới' })}
-          leftIcon={<LockIcon size={20} color={iconColor} />}
-          value={newPassword}
-          onChangeText={(value) => {
-            setNewPassword(value);
-            setError('');
-          }}
-          placeholder="••••••••"
-          secureTextEntry={!showPassword}
-          autoCapitalize="none"
-        />
-        <TextField
-          label={t('auth.forgot.newPassword.confirmLabel', { defaultValue: 'Xác nhận mật khẩu mới' })}
-          leftIcon={<LockIcon size={20} color={iconColor} />}
-          value={confirmPassword}
-          onChangeText={(value) => {
-            setConfirmPassword(value);
-            setError('');
-          }}
-          placeholder="••••••••"
-          secureTextEntry={!showPassword}
-          autoCapitalize="none"
-          returnKeyType="go"
-          onSubmitEditing={handleSubmit}
-        />
+      <KeyboardAwareScrollView contentContainerStyle={{ padding: 16, paddingBottom: 48 }}>
+        <FieldGroup>
+          <TextField
+            embedded
+            label={t('settings.changePassword.current')}
+            leftIcon={<LockIcon size={20} color={iconColor} />}
+            value={currentPassword}
+            onChangeText={(value) => {
+              setCurrentPassword(value);
+              clearError();
+            }}
+            placeholder="••••••••"
+            secureTextEntry={!showPassword}
+            autoCapitalize="none"
+            togglePassword
+            passwordVisible={showPassword}
+            onTogglePassword={() => setShowPassword((value) => !value)}
+          />
+        </FieldGroup>
 
-        {!!error && (
-          <Text className="ml-1 mt-1 text-[13px] font-medium text-ios-red">{error}</Text>
-        )}
+        <FieldGroup className="mt-5">
+          <TextField
+            embedded
+            label={t('auth.forgot.newPassword.passwordLabel')}
+            leftIcon={<LockIcon size={20} color={iconColor} />}
+            value={newPassword}
+            onChangeText={(value) => {
+              setNewPassword(value);
+              clearError();
+            }}
+            placeholder="••••••••"
+            secureTextEntry={!showPassword}
+            autoCapitalize="none"
+          />
+          <TextField
+            embedded
+            label={t('auth.forgot.newPassword.confirmLabel')}
+            leftIcon={<LockIcon size={20} color={iconColor} />}
+            value={confirmPassword}
+            onChangeText={(value) => {
+              setConfirmPassword(value);
+              clearError();
+            }}
+            placeholder="••••••••"
+            secureTextEntry={!showPassword}
+            autoCapitalize="none"
+            returnKeyType="go"
+            onSubmitEditing={handleSubmit}
+          />
+        </FieldGroup>
+
+        <Text className="mx-4 mt-2 text-[13px] leading-[18px] text-ios-secondary">
+          {t('settings.changePassword.hint')}
+        </Text>
+
+        {!!error && <Text className="mx-4 mt-3 text-[13px] text-ios-red">{error}</Text>}
 
         <Button
-          title={t('common.save', { defaultValue: 'Lưu thay đổi' })}
+          title={t('common.save')}
           isLoading={isBusy}
           disabled={!currentPassword || !newPassword || !confirmPassword}
           onPress={handleSubmit}
-          className="mt-4"
+          className="mt-6"
         />
-      </View>
+      </KeyboardAwareScrollView>
     </ScreenContainer>
   );
 }

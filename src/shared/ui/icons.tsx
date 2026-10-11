@@ -165,6 +165,16 @@ export const PlusIcon = ({
   </Frame>
 );
 
+export const MinusIcon = ({
+  size,
+  color = "#fff",
+  strokeWidth = 2.4,
+}: IconProps) => (
+  <Frame size={size}>
+    <Path d="M5 12h14" {...stroke(color, strokeWidth)} />
+  </Frame>
+);
+
 export const HistoryIcon = ({
   size,
   color = "#fff",
@@ -853,5 +863,43 @@ export const PhoneIcon = ({
       d="M8.2 3.8 10 7.4l-1.9 1.7a11 11 0 0 0 4.8 4.8l1.7-1.9 3.6 1.8v3.1a1.8 1.8 0 0 1-2 1.8C9.5 18.1 5.9 14.5 4.2 5.8a1.8 1.8 0 0 1 1.8-2z"
       {...stroke(color, strokeWidth)}
     />
+  </Frame>
+);
+
+export const EditIcon = ({
+  size,
+  color = "#fff",
+  strokeWidth = 1.9,
+}: IconProps) => (
+  <Frame size={size}>
+    <Path
+      d="M15.2 5.2l3.6 3.6M4.5 19.5l1-4.4L16.3 4.3a1.7 1.7 0 0 1 2.4 0l1 1a1.7 1.7 0 0 1 0 2.4L8.9 18.5z"
+      {...stroke(color, strokeWidth)}
+    />
+  </Frame>
+);
+
+export const CopyIcon = ({
+  size,
+  color = "#fff",
+  strokeWidth = 1.9,
+}: IconProps) => (
+  <Frame size={size}>
+    <Rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.6" {...stroke(color, strokeWidth)} />
+    <Path
+      d="M15.5 8.5V6.6A2.6 2.6 0 0 0 12.9 4H6.6A2.6 2.6 0 0 0 4 6.6v6.3a2.6 2.6 0 0 0 2.6 2.6h1.9"
+      {...stroke(color, strokeWidth)}
+    />
+  </Frame>
+);
+
+export const DownloadIcon = ({
+  size,
+  color = "#fff",
+  strokeWidth = 2,
+}: IconProps) => (
+  <Frame size={size}>
+    <Path d="M12 4v11m0 0-4.2-4.2M12 15l4.2-4.2" {...stroke(color, strokeWidth)} />
+    <Path d="M5 16.5v1.4A2.1 2.1 0 0 0 7.1 20h9.8a2.1 2.1 0 0 0 2.1-2.1v-1.4" {...stroke(color, strokeWidth)} />
   </Frame>
 );

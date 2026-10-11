@@ -36,7 +36,8 @@ export type LoginResult =
 
 export interface AuthSession {
   status: 'SUCCESS';
-  user: User;
+  /** POST /auth/login/verify-device-otp chỉ trả token, không kèm hồ sơ. */
+  user?: User;
   accessToken: string;
   refreshToken: string;
 }
@@ -171,6 +172,60 @@ export type CheckoutPaymentMethod =
   | 'WALLET_DEBT'
   | 'SEPAY_PENDING';
 
+/** Kết quả một lượt chạm điện thoại ở làn - khớp PhoneTapOutcome của Backend. */
+export type PhoneTapOutcome =
+  | 'MATCHED'
+  | 'GATE_BUSY'
+  | 'LOT_FULL'
+  | 'ACCOUNT_INVALID'
+  | 'ALREADY_PARKED'
+  | 'NO_REGISTERED_VEHICLE'
+  | 'SESSION_NOT_FOUND'
+  | 'CAMERA_ERROR'
+  | 'AI_LOW_CONFIDENCE'
+  | 'PLATE_MISMATCH'
+  | 'SYSTEM_ERROR';
+
+export interface PhoneTapSession {
+  id: string;
+  /** Biển số lúc vào. */
+  plate: string;
+  entryTime: string;
+  exitTime: string | null;
+  durationMinutes: number | null;
+  /** Chuỗi tiền 2 chữ số thập phân, chỉ có khi ra. */
+  fee: string | null;
+  paymentMethod: CheckoutPaymentMethod | null;
+  coveredByPackage: boolean;
+}
+
+export interface PhoneTapResult {
+  outcome: PhoneTapOutcome;
+  direction: 'entry' | 'exit';
+  attemptCount: number;
+  /** Sai từ 3 lần - bảo vệ đã được báo để xác nhận tay. */
+  requiresGuard: boolean;
+  detectedPlate: string | null;
+  session: PhoneTapSession | null;
+}
+
+/** Mã lượt chạm cấp khi bấm "Bắt đầu chạm" - đưa cho thẻ giả lập, dùng một lần. */
+export interface PhoneTapArm {
+  token: string;
+  expiresAt: string;
+  ttlSeconds: number;
+  aid: string;
+}
+
+export interface PhoneTapStatus {
+  /** WAITING: chưa chạm. PROCESSING: đầu đọc đã nhận, đang chụp camera + AI. DONE: có kết quả. */
+  stage: 'WAITING' | 'PROCESSING' | 'DONE';
+  direction: 'entry' | 'exit' | null;
+  /** Vừa chạm lúc làn đang xử lý xe khác - mã vẫn còn, chạm lại sau. */
+  notice: 'GATE_BUSY' | null;
+  result: PhoneTapResult | null;
+}
+
 export interface ParkingSessionResponse {
   id: string | number;
   userId: number | null;
@@ -205,6 +260,44 @@ export interface ActivePackage {
   autoRenew: boolean;
   /** BE cho gia hạn (còn <= 2 ngày) - chỉ lúc này mới hiện nút "Gia hạn". */
   renewable: boolean;
+}
+
+/**
+ * Mức hoàn khi hủy một lần mua gói (khớp RefundTier của core):
+ * NOT_STARTED / FULL_WINDOW hoàn 100%, PRORATED hoàn theo ngày còn lại trừ phí, NONE không hoàn.
+ */
+export type RefundTier = 'NOT_STARTED' | 'FULL_WINDOW' | 'PRORATED' | 'NONE';
+
+export interface PackageCancellationItem {
+  userPackageId: number;
+  packageName: string;
+  /** Số tiền thực trả lúc mua (chuỗi decimal). */
+  pricePaid: string;
+  purchasedAt: string;
+  startsAt: string;
+  expiresAt: string;
+  totalDays: number;
+  remainingDays: number;
+  sessionsUsed: number;
+  tier: RefundTier;
+  refundAmount: string;
+}
+
+/** Bảng tính hoàn tiền do Backend tính - app chỉ hiển thị, không tự tính lại. */
+export interface PackageCancellationQuote {
+  items: PackageCancellationItem[];
+  totalRefund: string;
+  hasVehicleInLot: boolean;
+  fullRefundWindowHours: number;
+  cancellationFeePercent: number;
+  quotedAt: string;
+}
+
+export interface PackageCancellationResult {
+  refundAmount: string;
+  balance: string;
+  cancelledCount: number;
+  transaction: PaymentTransaction;
 }
 
 export type PaymentTransactionType =

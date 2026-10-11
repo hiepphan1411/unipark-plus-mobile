@@ -1,85 +1,21 @@
-import Constants from 'expo-constants';
-import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export const CUSTOM_API_URL_STORAGE_KEY = '@unipark_custom_backend_url';
 
-const BACKEND_PORT = '3000';
+/**
+ * Backend triển khai chung. Mọi bản cài (Expo Go, APK, IPA) mặc định trỏ vào đây nên người dùng
+ * không phải tự nhập địa chỉ; muốn trỏ về Backend chạy trên máy khác thì đổi trong Cài đặt.
+ */
+export const DEFAULT_BACKEND_URL = 'http://unipark-plus.duckdns.org';
 
 function normalizeBaseUrl(url: string): string {
   return url.trim().replace(/\/+$/, '');
 }
 
-function getEnvBackendUrl(): string | null {
-  const configuredUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
-  return configuredUrl ? normalizeBaseUrl(configuredUrl) : null;
-}
-
-function extractHostFromExpoHostUri(hostUri: string): string | null {
-  const withoutProtocol = hostUri.trim().replace(/^(exp|http|https):\/\//, '');
-  const host = withoutProtocol.split('/')[0]?.split(':')[0]?.trim();
-  return host || null;
-}
-
-function getExpoDevBackendUrl(): string | null {
-  const hostUri = Constants.expoConfig?.hostUri;
-  if (!hostUri) {
-    return null;
-  }
-
-  const host = extractHostFromExpoHostUri(hostUri);
-  if (!host) {
-    return null;
-  }
-
-  // On native devices, localhost points back to the phone/emulator, not the dev PC.
-  if (Platform.OS !== 'web' && (host === 'localhost' || host === '127.0.0.1')) {
-    return null;
-  }
-
-  return `http://${host}:${BACKEND_PORT}`;
-}
-
-function getLanFallbackBackendUrl(): string | null {
-  const lanIp = process.env.EXPO_PUBLIC_DEFAULT_LAN_IP?.trim();
-  if (!lanIp) {
-    return null;
-  }
-
-  if (lanIp.startsWith('http://') || lanIp.startsWith('https://')) {
-    return normalizeBaseUrl(lanIp);
-  }
-
-  return `http://${lanIp}:${BACKEND_PORT}`;
-}
-
 export function getDefaultBackendUrl(): string {
-  const envUrl = getEnvBackendUrl();
-  if (envUrl) {
-    return envUrl;
-  }
-
-  const expoDevUrl = getExpoDevBackendUrl();
-  if (expoDevUrl) {
-    return expoDevUrl;
-  }
-
-  const lanFallbackUrl = getLanFallbackBackendUrl();
-  if (lanFallbackUrl) {
-    return lanFallbackUrl;
-  }
-
-  if (Platform.OS === 'web' && typeof window !== 'undefined' && window.location) {
-    const hostname = window.location.hostname || 'localhost';
-    return `http://${hostname}:${BACKEND_PORT}`;
-  }
-
-  if (Platform.OS === 'android') {
-    // Android emulator uses 10.0.2.2 to reach the host machine.
-    return `http://10.0.2.2:${BACKEND_PORT}`;
-  }
-
-  return `http://localhost:${BACKEND_PORT}`;
+  // EXPO_PUBLIC_API_URL chỉ để dev tạm trỏ về máy mình; bỏ trống thì dùng máy chủ chung.
+  const configuredUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
+  return configuredUrl ? normalizeBaseUrl(configuredUrl) : DEFAULT_BACKEND_URL;
 }
 
 let activeBaseUrl = getDefaultBackendUrl();
@@ -91,6 +27,12 @@ export function getActiveBaseUrl(): string {
 export function setActiveBaseUrl(newUrl: string): void {
   activeBaseUrl = normalizeBaseUrl(newUrl);
   AsyncStorage.setItem(CUSTOM_API_URL_STORAGE_KEY, activeBaseUrl).catch(() => {});
+}
+
+/** Bỏ địa chỉ tự nhập, quay về máy chủ mặc định. */
+export function resetActiveBaseUrl(): void {
+  activeBaseUrl = getDefaultBackendUrl();
+  AsyncStorage.removeItem(CUSTOM_API_URL_STORAGE_KEY).catch(() => {});
 }
 
 AsyncStorage.getItem(CUSTOM_API_URL_STORAGE_KEY)
@@ -123,11 +65,15 @@ export const API_ENDPOINTS = {
   RECOGNIZE_PLATE: '/vehicle-checkin/vehicles/recognize-plate',
   CURRENT_SESSION: '/vehicle-checkin/sessions/current',
   MY_SESSION_HISTORY: '/vehicle-checkin/sessions/my-history',
+  PHONE_TAP_ARM: '/vehicle-checkin/phone-tap/arm',
+  PHONE_TAP: '/vehicle-checkin/phone-tap',
 
   WALLET: '/payment/wallet',
   PACKAGES: '/payment/packages',
   MY_ACTIVE_PACKAGE: '/payment/packages/me',
   MY_PACKAGE_AUTO_RENEW: '/payment/packages/me/auto-renew',
+  MY_PACKAGE_CANCELLATION: '/payment/packages/me/cancellation',
+  MY_PACKAGE_CANCEL: '/payment/packages/me/cancel',
   TOPUP: '/payment/topup',
   TRANSACTIONS: '/payment/transactions',
   PAY_PARKING_FEE: '/payment/parking-fees',

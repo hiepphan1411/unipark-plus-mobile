@@ -73,6 +73,7 @@ export function RegisterScreen({ navigation }: RootStackScreenProps<'Register'>)
   const [confirmPassword, setConfirmPassword] = useState('');
   const [vehicle, setVehicle] = useState<VehicleFormValues>(DEFAULT_VEHICLE_VALUES);
   const [packages, setPackages] = useState<ServicePackage[]>([]);
+  const [isLoadingPackages, setIsLoadingPackages] = useState(false);
   const [addedVehicle, setAddedVehicle] = useState(false);
 
   const progress = (current: number) => ({
@@ -194,10 +195,13 @@ export function RegisterScreen({ navigation }: RootStackScreenProps<'Register'>)
   };
 
   const loadPackages = async () => {
+    setIsLoadingPackages(true);
     try {
       setPackages(await paymentService.listPackages());
     } catch {
       // Không lấy được danh mục gói thì bước 4 vẫn hiển thị nội dung giới thiệu mặc định.
+    } finally {
+      setIsLoadingPackages(false);
     }
   };
 
@@ -333,6 +337,7 @@ export function RegisterScreen({ navigation }: RootStackScreenProps<'Register'>)
       return (
         <RegisterOfferStep
           packages={packages}
+          isLoadingPackages={isLoadingPackages}
           onChoose={handleChooseOffer}
           onSkip={handleSkipOffer}
           progress={progress(4)}

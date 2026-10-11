@@ -31,8 +31,7 @@ import {
 } from './home.demo';
 
 // ============================================================
-// Gom dữ liệu trang chủ về một chỗ để hai phong cách hiển thị (HIG và
-// Liquid Glass) dùng chung đúng một nguồn - đổi phong cách không đổi số liệu.
+// Gom dữ liệu trang chủ về một chỗ để HomeView chỉ việc hiển thị.
 //
 // Thẻ "xe hiện tại" là realtime: tải lại khi BE báo xe vào/ra (useRealtimeStore, do
 // use-realtime-sync bơm từ WebSocket + push), khi app quay lại foreground, và tự nhích thời
@@ -57,6 +56,8 @@ export interface HomeData {
   /** Rỗng khi chạy thật (chưa có API sức chứa) - giao diện ẩn cả khối. */
   zones: ParkingZone[];
   attention: HomeAttention;
+  /** Lần tải đầu chưa xong - giao diện hiện khung giữ chỗ thay vì số mặc định (0đ, 0 lượt). */
+  isLoading: boolean;
 }
 
 const EMPTY_ATTENTION: HomeAttention = {
@@ -106,7 +107,8 @@ export function useHomeData() {
   const refreshUser = useAuthStore((s) => s.refreshUser);
   const sessionVersion = useRealtimeStore((s) => s.sessionVersion);
 
-  const [walletBalance, setWalletBalance] = useState(DEMO_WALLET_BALANCE);
+  // Chạy thật thì không mượn số dư mẫu: khung giữ chỗ che lúc đang tải, tải lỗi thì hiện 0
+  const [walletBalance, setWalletBalance] = useState(() => (isBypassMode ? DEMO_WALLET_BALANCE : 0));
   const [walletChangeToday, setWalletChangeToday] = useState(0);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [session, setSession] = useState<ParkingSessionSummary | null>(null);
@@ -114,6 +116,7 @@ export function useHomeData() {
   const [reminders, setReminders] = useState(0);
   const [attention, setAttention] = useState<HomeAttention>(EMPTY_ATTENTION);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isLoading, setIsLoading] = useState(!isBypassMode);
   // Chỉ để kích render lại mỗi nhịp - thời lượng tính từ entryTime lúc render
   const [, setTick] = useState(0);
 
@@ -191,6 +194,7 @@ export function useHomeData() {
       packageAutoRenew:
         activePackage === undefined ? current.packageAutoRenew : !!activePackage?.autoRenew,
     }));
+    setIsLoading(false);
   }, [isBypassMode, loadSession]);
 
   useFocusEffect(
@@ -253,6 +257,7 @@ export function useHomeData() {
         session: DEMO_SESSION,
         zones: DEMO_ZONES,
         attention: DEMO_ATTENTION,
+        isLoading: false,
       }
     : {
         walletBalance,
@@ -267,6 +272,7 @@ export function useHomeData() {
           : null,
         zones: [],
         attention,
+        isLoading,
       };
 
   return { data, isRefreshing, refresh };

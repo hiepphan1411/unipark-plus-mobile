@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from '../../../core/config/i18n';
-import { IOS_COLORS, useTheme } from '../../../core/config/theme';
+import { useTheme } from '../../../core/config/theme';
 import type { MainTabScreenProps } from '../../../core/navigation/navigation.types';
 import { vehicleService } from '../../../shared/services/parking.service';
 import { useAuthStore } from '../../../shared/store/auth.store';
@@ -12,19 +12,25 @@ import type { Vehicle } from '../../../shared/models/user.model';
 import {
   Appear,
   Badge,
-  BikeIcon,
   Button,
   CameraIcon,
-  CardIcon,
+  ChevronRightIcon,
   CollapsibleScreen,
+  EditIcon,
   EmptyState,
   Group,
   GroupTitle,
   HeaderIconButton,
-  ListRow,
   OptionCard,
+  PlateTag,
   PlusIcon,
+  PressableScale,
+  Separator,
   Sheet,
+  showAlert,
+  Skeleton,
+  SkeletonText,
+  Text,
 } from '../../../shared/ui';
 import {
   DEFAULT_VEHICLE_VALUES,
@@ -43,10 +49,9 @@ type AddVehicleMethod = 'choose' | 'scan' | 'manual';
 
 export function VehiclesScreen({}: MainTabScreenProps<'Vehicles'>) {
   const { t, language } = useTranslation();
-  const { palette, isGlass } = useTheme();
+  const { palette, ios } = useTheme();
   const isBypassMode = useAuthStore((s) => s.isBypassMode);
   const typeOptions = useVehicleTypeOptions();
-  const iconColor = isGlass ? '#ffffff' : palette.primary;
 
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -104,7 +109,7 @@ export function VehiclesScreen({}: MainTabScreenProps<'Vehicles'>) {
       setForm(DEFAULT_VEHICLE_VALUES);
       setAddMethod('choose');
       await load();
-      Alert.alert(t('common.success'), t('vehicles.addSuccess', { plate: created.plate }));
+      showAlert(t('common.success'), t('vehicles.addSuccess', { plate: created.plate }), undefined, { tone: 'success' });
     } catch (err) {
       setFormError(getApiErrorMessage(err, language));
     } finally {
@@ -129,12 +134,12 @@ export function VehiclesScreen({}: MainTabScreenProps<'Vehicles'>) {
         .withLoading(() => vehicleService.setDefaultVehicle(vehicle.id), t('common.loading'));
       await load();
     } catch (err) {
-      Alert.alert(t('common.error'), getApiErrorMessage(err, language));
+      showAlert(t('common.error'), getApiErrorMessage(err, language), undefined, { tone: 'danger' });
     }
   };
 
   const handleRemove = (vehicle: Vehicle) => {
-    Alert.alert(vehicle.plate, t('vehicles.actions.removeConfirm'), [
+    showAlert(vehicle.plate, t('vehicles.actions.removeConfirm'), [
       { text: t('common.cancel'), style: 'cancel' },
       {
         text: t('vehicles.actions.remove'),
@@ -146,7 +151,7 @@ export function VehiclesScreen({}: MainTabScreenProps<'Vehicles'>) {
               .withLoading(() => vehicleService.removeVehicle(vehicle.id), t('common.loading'));
             await load();
           } catch (err) {
-            Alert.alert(t('common.error'), getApiErrorMessage(err, language));
+            showAlert(t('common.error'), getApiErrorMessage(err, language), undefined, { tone: 'danger' });
           }
         },
       },
@@ -174,7 +179,7 @@ export function VehiclesScreen({}: MainTabScreenProps<'Vehicles'>) {
       { text: t('common.cancel'), style: 'cancel' as const },
     ];
 
-    Alert.alert(vehicle.plate, t('vehicles.actions.title'), buttons);
+    showAlert(vehicle.plate, t('vehicles.actions.title'), buttons);
   };
 
   return (
@@ -182,78 +187,60 @@ export function VehiclesScreen({}: MainTabScreenProps<'Vehicles'>) {
       title={t('vehicles.title')}
       eyebrow={t('vehicles.subtitle')}
       right={
-        <HeaderIconButton onPress={openForm}>
-          <PlusIcon
-            size={18}
-            color={isGlass ? '#ffffff' : palette.primary}
-            strokeWidth={2.4}
-          />
+        <HeaderIconButton onPress={openForm} accessibilityLabel={t('vehicles.addNew')}>
+          <PlusIcon size={18} color={ios.label} strokeWidth={2.2} />
         </HeaderIconButton>
       }
     >
       <View className="px-4">
-        <Appear index={0}>
-          <Button
-            title={t('vehicles.addNew')}
-            leftIcon={
-              <PlusIcon
-                size={16}
-                color={isGlass ? palette.glassDeep : palette.onPrimary}
-                strokeWidth={2.4}
+        {isLoading && vehicles.length === 0 ? (
+          <Appear index={0}>
+            <VehicleListSkeleton />
+          </Appear>
+        ) : vehicles.length === 0 ? (
+          <Appear index={0}>
+            <Group>
+              <EmptyState
+                title={t('vehicles.empty')}
+                description={t('vehicles.emptyDesc')}
+                action={<Button title={t('vehicles.addNew')} size="md" onPress={openForm} />}
               />
-            }
-            onPress={openForm}
-          />
-        </Appear>
-
-        {vehicles.length === 0 ? (
-          <Appear index={1}>
-            <EmptyState
-              icon={
-                <BikeIcon
-                  size={26}
-                  color={isGlass ? '#ffffff' : palette.primary}
-                  strokeWidth={1.9}
-                />
-              }
-              title={isLoading ? t('common.loading') : t('vehicles.empty')}
-              description={isLoading ? undefined : t('vehicles.subtitle')}
-            />
+            </Group>
           </Appear>
         ) : (
-          <Appear index={1}>
+          <Appear index={0}>
             <GroupTitle>{t('vehicles.listTitle', { count: vehicles.length })}</GroupTitle>
             <Group>
               {vehicles.map((vehicle, index) => (
-                <ListRow
-                  key={vehicle.id}
-                  tint={vehicle.isDefault ? palette.primary : IOS_COLORS.gray}
-                  icon={<BikeIcon size={17} color="#ffffff" strokeWidth={2} />}
-                  title={vehicle.plate}
-                  subtitle={`${typeLabel(vehicle.vehicleType)}${
-                    vehicle.brandName ? ` · ${vehicle.brandName}` : ''
-                  }`}
-                  rightSlot={
-                    vehicle.isDefault ? (
-                      <Badge label={t('vehicles.default')} tone="success" />
-                    ) : undefined
-                  }
-                  onPress={() => openVehicleActions(vehicle)}
-                  last={index === vehicles.length - 1}
-                />
+                <React.Fragment key={vehicle.id}>
+                  <PressableScale
+                    onPress={() => openVehicleActions(vehicle)}
+                    scaleTo={0.99}
+                    dimTo={0.7}
+                    className="active:bg-ios-ink/[0.05]"
+                  >
+                    <View className="flex-row items-center gap-3 px-4 py-[13px]">
+                      <View className="min-w-0 flex-1">
+                        <PlateTag plate={vehicle.plate} />
+                        <Text numberOfLines={1} className="mt-[6px] text-[13.5px] text-ios-secondary">
+                          {[typeLabel(vehicle.vehicleType), vehicle.brandName]
+                            .filter(Boolean)
+                            .join(', ')}
+                        </Text>
+                      </View>
+                      {vehicle.isDefault && <Badge label={t('vehicles.default')} tone="success" />}
+                      <ChevronRightIcon color={ios.tertiary} />
+                    </View>
+                  </PressableScale>
+                  {index < vehicles.length - 1 && <Separator />}
+                </React.Fragment>
               ))}
             </Group>
+            <Text className="mx-4 mt-2 text-[13px] leading-[18px] text-ios-secondary">
+              {t('vehicles.listHint')}
+            </Text>
           </Appear>
         )}
-
-        <Text
-          className={[
-            'mt-5 px-1 text-[12px] leading-[17px]',
-            isGlass ? 'text-white/40' : 'text-ios-tertiary',
-          ].join(' ')}
-        >
-          {t('vehicles.form.desc')}
-        </Text>
       </View>
 
       <Sheet
@@ -277,20 +264,14 @@ export function VehiclesScreen({}: MainTabScreenProps<'Vehicles'>) {
             <OptionCard
               title={t('vehicles.scan.chooseAiOption')}
               subtitle={t('vehicles.scan.chooseAiOptionDesc')}
-              leading={
-                <MethodIcon>
-                  <CameraIcon size={19} color={iconColor} strokeWidth={2} />
-                </MethodIcon>
-              }
+              leading={<MethodIcon><CameraIcon size={24} color={palette.primary} strokeWidth={1.8} /></MethodIcon>}
+              trailing={<ChevronRightIcon color={ios.tertiary} />}
               onPress={() => setAddMethod('scan')}
             />
             <OptionCard
               title={t('vehicles.scan.chooseManualOption')}
-              leading={
-                <MethodIcon>
-                  <CardIcon size={19} color={iconColor} strokeWidth={2} />
-                </MethodIcon>
-              }
+              leading={<MethodIcon><EditIcon size={24} color={palette.primary} strokeWidth={1.8} /></MethodIcon>}
+              trailing={<ChevronRightIcon color={ios.tertiary} />}
               onPress={() => setAddMethod('manual')}
             />
           </View>
@@ -317,5 +298,27 @@ export function VehiclesScreen({}: MainTabScreenProps<'Vehicles'>) {
         )}
       </Sheet>
     </CollapsibleScreen>
+  );
+}
+
+/** Giữ chỗ danh sách xe lúc tải lần đầu - cùng khung với dòng xe (biển số + loại xe). */
+function VehicleListSkeleton() {
+  const rows = ['52%', '40%'] as const;
+
+  return (
+    <>
+      <SkeletonText size={13} width={90} className="mx-4 mb-[7px] mt-[26px]" />
+      <Group>
+        {rows.map((width, index) => (
+          <React.Fragment key={width}>
+            <View className="px-4 py-[13px]">
+              <Skeleton width={112} height={28} radius={7} />
+              <SkeletonText size={13.5} width={width} className="mt-[6px]" />
+            </View>
+            {index < rows.length - 1 && <Separator />}
+          </React.Fragment>
+        ))}
+      </Group>
+    </>
   );
 }

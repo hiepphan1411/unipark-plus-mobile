@@ -1,21 +1,22 @@
 import React, { useState } from 'react';
-import { Text, View } from 'react-native';
-import Svg, { Circle, Defs, LinearGradient as SvgGradient, Stop } from 'react-native-svg';
+import { View } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
 import {
   interpolate,
   useAnimatedStyle,
   useDerivedValue,
   withSpring,
 } from 'react-native-reanimated';
-import { IOS_COLORS, useTheme, withAlpha } from '../../core/config/theme';
+import { useDisplaySizes, useTheme, withAlpha } from '../../core/config/theme';
 import { Animated, IOS_SPRING, PressableScale } from './motion';
+import { Text } from './Text';
 
 // ============================================================
-// Thẻ số liệu, thanh chọn phân đoạn và vòng tiến trình.
-// Tất cả tự đổi màu theo phong cách đang bật nên dùng được ở cả hai chế độ.
+// Thẻ số liệu, thanh chọn phân đoạn và vòng/thanh tiến trình.
+// Tất cả dùng một màu nhấn đặc - không gradient - cho đúng tinh thần HIG.
 // ============================================================
 
-/** Ô số liệu vuông: icon nhỏ, con số lớn, nhãn phía dưới. */
+/** Ô số liệu: con số lớn, nhãn phía dưới; icon chỉ thêm khi thật sự cần. */
 export function StatTile({
   icon,
   value,
@@ -31,60 +32,35 @@ export function StatTile({
   tone?: 'default' | 'primary' | 'warning' | 'danger';
   onPress?: () => void;
 }) {
-  const { isGlass } = useTheme();
-
   const valueClass =
     tone === 'primary'
-      ? isGlass
-        ? 'text-primary-light'
-        : 'text-primary'
+      ? 'text-primary'
       : tone === 'warning'
-        ? isGlass
-          ? 'text-ios-yellow'
-          : 'text-ios-orange'
+        ? 'text-ios-orange'
         : tone === 'danger'
           ? 'text-ios-red'
-          : isGlass
-            ? 'text-white'
-            : 'text-ios-label';
+          : 'text-ios-label';
 
   const body = (
-    <View
-      className={[
-        'min-h-[92px] flex-1 justify-between rounded-[18px] p-[13px]',
-        isGlass
-          ? 'border-[0.5px] border-white/20 bg-white/[0.10]'
-          : 'border border-black/[0.04] bg-ios-card',
-      ].join(' ')}
-    >
-      <View className="flex-row items-center justify-between">
-        {icon}
-        {!!hint && (
-          <Text
-            numberOfLines={1}
-            className={[
-              'text-[10.5px] font-bold',
-              isGlass ? 'text-white/45' : 'text-ios-tertiary',
-            ].join(' ')}
-          >
-            {hint}
-          </Text>
-        )}
-      </View>
+    <View className="min-h-[84px] flex-1 justify-between rounded-[22px] bg-ios-card p-[13px]">
+      {(!!icon || !!hint) && (
+        <View className="flex-row items-center justify-between">
+          {icon}
+          {!!hint && (
+            <Text numberOfLines={1} className="text-[11px] font-medium text-ios-secondary">
+              {hint}
+            </Text>
+          )}
+        </View>
+      )}
       <View>
         <Text
           numberOfLines={1}
-          className={['text-[22px] font-bold tracking-tighter', valueClass].join(' ')}
+          className={['text-[22px] font-bold tracking-tight', valueClass].join(' ')}
         >
           {value}
         </Text>
-        <Text
-          numberOfLines={2}
-          className={[
-            'mt-[1px] text-[11.5px] font-semibold leading-[14px]',
-            isGlass ? 'text-white/55' : 'text-ios-secondary',
-          ].join(' ')}
-        >
+        <Text numberOfLines={2} className="mt-[1px] text-[12px] leading-[15px] text-ios-secondary">
           {label}
         </Text>
       </View>
@@ -102,7 +78,7 @@ export function StatTile({
 }
 
 /**
- * Thanh chọn phân đoạn kiểu iOS: con trượt nền chạy bằng lò xo sang mục
+ * Thanh chọn phân đoạn kiểu iOS 26: bo tròn hẳn, con trượt nền chạy bằng lò xo sang mục
  * được chọn thay vì nhảy cóc.
  */
 export function Segmented<T extends string>({
@@ -110,33 +86,33 @@ export function Segmented<T extends string>({
   value,
   onChange,
 }: {
-  options: { value: T; label: string; count?: number }[];
+  options: { value: T; label: string }[];
   value: T;
   onChange: (value: T) => void;
 }) {
-  const { isGlass } = useTheme();
+  const { ios, isDark } = useTheme();
+  const { component } = useDisplaySizes();
+  const height = Math.round(36 * component);
   const [trackWidth, setTrackWidth] = useState(0);
 
   const index = Math.max(
     0,
     options.findIndex((option) => option.value === value)
   );
-  const segmentWidth = options.length > 0 ? trackWidth / options.length : 0;
+  const segmentWidth = options.length > 0 ? (trackWidth - 6) / options.length : 0;
 
   const target = useDerivedValue(() => withSpring(index, IOS_SPRING), [index]);
 
   const thumbStyle = useAnimatedStyle(() => ({
-    width: Math.max(0, segmentWidth - 4),
-    transform: [{ translateX: 2 + target.value * segmentWidth }],
+    width: Math.max(0, segmentWidth),
+    transform: [{ translateX: 3 + target.value * segmentWidth }],
   }));
 
   return (
     <View
       onLayout={(event) => setTrackWidth(event.nativeEvent.layout.width)}
-      className={[
-        'h-[38px] flex-row overflow-hidden rounded-[12px] p-[2px]',
-        isGlass ? 'border-[0.5px] border-white/[0.18] bg-white/[0.10]' : 'bg-ios-fill',
-      ].join(' ')}
+      style={{ height }}
+      className="flex-row overflow-hidden rounded-full bg-ios-fill p-[3px]"
     >
       {trackWidth > 0 && (
         <Animated.View
@@ -144,12 +120,16 @@ export function Segmented<T extends string>({
           style={[
             {
               position: 'absolute',
-              top: 2,
-              bottom: 2,
-              borderRadius: 10,
-              borderWidth: isGlass ? 0.5 : 1,
-              borderColor: isGlass ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.04)',
-              backgroundColor: isGlass ? 'rgba(255,255,255,0.30)' : IOS_COLORS.card,
+              top: 3,
+              bottom: 3,
+              borderRadius: (height - 6) / 2,
+              // Nền tối: con trượt xám sáng như UISegmentedControl, không dùng màu thẻ.
+              backgroundColor: isDark ? ios.tertiary : ios.elevated,
+              shadowColor: '#000',
+              shadowOpacity: 0.1,
+              shadowRadius: 4,
+              shadowOffset: { width: 0, height: 1 },
+              elevation: 1,
             },
             thumbStyle,
           ]}
@@ -162,50 +142,20 @@ export function Segmented<T extends string>({
           <PressableScale
             key={option.value}
             grow
-            scaleTo={0.95}
+            scaleTo={0.96}
             dimTo={0.8}
             onPress={() => onChange(option.value)}
-            className="h-full flex-row items-center justify-center gap-[5px]"
+            className="h-full items-center justify-center"
           >
             <Text
               numberOfLines={1}
               className={[
-                'text-[13px] tracking-tight',
-                active ? 'font-bold' : 'font-medium',
-                isGlass
-                  ? active
-                    ? 'text-white'
-                    : 'text-white/55'
-                  : active
-                    ? 'text-ios-label'
-                    : 'text-ios-secondary',
+                'text-[13.5px] tracking-tight text-ios-label',
+                active ? 'font-semibold' : 'font-normal',
               ].join(' ')}
             >
               {option.label}
             </Text>
-            {typeof option.count === 'number' && (
-              <View
-                className={[
-                  'min-w-[18px] items-center rounded-full px-[5px] py-[1px]',
-                  isGlass
-                    ? active
-                      ? 'bg-white/30'
-                      : 'bg-white/[0.12]'
-                    : active
-                      ? 'bg-primary/15'
-                      : 'bg-black/[0.05]',
-                ].join(' ')}
-              >
-                <Text
-                  className={[
-                    'text-[10px] font-bold',
-                    isGlass ? 'text-white/85' : active ? 'text-primary' : 'text-ios-secondary',
-                  ].join(' ')}
-                >
-                  {option.count}
-                </Text>
-              </View>
-            )}
           </PressableScale>
         );
       })}
@@ -213,20 +163,26 @@ export function Segmented<T extends string>({
   );
 }
 
-/** Vòng tiến trình có gradient, dùng cho điểm uy tín. */
+/** Vòng tiến trình một màu, dùng cho điểm uy tín. */
 export function ProgressRing({
   progress,
   size = 132,
   thickness = 11,
+  color,
+  trackColor,
   children,
 }: {
   /** 0 → 1. */
   progress: number;
   size?: number;
   thickness?: number;
+  /** Mặc định màu nhấn; truyền màu khác khi vòng nằm trên nền màu nhấn. */
+  color?: string;
+  trackColor?: string;
   children?: React.ReactNode;
 }) {
-  const { palette, isGlass } = useTheme();
+  const { palette } = useTheme();
+  const stroke = color ?? palette.primary;
 
   const radius = (size - thickness) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -235,18 +191,12 @@ export function ProgressRing({
   return (
     <View style={{ width: size, height: size }} className="items-center justify-center">
       <Svg width={size} height={size} style={{ position: 'absolute' }}>
-        <Defs>
-          <SvgGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-            <Stop offset="0%" stopColor={isGlass ? palette.primaryLight : palette.primary} />
-            <Stop offset="100%" stopColor={isGlass ? '#ffffff' : palette.primaryDark} />
-          </SvgGradient>
-        </Defs>
         <Circle
           cx={size / 2}
           cy={size / 2}
           r={radius}
           strokeWidth={thickness}
-          stroke={isGlass ? 'rgba(255,255,255,0.16)' : withAlpha(palette.primary, 0.12)}
+          stroke={trackColor ?? withAlpha(stroke, 0.14)}
           fill="none"
         />
         <Circle
@@ -254,7 +204,7 @@ export function ProgressRing({
           cy={size / 2}
           r={radius}
           strokeWidth={thickness}
-          stroke="url(#ringGradient)"
+          stroke={stroke}
           strokeLinecap="round"
           strokeDasharray={`${circumference * clamped} ${circumference}`}
           fill="none"
@@ -270,13 +220,13 @@ export function ProgressRing({
 export function ProgressBar({
   progress,
   tone = 'primary',
-  height = 7,
+  height = 6,
 }: {
   progress: number;
   tone?: 'primary' | 'success' | 'warning';
   height?: number;
 }) {
-  const { palette, isGlass } = useTheme();
+  const { palette, ios } = useTheme();
   const clamped = Math.max(0, Math.min(1, progress));
   const target = useDerivedValue(() => withSpring(clamped, IOS_SPRING), [clamped]);
 
@@ -286,21 +236,13 @@ export function ProgressBar({
 
   const fillColor =
     tone === 'success'
-      ? IOS_COLORS.green
+      ? ios.green
       : tone === 'warning'
-        ? IOS_COLORS.orange
-        : isGlass
-          ? palette.primaryLight
-          : palette.primary;
+        ? ios.orange
+        : palette.primary;
 
   return (
-    <View
-      style={{ height }}
-      className={[
-        'overflow-hidden rounded-full',
-        isGlass ? 'bg-white/15' : 'bg-black/[0.08]',
-      ].join(' ')}
-    >
+    <View style={{ height }} className="overflow-hidden rounded-full bg-ios-ink/[0.08]">
       <Animated.View
         style={[
           { height: '100%', borderRadius: 999, backgroundColor: fillColor },

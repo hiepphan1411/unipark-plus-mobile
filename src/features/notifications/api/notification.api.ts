@@ -1,5 +1,5 @@
 import { http } from '../../../shared/services/http.service';
-import { AppNotification } from '../libs/notifications.demo';
+import type { AppNotification } from '../libs/notification.types';
 
 export interface RegisterFcmTokenDto {
   fcmToken: string;
@@ -14,6 +14,11 @@ export interface RemoveFcmTokenDto {
 export interface ListNotificationsQueryDto {
   page?: number;
   limit?: number;
+}
+
+export interface MarkReadResponseDto {
+  updatedCount: number;
+  unreadCount: number;
 }
 
 export interface NotificationListResponseDto {
@@ -41,12 +46,12 @@ export const notificationApi = {
   },
 
   markAllAsRead: async () => {
-    const res = await http.patch<{ updatedCount: number; unreadCount: number }>('/notifications/read-all');
+    const res = await http.patch<MarkReadResponseDto>('/notifications/read-all');
     return res.data;
   },
 
   markAsRead: async (id: string) => {
-    const res = await http.patch<{ updatedCount: number; unreadCount: number }>(`/notifications/${id}/read`);
+    const res = await http.patch<MarkReadResponseDto>(`/notifications/${id}/read`);
     return res.data;
   },
 };

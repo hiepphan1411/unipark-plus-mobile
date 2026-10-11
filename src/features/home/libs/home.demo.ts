@@ -24,9 +24,9 @@ export const DEMO_SESSION: ParkingSessionSummary = {
 };
 
 export const DEMO_ZONES: ParkingZone[] = [
-  { id: 'A', name: 'Khu A · Nhà xe chính', used: 412, total: 500 },
-  { id: 'B', name: 'Khu B · Khối X', used: 168, total: 400 },
-  { id: 'C', name: 'Khu C · Giảng viên', used: 58, total: 120 },
+  { id: 'A', name: 'Nhà xe chính', used: 412, total: 500 },
+  { id: 'B', name: 'Nhà xe khối X', used: 168, total: 400 },
+  { id: 'C', name: 'Khu giảng viên', used: 58, total: 120 },
 ];
 
 export const DEMO_METRICS = {

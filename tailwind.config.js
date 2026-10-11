@@ -1,9 +1,10 @@
 /** @type {import('tailwindcss').Config} */
 // ============================================================
 // UniPark+ Mobile – Tailwind / NativeWind config
-// Màu nhấn (primary*) đọc từ CSS variable do ThemeProvider bơm vào runtime
-// nên đổi theme trong Cài đặt là toàn bộ app đổi theo, không cần reload.
-// Nền/chữ giữ hệ màu iOS (HIG) cố định ở mọi theme.
+// Màu nhấn (primary*) và hệ màu iOS (ios-*) đều đọc từ CSS variable do ThemeProvider
+// bơm vào runtime, nên đổi theme hay bật chế độ tối trong Cài đặt là toàn bộ app đổi
+// theo, không cần reload. Giá trị mặc định (theme Nature, chế độ sáng) khai ở global.css
+// cho khung màn hình dựng trước khi ThemeProvider kịp mount.
 //
 // LƯU Ý về độ mờ: thang `opacity` mặc định của Tailwind chỉ có bội số của 5,
 // nên `bg-primary/12` KHÔNG sinh ra CSS nào và phần tử mất luôn nền (nhìn như
@@ -23,28 +24,32 @@ module.exports = {
         'primary-light': themed('--color-primary-light'),
         'on-primary': themed('--color-on-primary'),
 
-        // --- hệ màu iOS cố định (HIG) ---
+        // --- hệ màu iOS theo chế độ sáng/tối (ThemeProvider bơm giá trị) ---
         ios: {
-          bg: '#f2f2f7',
-          card: '#ffffff',
-          grouped: '#efeff4',
-          label: '#000000',
-          secondary: '#8e8e93',
-          tertiary: '#c7c7cc',
-          quaternary: '#d1d1d6',
-          fill: 'rgba(120,120,128,0.12)',
-          separator: 'rgba(60,60,67,0.13)',
-          red: '#ff3b30',
-          orange: '#ff9500',
-          yellow: '#ffcc00',
-          green: '#34c759',
-          blue: '#007aff',
-          indigo: '#5856d6',
-          purple: '#af52de',
-          gray: '#8e8e93',
+          bg: themed('--ios-bg'),
+          card: themed('--ios-card'),
+          elevated: themed('--ios-elevated'),
+          label: themed('--ios-label'),
+          secondary: themed('--ios-secondary'),
+          tertiary: themed('--ios-tertiary'),
+          quaternary: themed('--ios-quaternary'),
+          // Hai màu trong mờ giữ độ mờ cố định, chế độ tối chỉ đổi sắc (xem IOS_TRANSLUCENT_RGB).
+          fill: 'rgb(var(--ios-fill) / 0.12)',
+          separator: 'rgb(var(--ios-separator) / 0.13)',
+          // "Mực": đen ở chế độ sáng, trắng ở chế độ tối. Thay cho bg-black/[0.0x] ở nền nút,
+          // trạng thái nhấn, rãnh thanh tiến trình - đen trên thẻ tối sẽ biến mất.
+          ink: themed('--ios-ink'),
+          red: themed('--ios-red'),
+          orange: themed('--ios-orange'),
+          yellow: themed('--ios-yellow'),
+          green: themed('--ios-green'),
+          blue: themed('--ios-blue'),
+          indigo: themed('--ios-indigo'),
+          purple: themed('--ios-purple'),
+          gray: themed('--ios-gray'),
         },
 
-        // --- nền tối cho phong cách Liquid Glass ---
+        // --- tông tối của theme (logo, ô xem trước màu) ---
         glass: {
           base: themed('--color-glass-base'),
           deep: themed('--color-glass-deep'),
@@ -52,7 +57,7 @@ module.exports = {
       },
       borderRadius: {
         card: '14px',
-        glass: '28px',
+        glass: '24px',
         pill: '999px',
       },
       fontSize: {

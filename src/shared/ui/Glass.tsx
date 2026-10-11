@@ -1,211 +1,129 @@
 import React from 'react';
-import { Text, View } from 'react-native';
-import { BlurView } from './blur';
+import { Platform, View } from 'react-native';
+import type { ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useTheme, withAlpha } from '../../core/config/theme';
+import { useDisplaySizes, useTheme } from '../../core/config/theme';
+import { BlurView } from './blur';
 import { PressableScale } from './motion';
+import { Text } from './Text';
 
 // ============================================================
-// Primitive cho phong cách "Liquid Glass": nền tối có các vệt sáng
-// để lớp kính mờ khúc xạ, thẻ kính, nút kính.
-// Màu nền lấy từ theme đang chọn (glassBase / glassDeep / primary).
+// Primitive cho phong cách Liquid Glass kiểu iOS 26.
+//
+// Theo đúng cách Apple chia lớp: NỘI DUNG nằm trên thẻ đặc (GlassCard), còn
+// lớp ĐIỀU HƯỚNG nổi phía trên (thanh tab, nút header, nút quay lại) mới là kính mờ
+// (GlassSurface). Kính đổi vật liệu theo chế độ: kính sáng trên nền sáng, kính khói trên nền tối.
 // ============================================================
 
-/** Nền môi trường: gradient nền + 3 quầng sáng để lớp kính có gì đó để khúc xạ. */
-export function GlassBackground() {
-  const { palette } = useTheme();
+// Bóng mềm và rộng để lớp kính tách khỏi nội dung mà không thành viền cứng. Android không
+// đổ bóng được cho view nền trong suốt nên chỉ dựa vào viền mảnh.
+const GLASS_SHADOW: ViewStyle = Platform.select({
+  ios: {
+    shadowColor: '#000',
+    shadowOpacity: 0.12,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 6 },
+  },
+  default: {},
+}) as ViewStyle;
+
+/**
+ * Vật liệu kính: làm mờ phần phía sau, phủ màu thẻ mỏng, viền tóc và vệt chóa ở mép trên.
+ * `radius` bắt buộc vì lớp bóng (ngoài) và lớp cắt (trong) phải bo cùng một bán kính.
+ */
+export function GlassSurface({
+  children,
+  radius,
+  className = '',
+  style,
+  contentClassName = '',
+}: {
+  children?: React.ReactNode;
+  radius: number;
+  className?: string;
+  style?: ViewStyle;
+  /** Class cho lớp chứa nội dung bên trong (flex, padding…). */
+  contentClassName?: string;
+}) {
+  const { isDark } = useTheme();
 
   return (
-    <>
-      <LinearGradient
-        colors={[palette.glassBase, palette.glassDeep]}
-        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
-      />
-      <LinearGradient
-        colors={[withAlpha(palette.primaryLight, 0.55), withAlpha(palette.primaryLight, 0)]}
-        start={{ x: 0.05, y: 0 }}
-        end={{ x: 0.75, y: 0.6 }}
-        style={{
-          position: 'absolute',
-          top: -80,
-          left: -120,
-          width: 460,
-          height: 420,
-          borderRadius: 999,
-        }}
-      />
-      <LinearGradient
-        colors={[withAlpha(palette.primary, 0.75), withAlpha(palette.primary, 0)]}
-        start={{ x: 1, y: 0 }}
-        end={{ x: 0.2, y: 0.9 }}
-        style={{
-          position: 'absolute',
-          top: -40,
-          right: -140,
-          width: 420,
-          height: 380,
-          borderRadius: 999,
-        }}
-      />
-      <LinearGradient
-        colors={[withAlpha(palette.primaryLight, 0.3), withAlpha(palette.primaryLight, 0)]}
-        start={{ x: 0.5, y: 1 }}
-        end={{ x: 0.5, y: 0 }}
-        style={{
-          position: 'absolute',
-          bottom: -120,
-          left: -40,
-          width: 480,
-          height: 420,
-          borderRadius: 999,
-        }}
-      />
-    </>
+    <View style={[{ borderRadius: radius }, GLASS_SHADOW, style]} className={className}>
+      <View
+        style={{ borderRadius: radius }}
+        className="flex-1 overflow-hidden border-[0.5px] border-ios-ink/[0.09]"
+      >
+        <BlurView intensity={60} tint={isDark ? 'dark' : 'light'} className="absolute inset-0" />
+        <View pointerEvents="none" className="absolute inset-0 bg-ios-card/[0.72]" />
+        {/* vệt chóa: nửa trên sáng hơn một chút, như mặt kính cong bắt sáng */}
+        <LinearGradient
+          pointerEvents="none"
+          colors={
+            isDark
+              ? ['rgba(255,255,255,0.10)', 'rgba(255,255,255,0)']
+              : ['rgba(255,255,255,0.65)', 'rgba(255,255,255,0)']
+          }
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 1 }}
+          style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '55%' }}
+        />
+        <View className={['flex-1', contentClassName].join(' ')}>{children}</View>
+      </View>
+    </View>
   );
 }
 
+/** Thẻ nội dung của Liquid Glass: màu thẻ đặc, bo lớn, không viền. */
 export function GlassCard({
   children,
   className = '',
-  intensity = 28,
 }: {
   children: React.ReactNode;
   className?: string;
-  intensity?: number;
 }) {
   return (
-    <View
-      className={[
-        'overflow-hidden rounded-[28px] border-[0.5px] border-white/35',
-        className,
-      ].join(' ')}
-    >
-      <BlurView intensity={intensity} tint="light" className="w-full">
-        <LinearGradient
-          colors={['rgba(255,255,255,0.24)', 'rgba(255,255,255,0.07)']}
-          start={{ x: 0.1, y: 0 }}
-          end={{ x: 0.9, y: 1 }}
-        >
-          {/* vệt sáng mép trên, tạo cảm giác mặt kính bắt sáng */}
-          <View pointerEvents="none" className="absolute left-0 right-0 top-0 h-[1px] bg-white/55" />
-          {children}
-        </LinearGradient>
-      </BlurView>
+    <View className={['overflow-hidden rounded-[24px] bg-ios-card', className].join(' ')}>
+      {children}
     </View>
   );
 }
 
-/** Thẻ kính nhuốm màu cảnh báo (dùng cho nhắc nhở vi phạm). */
-export function GlassAlertCard({
-  children,
-  onPress,
-  className = '',
-}: {
-  children: React.ReactNode;
-  onPress?: () => void;
-  className?: string;
-}) {
-  const content = (
-    <View
-      className={[
-        'overflow-hidden rounded-[26px] border-[0.5px] border-ios-orange/45',
-        className,
-      ].join(' ')}
-    >
-      <BlurView intensity={24} tint="light">
-        <LinearGradient
-          colors={['rgba(255,212,121,0.28)', 'rgba(255,212,121,0.10)']}
-          start={{ x: 0.1, y: 0 }}
-          end={{ x: 0.9, y: 1 }}
-        >
-          {children}
-        </LinearGradient>
-      </BlurView>
-    </View>
-  );
-
-  if (!onPress) {
-    return content;
-  }
-  return (
-    <PressableScale onPress={onPress} scaleTo={0.985}>
-      {content}
-    </PressableScale>
-  );
-}
-
+/** Nút tròn bằng kính (nút trên header, nút đóng…). */
 export function GlassButton({
   children,
-  className = '',
   onPress,
+  size = 40,
+  accessibilityLabel,
 }: {
   children: React.ReactNode;
-  className?: string;
   onPress?: () => void;
+  size?: number;
+  accessibilityLabel?: string;
 }) {
+  const { component } = useDisplaySizes();
+  const dimension = Math.round(size * component);
+
   return (
     <PressableScale
       onPress={onPress}
-      scaleTo={0.92}
-      className={[
-        'items-center justify-center rounded-[23px] border-[0.5px] border-white/35 bg-white/[0.16]',
-        className,
-      ].join(' ')}
+      scaleTo={0.88}
+      dimTo={0.85}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      hitSlop={6}
     >
-      {children}
+      <GlassSurface
+        radius={dimension / 2}
+        style={{ width: dimension, height: dimension }}
+        contentClassName="items-center justify-center"
+      >
+        {children}
+      </GlassSurface>
     </PressableScale>
   );
 }
 
-/** Cột số liệu trên nền kính. */
-export function GlassStat({
-  value,
-  label,
-  tone = 'default',
-}: {
-  value: string | number;
-  label: string;
-  tone?: 'default' | 'warning';
-}) {
-  return (
-    <View className="flex-1 items-center px-1 py-3">
-      <Text
-        className={[
-          'text-[23px] font-bold tracking-tight',
-          tone === 'warning' ? 'text-ios-yellow' : 'text-white',
-        ].join(' ')}
-      >
-        {value}
-      </Text>
-      <Text className="mt-[3px] text-[11.5px] font-semibold text-white/60">{label}</Text>
-    </View>
-  );
-}
-
-/** Tiêu đề mục trên nền kính. */
-export function GlassSectionHeader({
-  title,
-  subtitle,
-  right,
-}: {
-  title: string;
-  subtitle?: string;
-  right?: React.ReactNode;
-}) {
-  return (
-    <View className="mt-2 flex-row items-center justify-between px-1">
-      <View className="min-w-0 flex-1">
-        <Text className="text-[17px] font-bold tracking-tight text-white">{title}</Text>
-        {!!subtitle && (
-          <Text className="mt-[2px] text-[12px] font-medium text-white/55">{subtitle}</Text>
-        )}
-      </View>
-      {right}
-    </View>
-  );
-}
-
-/** Ô phím tắt vuông trên nền kính. */
+/** Ô lối tắt trên trang chủ: icon màu nhấn và nhãn ngắn trên thẻ. */
 export function GlassShortcut({
   icon,
   label,
@@ -215,17 +133,20 @@ export function GlassShortcut({
   label: string;
   onPress?: () => void;
 }) {
+  const { component } = useDisplaySizes();
+
   return (
     <PressableScale
       grow
       onPress={onPress}
-      scaleTo={0.93}
-      className="min-h-[78px] items-center justify-center gap-2 overflow-hidden rounded-[22px] border-[0.5px] border-white/25 bg-white/[0.13]"
+      scaleTo={0.94}
+      contentStyle={{ minHeight: Math.round(84 * component) }}
+      className="items-center justify-center gap-[9px] rounded-[22px] bg-ios-card px-1 py-3"
     >
       {icon}
       <Text
         numberOfLines={2}
-        className="px-1 text-center text-[10.5px] font-semibold leading-[13px] text-white/85"
+        className="text-center text-[12px] font-medium leading-[15px] text-ios-label"
       >
         {label}
       </Text>
