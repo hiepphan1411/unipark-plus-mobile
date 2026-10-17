@@ -21,6 +21,7 @@ const TARGETS: Record<string, NotificationTarget> = {
   VIOLATION_DETECTED: { stack: 'MainTabs', tab: 'Reputation' },
   VIOLATION_COMPLAINT_RESOLVED: { stack: 'MainTabs', tab: 'Reputation' },
   NEW_DEVICE_LOGIN: { stack: 'TrustedDevices' },
+  RFID_CARD_REQUEST_UPDATED: { stack: 'RfidCards' },
 };
 
 const FALLBACK: NotificationTarget = { stack: 'MainTabs', tab: 'Home' };

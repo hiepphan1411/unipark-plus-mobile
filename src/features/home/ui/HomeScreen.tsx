@@ -68,9 +68,9 @@ export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
       onOpenNfc: hasNfc ? () => navigation.navigate('NfcGate') : undefined,
       onOpenNotifications: () => setNotificationsOpen(true),
       onCustomize: () => navigation.navigate('HomeCustomize'),
+      onOpenRfid: () => navigation.navigate('RfidCards'),
       // Các mục chưa có màn hình/endpoint tương ứng ở Backend.
       onOpenZones: notifyComingSoon,
-      onOpenRfid: notifyComingSoon,
       onFindCar: notifyComingSoon,
     }),
     [hasNfc, navigation, notifyComingSoon]

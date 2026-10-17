@@ -25,6 +25,8 @@ export type RootStackParamList = {
   Checkout: { packageId: string };
   ChangePassword: undefined;
   TrustedDevices: undefined;
+  /** Thẻ RFID của tôi: khoá, báo mất, đăng ký thẻ mới theo đợt. */
+  RfidCards: undefined;
 };
 
 export type MainTabParamList = {

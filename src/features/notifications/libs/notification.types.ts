@@ -33,6 +33,7 @@ const TONE_BY_TYPE: Record<string, NotificationTone> = {
   PACKAGE_EXPIRING: 'warning',
   PACKAGE_EXPIRED: 'warning',
   NEW_DEVICE_LOGIN: 'warning',
+  RFID_CARD_REQUEST_UPDATED: 'info',
   VIOLATION_DETECTED: 'danger',
 };
 

@@ -380,3 +380,62 @@ export interface ReputationEvent {
   changeAmount: number;
   occurredAt: string;
 }
+
+// ------------------------------------------------------------
+// Thẻ RFID của tôi (GET /rfid-cards/me) - khớp rfid-card/dto/my-rfid-card.dto.ts ở core
+// ------------------------------------------------------------
+
+/** LOCKED = chủ thẻ tự khoá tạm; LOST = đã báo mất (vĩnh viễn); REVOKED = quản trị thu hồi. */
+export type RfidCardStatus = 'ACTIVE' | 'LOCKED' | 'LOST' | 'REVOKED';
+export type RfidBatchStatus = 'UPCOMING' | 'OPEN' | 'FULL' | 'CLOSED';
+export type RfidRequestStatus = 'PENDING' | 'APPROVED' | 'ISSUED' | 'REJECTED' | 'CANCELLED';
+export type RfidRequestType = 'NEW' | 'REPLACEMENT';
+export type RfidRegisterBlockReason = 'HAS_USABLE_CARD' | 'HAS_OPEN_REQUEST';
+
+export interface MyRfidCard {
+  id: string;
+  /** Backend chỉ trả 4 ký tự cuối của UID. */
+  last4: string;
+  status: RfidCardStatus;
+  issuedAt: string;
+  lockedAt: string | null;
+  lostAt: string | null;
+}
+
+export interface RfidCardBatch {
+  id: string;
+  name: string;
+  description: string | null;
+  registrationStartAt: string;
+  registrationEndAt: string;
+  pickupInfo: string | null;
+  /** null = không giới hạn. */
+  capacity: number | null;
+  remaining: number | null;
+  status: RfidBatchStatus;
+}
+
+export interface MyRfidCardRequest {
+  id: string;
+  type: RfidRequestType;
+  status: RfidRequestStatus;
+  batch: { id: string; name: string; pickupInfo: string | null };
+  note: string | null;
+  rejectReason: string | null;
+  cardLast4: string | null;
+  createdAt: string;
+  approvedAt: string | null;
+  issuedAt: string | null;
+  rejectedAt: string | null;
+  cancelledAt: string | null;
+}
+
+export interface MyRfidCardOverview {
+  holderName: string | null;
+  cards: MyRfidCard[];
+  openRequest: MyRfidCardRequest | null;
+  requests: MyRfidCardRequest[];
+  batches: RfidCardBatch[];
+  canRegister: boolean;
+  registerBlockedReason: RfidRegisterBlockReason | null;
+}
