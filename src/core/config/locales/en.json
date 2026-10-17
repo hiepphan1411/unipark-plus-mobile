@@ -795,6 +795,126 @@
       "three": "Keep the screen on and the app open until the barrier opens"
     }
   },
+  "rfidCard": {
+    "title": "RFID card",
+    "subtitle": "Your parking access card",
+    "cardBrand": "Parking card",
+    "holderLabel": "Card holder",
+    "issuedLabel": "Issued",
+    "noHolder": "Name not set",
+    "cardCount": "Card {{index}}/{{count}}",
+    "status": {
+      "ACTIVE": "Active",
+      "LOCKED": "Temporarily locked",
+      "LOST": "Reported lost",
+      "REVOKED": "Revoked"
+    },
+    "statusHint": {
+      "ACTIVE": "Tap the card on the reader at the entry or exit lane as usual.",
+      "LOCKED": "Gates reject this card at both entry and exit until you unlock it. Unlock it to exit if your vehicle is still parked.",
+      "LOST": "This card is permanently disabled. You can apply for a replacement in an open round.",
+      "REVOKED": "The parking office has revoked this card."
+    },
+    "actions": {
+      "lock": "Lock card",
+      "unlock": "Unlock",
+      "reportLost": "Report lost",
+      "newCard": "New card",
+      "lockTitle": "Lock card •••• {{last4}}?",
+      "lockDesc": "Every gate rejects the card right away. You can unlock it in the app at any time.",
+      "unlockTitle": "Unlock card •••• {{last4}}?",
+      "unlockDesc": "The card works at the gates again as soon as it is unlocked.",
+      "lockSuccess": "Card •••• {{last4}} is locked.",
+      "unlockSuccess": "Card •••• {{last4}} is active again."
+    },
+    "info": {
+      "title": "Card details",
+      "number": "Card number",
+      "status": "Status",
+      "issuedAt": "Issued on",
+      "lockedAt": "Locked since",
+      "lostAt": "Reported lost"
+    },
+    "empty": {
+      "title": "You have no RFID card yet",
+      "desc": "Apply in an open round, pick the card up at the parking office, then tap it to enter and leave the lot.",
+      "register": "Apply for a card"
+    },
+    "lost": {
+      "title": "Report lost card",
+      "desc": "Card •••• {{last4}} is disabled immediately and cannot be re-enabled, so whoever finds it cannot use it. You can then apply for a replacement in an open round.",
+      "noteLabel": "Where and when you lost it",
+      "notePlaceholder": "Optional - helps the guards return the card if someone finds it",
+      "submit": "Report lost",
+      "confirmTitle": "Report this card lost?",
+      "confirmDesc": "This cannot be undone.",
+      "success": "Card •••• {{last4}} has been disabled."
+    },
+    "batches": {
+      "title": "Card registration rounds",
+      "empty": "There is no registration round yet. You will be notified when a new one opens.",
+      "window": "{{start}} - {{end}}",
+      "remaining": "{{count}} slots left",
+      "unlimited": "No slot limit",
+      "hint": "Cards are printed in batches, so you can only apply while a round is open.",
+      "status": {
+        "UPCOMING": "Upcoming",
+        "OPEN": "Open",
+        "FULL": "Full",
+        "CLOSED": "Closed"
+      },
+      "notOpenTitle": "Registration not open yet",
+      "notOpenDesc": "{{name}} opens for registration on {{date}}.",
+      "fullDesc": "{{name}} is full. Please wait for the next round."
+    },
+    "register": {
+      "title": "Apply for a new card",
+      "replacementTitle": "Apply for a replacement",
+      "desc": "Choose a round. The parking office reviews your request and tells you where to pick the card up.",
+      "batchLabel": "Registration round",
+      "noteLabel": "Note to the parking office",
+      "notePlaceholder": "Optional",
+      "submit": "Submit",
+      "success": "Your application for {{batch}} was sent. You will be notified when it is approved.",
+      "noOpenBatch": "No round is open for registration. You will be notified when a new one opens.",
+      "blocked": {
+        "HAS_USABLE_CARD": "You still have a valid card. Report it lost before applying for a new one.",
+        "HAS_OPEN_REQUEST": "You already have a card request in progress."
+      }
+    },
+    "request": {
+      "title": "Card request",
+      "historyTitle": "Request history",
+      "type": {
+        "NEW": "New card",
+        "REPLACEMENT": "Replacement card"
+      },
+      "status": {
+        "PENDING": "Pending review",
+        "APPROVED": "Ready for pickup",
+        "ISSUED": "Card issued",
+        "REJECTED": "Rejected",
+        "CANCELLED": "Cancelled"
+      },
+      "steps": {
+        "submitted": "Submitted",
+        "approved": "Approved",
+        "issued": "Picked up"
+      },
+      "batch": "Round",
+      "submittedAt": "Submitted on",
+      "pickup": "Pickup location",
+      "note": "Note",
+      "pendingHint": "The parking office is reviewing your request.",
+      "approvedHint": "Your card is being prepared. Bring your student card or ID to the pickup location.",
+      "cancel": "Cancel request",
+      "cancelTitle": "Cancel this card request?",
+      "cancelDesc": "Your slot goes back to the round. You can apply again while it is still open.",
+      "cancelSuccess": "Your card request was cancelled.",
+      "rejectReason": "Reason: {{reason}}",
+      "cardIssued": "Card •••• {{last4}}"
+    }
+  },
   "profile": {
     "title": "Profile",
     "subtitle": "Your account and activity",
