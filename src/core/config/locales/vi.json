@@ -795,6 +795,126 @@
       "three": "Giữ màn hình sáng và app mở đến khi barrier mở"
     }
   },
+  "rfidCard": {
+    "title": "Thẻ RFID",
+    "subtitle": "Thẻ ra vào bãi xe",
+    "cardBrand": "Thẻ gửi xe",
+    "holderLabel": "Chủ thẻ",
+    "issuedLabel": "Ngày cấp",
+    "noHolder": "Chưa cập nhật tên",
+    "cardCount": "Thẻ {{index}}/{{count}}",
+    "status": {
+      "ACTIVE": "Đang hoạt động",
+      "LOCKED": "Đang khoá tạm",
+      "LOST": "Đã báo mất",
+      "REVOKED": "Đã thu hồi"
+    },
+    "statusHint": {
+      "ACTIVE": "Quẹt thẻ vào đầu đọc ở làn vào hoặc làn ra như bình thường.",
+      "LOCKED": "Cổng từ chối thẻ này ở cả làn vào lẫn làn ra cho tới khi bạn mở khoá. Xe đang gửi trong bãi cũng cần mở khoá để quẹt ra.",
+      "LOST": "Thẻ đã bị vô hiệu vĩnh viễn. Bạn có thể đăng ký thẻ thay thế ở đợt đang mở.",
+      "REVOKED": "Phòng quản lý bãi xe đã thu hồi thẻ này."
+    },
+    "actions": {
+      "lock": "Khoá thẻ",
+      "unlock": "Mở khoá",
+      "reportLost": "Báo mất",
+      "newCard": "Thẻ mới",
+      "lockTitle": "Khoá tạm thẻ •••• {{last4}}?",
+      "lockDesc": "Thẻ bị từ chối ở mọi cổng ngay lập tức. Bạn mở khoá lại bất cứ lúc nào trên app.",
+      "unlockTitle": "Mở khoá thẻ •••• {{last4}}?",
+      "unlockDesc": "Thẻ quẹt được ở cổng trở lại ngay sau khi mở khoá.",
+      "lockSuccess": "Đã khoá tạm thẻ •••• {{last4}}.",
+      "unlockSuccess": "Thẻ •••• {{last4}} đã hoạt động trở lại."
+    },
+    "info": {
+      "title": "Thông tin thẻ",
+      "number": "Số thẻ",
+      "status": "Trạng thái",
+      "issuedAt": "Ngày cấp",
+      "lockedAt": "Khoá từ",
+      "lostAt": "Báo mất lúc"
+    },
+    "empty": {
+      "title": "Bạn chưa có thẻ RFID",
+      "desc": "Đăng ký thẻ trong đợt đang mở, nhận thẻ tại phòng quản lý bãi xe rồi quẹt thẻ để ra vào bãi.",
+      "register": "Đăng ký thẻ"
+    },
+    "lost": {
+      "title": "Báo mất thẻ",
+      "desc": "Thẻ •••• {{last4}} bị vô hiệu ngay và không mở lại được, người nhặt được cũng không dùng được thẻ. Sau đó bạn đăng ký thẻ thay thế ở đợt đang mở.",
+      "noteLabel": "Mất ở đâu, lúc nào",
+      "notePlaceholder": "Không bắt buộc - giúp bảo vệ trả lại thẻ nếu có người nhặt",
+      "submit": "Báo mất thẻ",
+      "confirmTitle": "Xác nhận báo mất?",
+      "confirmDesc": "Thao tác này không hoàn tác được.",
+      "success": "Đã vô hiệu thẻ •••• {{last4}}."
+    },
+    "batches": {
+      "title": "Đợt đăng ký thẻ",
+      "empty": "Hiện chưa có đợt đăng ký nào. Bãi xe sẽ thông báo khi mở đợt mới.",
+      "window": "{{start}} - {{end}}",
+      "remaining": "Còn {{count}} suất",
+      "unlimited": "Không giới hạn suất",
+      "hint": "Thẻ được in theo lô nên chỉ đăng ký được khi có đợt đang mở.",
+      "status": {
+        "UPCOMING": "Sắp mở",
+        "OPEN": "Đang mở",
+        "FULL": "Hết suất",
+        "CLOSED": "Đã đóng"
+      },
+      "notOpenTitle": "Đợt chưa mở đăng ký",
+      "notOpenDesc": "{{name}} mở đăng ký từ {{date}}.",
+      "fullDesc": "{{name}} đã hết suất. Hãy chờ đợt tiếp theo."
+    },
+    "register": {
+      "title": "Đăng ký thẻ mới",
+      "replacementTitle": "Đăng ký thẻ thay thế",
+      "desc": "Chọn đợt đăng ký. Phòng quản lý duyệt yêu cầu rồi báo nơi nhận thẻ qua thông báo.",
+      "batchLabel": "Đợt đăng ký",
+      "noteLabel": "Ghi chú cho phòng quản lý",
+      "notePlaceholder": "Không bắt buộc",
+      "submit": "Gửi đăng ký",
+      "success": "Đã gửi đăng ký ở {{batch}}. Bạn sẽ nhận thông báo khi yêu cầu được duyệt.",
+      "noOpenBatch": "Chưa có đợt nào đang mở đăng ký. Bãi xe sẽ thông báo khi mở đợt mới.",
+      "blocked": {
+        "HAS_USABLE_CARD": "Bạn đang có thẻ còn hiệu lực. Chỉ đăng ký thẻ mới khi đã báo mất thẻ cũ.",
+        "HAS_OPEN_REQUEST": "Bạn đã có một yêu cầu cấp thẻ đang được xử lý."
+      }
+    },
+    "request": {
+      "title": "Yêu cầu cấp thẻ",
+      "historyTitle": "Lịch sử yêu cầu",
+      "type": {
+        "NEW": "Cấp thẻ mới",
+        "REPLACEMENT": "Cấp lại thẻ"
+      },
+      "status": {
+        "PENDING": "Chờ duyệt",
+        "APPROVED": "Chờ nhận thẻ",
+        "ISSUED": "Đã cấp thẻ",
+        "REJECTED": "Bị từ chối",
+        "CANCELLED": "Đã huỷ"
+      },
+      "steps": {
+        "submitted": "Đã đăng ký",
+        "approved": "Đã duyệt",
+        "issued": "Nhận thẻ"
+      },
+      "batch": "Đợt",
+      "submittedAt": "Ngày đăng ký",
+      "pickup": "Nơi nhận thẻ",
+      "note": "Ghi chú",
+      "pendingHint": "Phòng quản lý đang xét duyệt yêu cầu của bạn.",
+      "approvedHint": "Thẻ đang được chuẩn bị. Mang thẻ sinh viên hoặc CCCD tới nơi nhận thẻ để nhận.",
+      "cancel": "Huỷ yêu cầu",
+      "cancelTitle": "Huỷ yêu cầu cấp thẻ?",
+      "cancelDesc": "Suất của bạn được trả lại cho đợt. Bạn vẫn đăng ký lại được khi đợt còn mở.",
+      "cancelSuccess": "Đã huỷ yêu cầu cấp thẻ.",
+      "rejectReason": "Lý do: {{reason}}",
+      "cardIssued": "Thẻ •••• {{last4}}"
+    }
+  },
   "profile": {
     "title": "Cá nhân",
     "subtitle": "Hồ sơ và hoạt động của bạn",
