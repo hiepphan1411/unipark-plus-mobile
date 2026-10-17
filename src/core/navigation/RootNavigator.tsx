@@ -24,6 +24,7 @@ import { DisplaySizeScreen } from '../../features/settings/ui/DisplaySizeScreen'
 import { NfcGateScreen } from '../../features/nfc/ui/NfcGateScreen';
 import { ChangePasswordScreen } from '../../features/auth/ui/ChangePasswordScreen';
 import { TrustedDevicesScreen } from '../../features/auth/ui/TrustedDevicesScreen';
+import { RfidCardsScreen } from '../../features/rfid-card/ui/RfidCardsScreen';
 
 // ============================================================
 // Điều hướng gốc: chưa đăng nhập thì ở nhánh xác thực, đã đăng nhập thì
@@ -104,6 +105,7 @@ export function RootNavigator() {
           <Stack.Screen name="DisplaySize" component={DisplaySizeScreen} />
           <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
           <Stack.Screen name="TrustedDevices" component={TrustedDevicesScreen} />
+          <Stack.Screen name="RfidCards" component={RfidCardsScreen} />
           <Stack.Screen name="Checkout" component={CheckoutScreen} />
           <Stack.Screen
             name="NfcGate"
