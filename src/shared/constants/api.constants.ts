@@ -79,6 +79,8 @@ export const API_ENDPOINTS = {
   PAY_PARKING_FEE: '/payment/parking-fees',
 
   REPUTATION: '/reputation',
+
+  MY_RFID_CARDS: '/rfid-cards/me',
 } as const;
 
 export const SCREEN_NAMES = {
