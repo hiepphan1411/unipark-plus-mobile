@@ -186,6 +186,7 @@ export function ProfileScreen({ navigation }: MainTabScreenProps<'Profile'>) {
               value={String(vehicleCount)}
               onPress={() => navigation.navigate('Vehicles')}
             />
+            <ListRow title={t('rfidCard.title')} onPress={() => navigation.navigate('RfidCards')} />
             <ListRow title={t('settings.title')} onPress={() => navigation.navigate('Settings')} />
             <ListRow
               title={t('settings.account.changePassword')}
