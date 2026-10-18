@@ -39,8 +39,6 @@ import {
 } from '../../../shared/ui';
 import type { PackageOffer } from '../libs/packages.demo';
 import { DEMO_PACKAGES, toPackageOffer } from '../libs/packages.demo';
-import { CANCELLATION_POLICY } from '../libs/cancellation-policy';
-import { CancellationPolicy } from './components/CancelPackageSheet';
 import { getApiErrorMessage } from '../../../shared/utils/api-error.util';
 import { PaymentQrPanel } from './components/PaymentQrPanel';
 
@@ -170,7 +168,7 @@ export function CheckoutScreen({ navigation, route }: RootStackScreenProps<'Chec
 
   /**
    * Xác nhận trước khi trừ tiền: nhắc lại số tiền, thời hạn và điều kiện hoàn tiền để người
-   * dùng biết rõ trước khi mua (không mua nhầm rồi mới biết chỉ hoàn một phần).
+   * dùng biết rõ trước khi mua. Điều kiện hoàn cụ thể do Backend kiểm tra.
    */
   const confirmPay = () => {
     if (!offer || insufficient) {
@@ -184,8 +182,6 @@ export function CheckoutScreen({ navigation, route }: RootStackScreenProps<'Chec
         name: offer.name,
         start: formatShortDate(start, language),
         end: formatShortDate(expiresAt, language),
-        hours: CANCELLATION_POLICY.fullRefundWindowHours,
-        fee: CANCELLATION_POLICY.cancellationFeePercent,
       }),
       [
         { text: t('common.cancel'), style: 'cancel' },
@@ -383,12 +379,14 @@ export function CheckoutScreen({ navigation, route }: RootStackScreenProps<'Chec
           </Text>
         </Appear>
 
-        {/* Chính sách hủy hiện ngay trên trang thanh toán, trước khi bấm trả tiền */}
+        {/* Điều kiện và thời hạn hoàn thực tế được Backend kiểm tra sau khi mua. */}
         <Appear index={2} className="mt-6">
-          <CancellationPolicy
-            windowHours={CANCELLATION_POLICY.fullRefundWindowHours}
-            feePercent={CANCELLATION_POLICY.cancellationFeePercent}
-          />
+          <GroupTitle>{t('wallet.refund.policyTitle')}</GroupTitle>
+          <Group>
+            <Text className="px-4 py-[13px] text-[14px] leading-[20px] text-ios-secondary">
+              {t('wallet.refund.policyDesc')}
+            </Text>
+          </Group>
         </Appear>
       </ScrollView>
 

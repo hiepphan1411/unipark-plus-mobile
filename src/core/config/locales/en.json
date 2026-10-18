@@ -365,7 +365,7 @@
       "qrAmount": "Amount to transfer",
       "startAfter": "Right after {{date}}",
       "confirmTitle": "Confirm payment",
-      "confirmDesc": "Pay {{amount}} for {{name}}, valid from {{start}} to {{end}}.\n\nCancel within {{hours}} hours with no parking for a full refund; after that only the remaining days are refunded, minus a {{fee}}% fee.",
+      "confirmDesc": "Pay {{amount}} for {{name}}, valid from {{start}} to {{end}}.\n\nYour latest package purchase can only be fully refunded to your UniPark+ wallet when the system confirms it is eligible and within the refund deadline. The package stops being valid once refunded.",
       "confirmAction": "Pay"
     },
     "noPackages": "No packages are available for you right now.",
@@ -396,42 +396,16 @@
     "topUpAmount": "Top up {{amount}}",
     "renewNow": "Renew now",
     "amountLabel": "Amount",
-    "cancel": {
-      "action": "Cancel pass",
-      "title": "Cancel monthly pass",
-      "desc": "Check the refund amount and notes carefully before confirming.",
-      "refundLabel": "Refund to wallet",
-      "nothingToRefund": "Less than 1 day is left, so there is nothing to refund. Turn off auto-renew if you do not want to renew.",
-      "changed": "The refund just changed (the full-refund window passed or a new parking session started). Please review it before cancelling.",
-      "loadError": "Could not load the refund details, please try again.",
-      "itemsTitle": "Each purchase",
-      "sessionsUsed": "{{count}} parking sessions since the pass started",
-      "noSessions": "No parking sessions yet",
-      "tiers": {
-        "notStarted": "Queued pass that has not started - 100% refund",
-        "fullWindow": "Cancelled within {{hours}} hours of purchase with no parking - 100% refund",
-        "prorated": "{{remaining}}/{{total}} days left, minus a {{fee}}% cancellation fee",
-        "none": "Less than 1 day left - no refund"
-      },
-      "formula": "{{price}} × {{remaining}}/{{total}} days × {{rate}}% = {{refund}}",
-      "noteTitle": "Before you cancel",
-      "vehicleInLot": "Your vehicle is in the lot - this session will be charged per visit at the exit gate.",
-      "effect": "The pass ends immediately; later parking sessions are charged per visit. Auto-renew is turned off too.",
-      "irreversible": "This cannot be undone. Buy a new pass to use it again.",
+    "refund": {
+      "requestCta": "Request a refund",
+      "sheetTitle": "Confirm wallet refund",
+      "sheetDesc": "{{amount}} will be credited to your UniPark+ wallet immediately. The package will stop being valid when the refund succeeds. This cannot be undone.",
+      "deadlineHint": "Refund request deadline: {{date}}",
+      "submit": "Refund to wallet",
+      "successWalletTitle": "Refunded to your wallet",
+      "successWalletDesc": "{{amount}} has been credited to your UniPark+ wallet.",
       "policyTitle": "Refund policy",
-      "policy": {
-        "one": "Full refund when cancelled within {{hours}} hours of purchase with no parking sessions, or when a queued pass has not started yet.",
-        "two": "After that, refunds cover the remaining whole days minus a {{fee}}% cancellation fee, rounded down to the dong. Refunds are based on the amount you paid.",
-        "three": "Passes with less than 1 day left are not refundable and cannot be cancelled."
-      },
-      "submit": "Cancel and refund {{amount}}",
-      "submitDisabled": "Cannot cancel",
-      "keep": "Keep pass",
-      "confirmTitle": "Cancel this pass?",
-      "confirmDesc": "{{amount}} will be refunded to your wallet. The pass ends now and this cannot be undone.",
-      "confirmAction": "Cancel pass",
-      "successTitle": "Pass cancelled",
-      "successDesc": "{{amount}} was refunded to your wallet. Current balance {{balance}}."
+      "policyDesc": "Your latest package purchase may be fully refunded to your UniPark+ wallet when the system confirms it meets the eligibility requirements and refund deadline. The package stops being valid once refunded. Check refund eligibility in Wallet & Passes after purchasing."
     }
   },
   "paymentQr": {

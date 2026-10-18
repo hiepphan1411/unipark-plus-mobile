@@ -3,8 +3,8 @@ import { http } from './http.service';
 import { API_ENDPOINTS } from '../constants/api.constants';
 import type {
   ActivePackage,
-  PackageCancellationQuote,
-  PackageCancellationResult,
+  PackageRefundEligibility,
+  PackageRefundRequest,
   ParkingSessionResponse,
   PaymentTransaction,
   PhoneTapArm,
@@ -185,23 +185,6 @@ export const paymentService = {
     await http.post(`${API_ENDPOINTS.PACKAGES}/${packageId}/purchase`);
   },
 
-  /** Xem trước số tiền hoàn nếu hủy gói lúc này (BE tính, app chỉ hiển thị). */
-  async getCancellationQuote(): Promise<PackageCancellationQuote> {
-    const res = await http.get<PackageCancellationQuote>(API_ENDPOINTS.MY_PACKAGE_CANCELLATION);
-    return res.data;
-  },
-
-  /**
-   * Hủy gói và hoàn tiền. Gửi kèm đúng tổng tiền người dùng đã xem: BE tính lại, lệch (vừa qua
-   * mốc 24 giờ, vừa gửi xe…) thì trả 409 và không đổi gì - app tải lại bảng tính cho xem lại.
-   */
-  async cancelPackage(expectedRefund: string): Promise<PackageCancellationResult> {
-    const res = await http.post<PackageCancellationResult>(API_ENDPOINTS.MY_PACKAGE_CANCEL, {
-      expectedRefund,
-    });
-    return res.data;
-  },
-
   /** Mới nhất trước. BE giới hạn tối đa MAX_TRANSACTIONS_LIMIT (payment.constants.ts). */
   async listTransactions(limit = 20): Promise<PaymentTransaction[]> {
     const res = await http.get<unknown>(API_ENDPOINTS.TRANSACTIONS, {
@@ -224,6 +207,30 @@ export const paymentService = {
       `${API_ENDPOINTS.PAY_PARKING_FEE}/${transactionId}/qr`
     );
     return res.data;
+  },
+
+  /** Gọi trước khi hiện nút "Yêu cầu hoàn tiền" - chỉ hiện khi eligible=true. */
+  async checkPackageRefundEligibility(
+    userPackageId: number
+  ): Promise<PackageRefundEligibility> {
+    const res = await http.get<PackageRefundEligibility>(
+      `${API_ENDPOINTS.PACKAGES}/${userPackageId}/refund-eligibility`
+    );
+    return res.data;
+  },
+
+  /** Chỉ hoàn vào ví UniPark+ của người dùng đăng nhập, xử lý ngay. */
+  async requestPackageRefund(userPackageId: number): Promise<PackageRefundRequest> {
+    const res = await http.post<PackageRefundRequest>(
+      `${API_ENDPOINTS.PACKAGES}/${userPackageId}/refund-request`,
+      { refundMethod: 'WALLET' }
+    );
+    return res.data;
+  },
+
+  async listMyRefundRequests(): Promise<PackageRefundRequest[]> {
+    const res = await http.get<unknown>(API_ENDPOINTS.MY_REFUND_REQUESTS);
+    return unwrapList<PackageRefundRequest>(res.data);
   },
 };
 

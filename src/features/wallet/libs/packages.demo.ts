@@ -65,6 +65,7 @@ export function toPackageOffer(servicePackage: ServicePackage, index: number): P
 
 /** Gói đang dùng ở chế độ bỏ qua đăng nhập - chạy thật thì lấy từ GET /payment/packages/me. */
 export const DEMO_ACTIVE_PACKAGE: ActivePackage = {
+  userPackageId: 1,
   packageId: 1,
   name: 'Gói tháng Sinh viên',
   purchasedAt: new Date().toISOString(),

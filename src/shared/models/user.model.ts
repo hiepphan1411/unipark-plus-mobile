@@ -250,6 +250,8 @@ export interface ParkingSessionResponse {
 
 /** Gói tháng đang dùng - GET /payment/packages/me (null khi không còn gói nào). */
 export interface ActivePackage {
+  /** ID bản ghi user_packages (gói ĐÃ MUA) - dùng cho các API hoàn tiền, KHÁC packageId. */
+  userPackageId: number;
   packageId: number;
   name: string;
   purchasedAt: string;
@@ -262,42 +264,31 @@ export interface ActivePackage {
   renewable: boolean;
 }
 
-/**
- * Mức hoàn khi hủy một lần mua gói (khớp RefundTier của core):
- * NOT_STARTED / FULL_WINDOW hoàn 100%, PRORATED hoàn theo ngày còn lại trừ phí, NONE không hoàn.
- */
-export type RefundTier = 'NOT_STARTED' | 'FULL_WINDOW' | 'PRORATED' | 'NONE';
+// ------------------------------------------------------------
+// Hoàn tiền gói dịch vụ
+// ------------------------------------------------------------
 
-export interface PackageCancellationItem {
+export type RefundMethod = 'WALLET';
+export type RefundRequestStatus = 'COMPLETED';
+
+export interface PackageRefundEligibility {
+  eligible: boolean;
+  /** Lý do không đủ điều kiện - chỉ có khi eligible=false. */
+  reason?: string;
+  amount: number;
+  deadline: string;
+}
+
+export interface PackageRefundRequest {
+  id: number;
   userPackageId: number;
+  userId: number;
   packageName: string;
-  /** Số tiền thực trả lúc mua (chuỗi decimal). */
-  pricePaid: string;
-  purchasedAt: string;
-  startsAt: string;
-  expiresAt: string;
-  totalDays: number;
-  remainingDays: number;
-  sessionsUsed: number;
-  tier: RefundTier;
-  refundAmount: string;
-}
-
-/** Bảng tính hoàn tiền do Backend tính - app chỉ hiển thị, không tự tính lại. */
-export interface PackageCancellationQuote {
-  items: PackageCancellationItem[];
-  totalRefund: string;
-  hasVehicleInLot: boolean;
-  fullRefundWindowHours: number;
-  cancellationFeePercent: number;
-  quotedAt: string;
-}
-
-export interface PackageCancellationResult {
-  refundAmount: string;
-  balance: string;
-  cancelledCount: number;
-  transaction: PaymentTransaction;
+  amount: number;
+  refundMethod: RefundMethod;
+  status: RefundRequestStatus;
+  requestedAt: string;
+  processedAt: string;
 }
 
 export type PaymentTransactionType =

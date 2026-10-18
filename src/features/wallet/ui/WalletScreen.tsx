@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { RefreshControl, View } from 'react-native';
 import { formatCurrency, formatShortDate, useTranslation } from '../../../core/config/i18n';
@@ -15,7 +15,7 @@ import { getApiErrorMessage } from '../../../shared/utils/api-error.util';
 import { usePaymentSocket } from '../../../shared/hooks/use-payment-socket';
 import type {
   ActivePackage,
-  PackageCancellationResult,
+  PackageRefundEligibility,
   PaymentTransaction,
   TopupResult,
 } from '../../../shared/models/user.model';
@@ -40,7 +40,6 @@ import {
   useFeatureCardTheme,
 } from '../../../shared/ui';
 import type { PackageOffer } from '../libs/packages.demo';
-import { CancelPackageSheet } from './components/CancelPackageSheet';
 import {
   DEMO_ACTIVE_PACKAGE,
   DEMO_PACKAGES,
@@ -75,13 +74,22 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
   // Mức nạp đang chọn; mặc định mức thứ hai (50.000 đ) - mức hay dùng nhất
   const [topUpAmount, setTopUpAmount] = useState(TOPUP_QUICK_AMOUNTS[1]);
   const [isSimulating, setIsSimulating] = useState(false);
-  const [cancelOpen, setCancelOpen] = useState(false);
+
+  // Tải lại điều kiện hoàn khi vào màn/làm mới, kể cả ID gói không thay đổi.
+  const [refundEligibility, setRefundEligibility] = useState<PackageRefundEligibility | null>(null);
+  const [isRefundSheetOpen, setIsRefundSheetOpen] = useState(false);
+  const [isSubmittingRefund, setIsSubmittingRefund] = useState(false);
 
   // Kết nối WebSocket /ws/wallet CHỈ trong lúc Sheet chờ chuyển khoản đang mở - tự đóng Sheet +
   // cập nhật số dư ngay khi webhook SePay báo về, không cần người dùng tự kéo-làm-mới.
   const { latestEvent: walletUpdate } = usePaymentSocket(!!topup);
 
+  const refundSubmitting = useRef(false);
+  const loadGeneration = useRef(0);
+
   const load = useCallback(async () => {
+    const generation = ++loadGeneration.current;
+    setRefundEligibility(null);
     if (isBypassMode) {
       return;
     }
@@ -91,6 +99,9 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
       paymentService.getActivePackage().catch(() => undefined),
       paymentService.listTransactions(RECENT_TRANSACTIONS).catch(() => null),
     ]);
+    if (generation !== loadGeneration.current) {
+      return;
+    }
     if (wallet) {
       setBalance(parseMoney(wallet.balance));
     }
@@ -106,6 +117,14 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
       setTransactions(transactionList);
     }
     setIsLoading(false);
+    if (current) {
+      const eligibility = await paymentService
+        .checkPackageRefundEligibility(current.userPackageId)
+        .catch(() => null);
+      if (generation === loadGeneration.current) {
+        setRefundEligibility(eligibility);
+      }
+    }
   }, [isBypassMode]);
 
   useFocusEffect(
@@ -183,6 +202,44 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
     }
   };
 
+  const openRefundSheet = () => {
+    if (activePackage && refundEligibility?.eligible && !refundSubmitting.current) {
+      setIsRefundSheetOpen(true);
+    }
+  };
+
+  const submitRefund = async () => {
+    if (!activePackage || !refundEligibility?.eligible || refundSubmitting.current) {
+      return;
+    }
+    refundSubmitting.current = true;
+    setIsSubmittingRefund(true);
+    try {
+      const result = await useLoadingStore
+        .getState()
+        .withLoading(
+          () => paymentService.requestPackageRefund(activePackage.userPackageId),
+          t('common.loading')
+        );
+      setIsRefundSheetOpen(false);
+      await load();
+      showAlert(
+        t('wallet.refund.successWalletTitle'),
+        t('wallet.refund.successWalletDesc', {
+          amount: formatCurrency(result.amount, language),
+        }),
+        undefined,
+        { tone: 'success' }
+      );
+    } catch (err) {
+      await load();
+      showAlert(t('common.error'), getApiErrorMessage(err, language), undefined, { tone: 'danger' });
+    } finally {
+      refundSubmitting.current = false;
+      setIsSubmittingRefund(false);
+    }
+  };
+
   // Chỉ dùng khi dev: BE tự chặn endpoint này ở production. Kết quả vẫn quay về qua socket như
   // chuyển khoản thật, nên luồng xác nhận phía trên được kiểm tra đầy đủ.
   const simulatePaid = async () => {
@@ -197,23 +254,6 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
     } finally {
       setIsSimulating(false);
     }
-  };
-
-  // Hủy xong: số dư lấy đúng số BE trả về, tải lại gói + giao dịch rồi mới báo thành công
-  const handleCancelled = (result: PackageCancellationResult) => {
-    setCancelOpen(false);
-    setBalance(parseMoney(result.balance));
-    setActivePackage(null);
-    void load();
-    showAlert(
-      t('wallet.cancel.successTitle'),
-      t('wallet.cancel.successDesc', {
-        amount: formatCurrency(parseMoney(result.refundAmount), language),
-        balance: formatCurrency(parseMoney(result.balance), language),
-      }),
-      undefined,
-      { tone: 'success' }
-    );
   };
 
   const estimatedTrips = useMemo(
@@ -270,12 +310,14 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
                   }
                   switchValue={activePackage.autoRenew}
                   onSwitchChange={(value) => void toggleAutoRenew(value)}
+                  last={!activePackage.renewable && !refundEligibility?.eligible}
                 />
                 {/* Chỉ cho gia hạn khi sắp hết (BE trả renewable) - gia hạn sẽ nối tiếp hạn cũ */}
                 {activePackage.renewable && (
                   <ListRow
                     title={t('wallet.renewNow')}
                     centered
+                    last={!refundEligibility?.eligible}
                     onPress={() =>
                       navigation.navigate('Checkout', {
                         packageId: String(activePackage.packageId),
@@ -283,14 +325,15 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
                     }
                   />
                 )}
-                {/* Hủy luôn mở bảng tính hoàn tiền trước - không hủy thẳng từ một lần chạm */}
-                <ListRow
-                  title={t('wallet.cancel.action')}
-                  destructive
-                  centered
-                  onPress={() => setCancelOpen(true)}
-                  last
-                />
+                {refundEligibility?.eligible && (
+                  <ListRow
+                    title={t('wallet.refund.requestCta')}
+                    destructive
+                    centered
+                    onPress={openRefundSheet}
+                    last
+                  />
+                )}
               </>
             ) : (
               <ListRow
@@ -386,16 +429,6 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
         )}
       </View>
 
-      <CancelPackageSheet
-        visible={cancelOpen}
-        onClose={() => setCancelOpen(false)}
-        activePackage={activePackage}
-        demoPrice={parseMoney(
-          packages.find((offer) => offer.id === activePackage?.packageId)?.price ?? '50000'
-        )}
-        onCancelled={handleCancelled}
-      />
-
       {/* Mã VietQR để chuyển khoản nạp ví */}
       <Sheet
         visible={!!topup}
@@ -420,6 +453,46 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
         }
       >
         {!!topup && <PaymentQrPanel payment={topup} />}
+      </Sheet>
+
+      <Sheet
+        visible={isRefundSheetOpen}
+        onClose={() => {
+          if (!refundSubmitting.current) {
+            setIsRefundSheetOpen(false);
+          }
+        }}
+        title={t('wallet.refund.sheetTitle')}
+        description={
+          refundEligibility
+            ? t('wallet.refund.sheetDesc', {
+                amount: formatCurrency(refundEligibility.amount, language),
+              })
+            : undefined
+        }
+        footer={
+          <Button
+            title={t('wallet.refund.submit')}
+            isLoading={isSubmittingRefund}
+            disabled={isSubmittingRefund || !refundEligibility?.eligible}
+            onPress={() => void submitRefund()}
+          />
+        }
+      >
+        <View className="gap-3">
+          <Text className="text-[16px] font-semibold text-ios-label">
+            {activePackage?.name}
+          </Text>
+          {refundEligibility && (
+            <Text className="text-[12.5px] text-ios-secondary">
+              {t('wallet.refund.deadlineHint', {
+                date: new Date(refundEligibility.deadline).toLocaleString(
+                  language === 'vi' ? 'vi-VN' : 'en-US'
+                ),
+              })}
+            </Text>
+          )}
+        </View>
       </Sheet>
     </CollapsibleScreen>
   );

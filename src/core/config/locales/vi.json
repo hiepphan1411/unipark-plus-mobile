@@ -365,7 +365,7 @@
       "qrAmount": "Số tiền cần chuyển",
       "startAfter": "Nối tiếp sau {{date}}",
       "confirmTitle": "Xác nhận thanh toán",
-      "confirmDesc": "Thanh toán {{amount}} cho {{name}}, hiệu lực từ {{start}} đến {{end}}.\n\nHủy trong {{hours}} giờ và chưa gửi xe được hoàn 100%; sau đó chỉ hoàn theo số ngày còn lại, trừ {{fee}}% phí hủy.",
+      "confirmDesc": "Thanh toán {{amount}} cho {{name}}, hiệu lực từ {{start}} đến {{end}}.\n\nGói mua mới nhất chỉ được hoàn toàn bộ vào ví UniPark+ khi hệ thống xác nhận đủ điều kiện và còn trong thời hạn hoàn tiền. Gói dừng hiệu lực sau khi hoàn thành.",
       "confirmAction": "Thanh toán"
     },
     "noPackages": "Hiện chưa có gói nào mở bán cho bạn.",
@@ -396,42 +396,16 @@
     "topUpAmount": "Nạp {{amount}}",
     "renewNow": "Gia hạn ngay",
     "amountLabel": "Số tiền",
-    "cancel": {
-      "action": "Hủy gói",
-      "title": "Hủy gói tháng",
-      "desc": "Xem kỹ số tiền hoàn và các lưu ý trước khi xác nhận.",
-      "refundLabel": "Số tiền hoàn về ví",
-      "nothingToRefund": "Gói còn dưới 1 ngày nên không có tiền để hoàn. Hãy tắt tự gia hạn nếu bạn không muốn gia hạn tiếp.",
-      "changed": "Số tiền hoàn vừa thay đổi (đã qua mốc hoàn 100% hoặc vừa có lượt gửi xe). Vui lòng xem lại trước khi hủy.",
-      "loadError": "Không tải được bảng tính hoàn tiền, vui lòng thử lại.",
-      "itemsTitle": "Chi tiết từng lần mua",
-      "sessionsUsed": "Đã gửi {{count}} lượt từ khi gói có hiệu lực",
-      "noSessions": "Chưa gửi xe lượt nào",
-      "tiers": {
-        "notStarted": "Gói mua nối tiếp, chưa bắt đầu - hoàn 100%",
-        "fullWindow": "Hủy trong {{hours}} giờ kể từ lúc mua và chưa gửi xe - hoàn 100%",
-        "prorated": "Còn {{remaining}}/{{total}} ngày, trừ {{fee}}% phí hủy",
-        "none": "Còn dưới 1 ngày - không hoàn"
-      },
-      "formula": "{{price}} × {{remaining}}/{{total}} ngày × {{rate}}% = {{refund}}",
-      "noteTitle": "Lưu ý khi hủy",
-      "vehicleInLot": "Xe của bạn đang trong bãi - lượt gửi này sẽ tính phí theo lượt khi ra cổng.",
-      "effect": "Gói hết hiệu lực ngay khi hủy, các lượt gửi xe sau đó tính phí theo lượt. Tự gia hạn cũng tắt.",
-      "irreversible": "Thao tác không thể hoàn tác. Muốn dùng lại cần mua gói mới.",
+    "refund": {
+      "requestCta": "Yêu cầu hoàn tiền",
+      "sheetTitle": "Xác nhận hoàn tiền vào ví",
+      "sheetDesc": "{{amount}} sẽ được cộng ngay vào ví UniPark+ của bạn. Gói dừng hiệu lực sau khi hoàn thành và không thể hoàn tác.",
+      "deadlineHint": "Hạn yêu cầu hoàn tiền: {{date}}",
+      "submit": "Hoàn tiền vào ví",
+      "successWalletTitle": "Đã hoàn tiền vào ví",
+      "successWalletDesc": "{{amount}} đã được cộng vào ví UniPark+ của bạn.",
       "policyTitle": "Chính sách hoàn tiền",
-      "policy": {
-        "one": "Hoàn 100% nếu hủy trong {{hours}} giờ kể từ lúc mua và chưa gửi xe lượt nào, hoặc gói mua nối tiếp chưa tới ngày bắt đầu.",
-        "two": "Sau đó hoàn theo số ngày tròn còn lại, trừ {{fee}}% phí hủy, làm tròn xuống đến đồng. Tiền hoàn tính trên số tiền bạn đã trả.",
-        "three": "Gói còn dưới 1 ngày không được hoàn tiền và không thể hủy."
-      },
-      "submit": "Hủy gói và hoàn {{amount}}",
-      "submitDisabled": "Không thể hủy gói",
-      "keep": "Giữ gói",
-      "confirmTitle": "Xác nhận hủy gói?",
-      "confirmDesc": "{{amount}} sẽ được hoàn vào ví. Gói hết hiệu lực ngay và không thể hoàn tác.",
-      "confirmAction": "Hủy gói",
-      "successTitle": "Hủy gói thành công",
-      "successDesc": "Đã hoàn {{amount}} vào ví. Số dư hiện tại {{balance}}."
+      "policyDesc": "Gói mua mới nhất có thể được hoàn toàn bộ vào ví UniPark+ khi đáp ứng điều kiện và thời hạn do hệ thống kiểm tra. Sau khi hoàn thành, gói dừng hiệu lực. Xem điều kiện hoàn tiền tại Ví & Gói sau khi mua."
     }
   },
   "paymentQr": {
