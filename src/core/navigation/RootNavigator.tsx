@@ -25,6 +25,7 @@ import { NfcGateScreen } from '../../features/nfc/ui/NfcGateScreen';
 import { ChangePasswordScreen } from '../../features/auth/ui/ChangePasswordScreen';
 import { TrustedDevicesScreen } from '../../features/auth/ui/TrustedDevicesScreen';
 import { RfidCardsScreen } from '../../features/rfid-card/ui/RfidCardsScreen';
+import { ParkingAlertsScreen } from '../../features/parking-alerts/ui/ParkingAlertsScreen';
 
 // ============================================================
 // Điều hướng gốc: chưa đăng nhập thì ở nhánh xác thực, đã đăng nhập thì
@@ -106,6 +107,7 @@ export function RootNavigator() {
           <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
           <Stack.Screen name="TrustedDevices" component={TrustedDevicesScreen} />
           <Stack.Screen name="RfidCards" component={RfidCardsScreen} />
+          <Stack.Screen name="ParkingAlerts" component={ParkingAlertsScreen} />
           <Stack.Screen name="Checkout" component={CheckoutScreen} />
           <Stack.Screen
             name="NfcGate"

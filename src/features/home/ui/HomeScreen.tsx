@@ -80,13 +80,15 @@ export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
   const openNotification = useCallback(
     (item: AppNotification) => {
       markRead(item.id);
-      const target = resolveNotificationTarget(item.type);
+      const target = resolveNotificationTarget(item.type, item.data);
       if (target.stack === 'MainTabs' && target.tab === 'Home') {
         return;
       }
       setNotificationsOpen(false);
       if (target.stack === 'MainTabs') {
         navigation.navigate(target.tab);
+      } else if (target.stack === 'ParkingAlerts') {
+        navigation.navigate('ParkingAlerts', target.params);
       } else {
         navigation.navigate(target.stack);
       }

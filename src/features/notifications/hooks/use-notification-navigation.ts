@@ -7,6 +7,8 @@ import { resolveNotificationTarget, type NotificationTarget } from '../libs/noti
 function navigate(target: NotificationTarget): void {
   if (target.stack === 'MainTabs') {
     navigationRef.navigate('MainTabs', { screen: target.tab });
+  } else if (target.stack === 'ParkingAlerts') {
+    navigationRef.navigate('ParkingAlerts', target.params);
   } else {
     navigationRef.navigate(target.stack);
   }
@@ -34,7 +36,8 @@ export function useNotificationNavigation(navReady: boolean) {
     ) {
       return;
     }
-    pending.current = resolveNotificationTarget(response.notification.request.content.data?.type);
+    const data = response.notification.request.content.data;
+    pending.current = resolveNotificationTarget(data?.type, data);
     // Xoá để lần mở app sau không bị kéo về màn này lần nữa
     Notifications.clearLastNotificationResponse();
   }, [response]);

@@ -78,6 +78,8 @@ export const API_ENDPOINTS = {
   MY_REFUND_REQUESTS: '/payment/refund-requests/mine',
 
   REPUTATION: '/reputation',
+  // Giám sát trật tự đậu xe: cảnh báo đậu sai vị trí của tôi
+  MY_PARKING_VIOLATIONS: '/parking-monitor/me/violations',
 
   MY_RFID_CARDS: '/rfid-cards/me',
 } as const;

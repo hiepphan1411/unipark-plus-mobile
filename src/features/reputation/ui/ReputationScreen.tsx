@@ -71,7 +71,7 @@ function signedPoints(points: number): string {
   return points > 0 ? `+${points}` : `−${Math.abs(points)}`;
 }
 
-export function ReputationScreen({}: MainTabScreenProps<'Reputation'>) {
+export function ReputationScreen({ navigation }: MainTabScreenProps<'Reputation'>) {
   const { t, language } = useTranslation();
   const { palette } = useTheme();
   const user = useAuthStore((s) => s.user);
@@ -194,6 +194,16 @@ export function ReputationScreen({}: MainTabScreenProps<'Reputation'>) {
                 isLoading={isLoading}
               />
             </View>
+          </Group>
+          {/* Cảnh báo đậu sai vị trí từ camera giám sát - còn trong ân hạn thì chưa bị trừ điểm */}
+          <Group className="mt-3">
+            <ListRow
+              title={t('parkingAlerts.entry')}
+              subtitle={t('parkingAlerts.entrySubtitle')}
+              onPress={() => navigation.navigate('ParkingAlerts')}
+              showChevron
+              last
+            />
           </Group>
         </Appear>
 

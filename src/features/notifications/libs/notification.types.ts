@@ -35,6 +35,8 @@ const TONE_BY_TYPE: Record<string, NotificationTone> = {
   NEW_DEVICE_LOGIN: 'warning',
   RFID_CARD_REQUEST_UPDATED: 'info',
   VIOLATION_DETECTED: 'danger',
+  PARKING_ALIGNMENT_WARNING: 'warning',
+  PARKING_ALIGNMENT_RESOLVED: 'success',
 };
 
 /** Loại chưa biết (Backend thêm sau) thì hiển thị như thông báo thường. */

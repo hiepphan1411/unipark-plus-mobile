@@ -2,7 +2,8 @@ import type { MainTabParamList, RootStackParamList } from '../../../core/navigat
 
 export type NotificationTarget =
   | { stack: 'MainTabs'; tab: keyof MainTabParamList }
-  | { stack: Exclude<keyof RootStackParamList, 'MainTabs' | 'Checkout'> };
+  | { stack: 'ParkingAlerts'; params?: { violationId?: string } }
+  | { stack: Exclude<keyof RootStackParamList, 'MainTabs' | 'Checkout' | 'ParkingAlerts'> };
 
 // ============================================================
 // Loại thông báo BE (notification.constants.ts) -> màn cần mở khi người dùng chạm vào.
@@ -26,6 +27,13 @@ const TARGETS: Record<string, NotificationTarget> = {
 
 const FALLBACK: NotificationTarget = { stack: 'MainTabs', tab: 'Home' };
 
-export function resolveNotificationTarget(type: unknown): NotificationTarget {
+// Cảnh báo đậu xe mở thẳng đúng cảnh báo trong thông báo (data.parkingViolationId)
+const PARKING_ALERT_TYPES = ['PARKING_ALIGNMENT_WARNING', 'PARKING_ALIGNMENT_RESOLVED'];
+
+export function resolveNotificationTarget(type: unknown, data?: unknown): NotificationTarget {
+  if (typeof type === 'string' && PARKING_ALERT_TYPES.includes(type)) {
+    const id = (data as { parkingViolationId?: unknown } | null | undefined)?.parkingViolationId;
+    return { stack: 'ParkingAlerts', params: typeof id === 'string' ? { violationId: id } : undefined };
+  }
   return (typeof type === 'string' && TARGETS[type]) || FALLBACK;
 }

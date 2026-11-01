@@ -27,6 +27,8 @@ export type RootStackParamList = {
   TrustedDevices: undefined;
   /** Thẻ RFID của tôi: khoá, báo mất, đăng ký thẻ mới theo đợt. */
   RfidCards: undefined;
+  /** Cảnh báo đậu sai vị trí (camera giám sát) - mở từ thông báo thì kèm id cảnh báo. */
+  ParkingAlerts: { violationId?: string } | undefined;
 };
 
 export type MainTabParamList = {
