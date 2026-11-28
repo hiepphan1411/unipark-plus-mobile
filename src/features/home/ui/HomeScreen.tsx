@@ -12,7 +12,6 @@ import { NotificationCenter } from '../../notifications/ui/NotificationCenter';
 import { useHomeData } from '../libs/use-home-data';
 import { HomeView } from './HomeView';
 import type { HomeActions, HomeViewProps } from './home.types';
-import { showAlert } from '../../../shared/ui';
 
 export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
   const { t } = useTranslation();
@@ -45,11 +44,6 @@ export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
       ? t('roles.student')
       : null;
 
-  const notifyComingSoon = useMemo(
-    () => () => showAlert(t('common.notice'), t('common.comingSoon')),
-    [t]
-  );
-
   const actions: HomeActions = useMemo(
     () => ({
       onOpenWallet: () => navigation.navigate('Wallet'),
@@ -64,11 +58,8 @@ export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
       onOpenNotifications: () => setNotificationsOpen(true),
       onCustomize: () => navigation.navigate('HomeCustomize'),
       onOpenRfid: () => navigation.navigate('RfidCards'),
-      // Các mục chưa có màn hình/endpoint tương ứng ở Backend.
-      onOpenZones: notifyComingSoon,
-      onFindCar: notifyComingSoon,
     }),
-    [hasNfc, navigation, notifyComingSoon]
+    [hasNfc, navigation]
   );
 
   // Chạm một thông báo: đánh dấu đã đọc rồi mở đúng màn như khi chạm thông báo đẩy.

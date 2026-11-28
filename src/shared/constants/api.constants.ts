@@ -64,6 +64,7 @@ export const API_ENDPOINTS = {
   MY_VEHICLES: '/vehicle-checkin/vehicles',
   RECOGNIZE_PLATE: '/vehicle-checkin/vehicles/recognize-plate',
   CURRENT_SESSION: '/vehicle-checkin/sessions/current',
+  PARKING_SLOTS: '/vehicle-checkin/slots',
   MY_SESSION_HISTORY: '/vehicle-checkin/sessions/my-history',
   PHONE_TAP_ARM: '/vehicle-checkin/phone-tap/arm',
   PHONE_TAP: '/vehicle-checkin/phone-tap',

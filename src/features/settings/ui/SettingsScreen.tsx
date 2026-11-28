@@ -19,6 +19,7 @@ import {
   Text,
   UserAvatar,
 } from '../../../shared/ui';
+import { PolicySheet, type PolicyKind } from './components/PolicySheet';
 import { QuickAccessEditor } from './components/QuickAccessEditor';
 import { ThemePicker } from './components/ThemePicker';
 import { UiStylePicker } from './components/UiStylePicker';
@@ -30,11 +31,9 @@ export function SettingsScreen({ navigation }: RootStackScreenProps<'Settings'>)
   const { user, logout, serverUrl, isBypassMode, setBypassMode } = useAuthStore();
 
   const [serverSheetOpen, setServerSheetOpen] = useState(false);
+  const [policy, setPolicy] = useState<PolicyKind | null>(null);
 
   const appVersion = Constants.expoConfig?.version ?? '1.0.0';
-
-  const notifyComingSoon = () =>
-    showAlert(t('common.notice'), t('common.comingSoon'));
 
   const handleLogout = () => {
     showAlert(
@@ -180,8 +179,12 @@ export function SettingsScreen({ navigation }: RootStackScreenProps<'Settings'>)
               value={appVersion}
               showChevron={false}
             />
-            <ListRow title={t('settings.about.terms')} onPress={notifyComingSoon} />
-            <ListRow title={t('settings.about.privacy')} onPress={notifyComingSoon} last />
+            <ListRow title={t('settings.about.terms')} onPress={() => setPolicy('terms')} />
+            <ListRow
+              title={t('settings.about.privacy')}
+              onPress={() => setPolicy('privacy')}
+              last
+            />
           </Group>
 
           <View className="mt-6">
@@ -198,6 +201,7 @@ export function SettingsScreen({ navigation }: RootStackScreenProps<'Settings'>)
         </Appear>
       </ScrollView>
 
+      <PolicySheet kind={policy} onClose={() => setPolicy(null)} />
       <ServerSettingsSheet
         visible={serverSheetOpen}
         onClose={() => setServerSheetOpen(false)}

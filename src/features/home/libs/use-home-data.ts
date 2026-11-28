@@ -45,7 +45,7 @@ export interface HomeData {
   rfidCards: number | null;
   vehicles: Vehicle[];
   session: ParkingSessionSummary | null;
-  /** Rỗng khi chạy thật (chưa có API sức chứa) - giao diện ẩn cả khối. */
+  /** Rỗng khi chưa tải được số chỗ - giao diện ẩn cả khối. */
   zones: ParkingZone[];
   attention: HomeAttention;
   /** Lần tải đầu chưa xong - giao diện hiện khung giữ chỗ thay vì số mặc định (0đ, 0 lượt). */
@@ -107,6 +107,7 @@ export function useHomeData() {
   const [tripsThisMonth, setTripsThisMonth] = useState(0);
   const [reminders, setReminders] = useState(0);
   const [attention, setAttention] = useState<HomeAttention>(EMPTY_ATTENTION);
+  const [zones, setZones] = useState<ParkingZone[]>([]);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isLoading, setIsLoading] = useState(!isBypassMode);
   // Chỉ để kích render lại mỗi nhịp - thời lượng tính từ entryTime lúc render
@@ -131,7 +132,7 @@ export function useHomeData() {
     }
 
     // Mỗi nguồn hỏng thì chỉ khối đó giữ giá trị cũ, không làm trắng cả trang chủ.
-    const [wallet, myVehicles, transactions, history, activePackage, reputation] =
+    const [wallet, myVehicles, transactions, history, activePackage, reputation, slots] =
       await Promise.all([
         paymentService.getWallet().catch(() => null),
         vehicleService.listMyVehicles().catch(() => null),
@@ -139,6 +140,7 @@ export function useHomeData() {
         parkingSessionService.listMyHistory(100).catch(() => null),
         paymentService.getActivePackage().catch(() => undefined),
         reputationService.getHistory(1, 20).catch(() => null),
+        parkingSessionService.getSlots().catch(() => null),
         loadSession(),
       ]);
 
@@ -155,6 +157,9 @@ export function useHomeData() {
       setReminders(
         transactions.filter((tx) => tx.type === 'PARKING_FEE' && tx.status === 'PENDING').length
       );
+    }
+    if (slots) {
+      setZones([{ id: 'lot', name: '', used: slots.occupiedSlots, total: slots.totalSlots }]);
     }
     if (history) {
       setTripsThisMonth(history.filter((item) => isSameMonth(item.entryTime, now)).length);
@@ -262,7 +267,7 @@ export function useHomeData() {
         session: liveSession
           ? { ...liveSession, durationMinutes: minutesSince(liveSession.entryTime) }
           : null,
-        zones: [],
+        zones,
         attention,
         isLoading,
       };

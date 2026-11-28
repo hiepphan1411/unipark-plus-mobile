@@ -92,6 +92,12 @@ function unwrapList<T>(payload: unknown): T[] {
   return [];
 }
 
+export interface ParkingSlots {
+  totalSlots: number;
+  occupiedSlots: number;
+  availableSlots: number;
+}
+
 export const parkingSessionService = {
   async getCurrentSession(): Promise<ParkingSessionResponse | null> {
     try {
@@ -107,6 +113,11 @@ export const parkingSessionService = {
       }
       throw error;
     }
+  },
+
+  async getSlots(): Promise<ParkingSlots> {
+    const res = await http.get<ParkingSlots>(API_ENDPOINTS.PARKING_SLOTS);
+    return res.data;
   },
 
   /** Bấm "Bắt đầu chạm": xin mã lượt chạm để thẻ giả lập đưa cho đầu đọc RFID. */
