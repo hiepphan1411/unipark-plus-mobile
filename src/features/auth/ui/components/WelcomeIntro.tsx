@@ -12,11 +12,6 @@ import {
   Text,
 } from '../../../../shared/ui';
 
-// ============================================================
-// Màn chào mừng sau khi hoàn tất đăng ký: nhắc lại tên người dùng và
-// tóm tắt những gì họ vừa thiết lập xong trước khi vào trang chủ.
-// ============================================================
-
 export function WelcomeIntro({
   name,
   completedSteps,

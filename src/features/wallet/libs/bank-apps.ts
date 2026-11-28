@@ -1,13 +1,5 @@
 import { Platform } from 'react-native';
 
-// ============================================================
-// Mở app ngân hàng để chuyển khoản theo mã QR - dùng chuẩn deeplink chung của VietQR
-// (dl.vietqr.io): app hỗ trợ "autofill" mở thẳng màn chuyển tiền với số tài khoản, số tiền và
-// nội dung đã điền sẵn; app khác chỉ mở lên, khách chọn ảnh QR đã lưu để quét.
-// Danh sách app (tên, logo, độ phổ biến) lấy từ API công khai của VietQR theo nền tảng, lỗi mạng
-// thì dùng danh sách dự phòng các ngân hàng phổ biến.
-// ============================================================
-
 export interface BankApp {
   id: string;
   name: string;

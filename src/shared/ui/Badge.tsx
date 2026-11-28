@@ -2,11 +2,6 @@ import React from 'react';
 import { View } from 'react-native';
 import { Text } from './Text';
 
-// ============================================================
-// Nhãn trạng thái nhỏ: nền nhạt cùng tông, chữ thường (không in hoa giãn chữ).
-// Chỉ dùng khi trạng thái thật sự cần nổi bật - trạng thái "bình thường" thì để trống.
-// ============================================================
-
 export type BadgeTone = 'primary' | 'success' | 'warning' | 'danger' | 'info' | 'neutral';
 
 const TONE_CLASS: Record<BadgeTone, string> = {

@@ -24,12 +24,6 @@ import {
   TextButton,
 } from '../../../shared/ui';
 
-// ============================================================
-// Cỡ hiển thị: Nhỏ / Vừa / Lớn hoặc Tuỳ chỉnh riêng chữ tiêu đề, chữ nội dung và độ cao thành
-// phần. Áp dụng ngay cho toàn app (cả chính màn này), khối xem trước ở đầu màn gom đủ các loại
-// thành phần để thấy kết quả mà không phải rời màn.
-// ============================================================
-
 const SCALE_KEYS: (keyof DisplaySizes)[] = ['title', 'body', 'component'];
 
 /** Số dư minh hoạ trong khối xem trước - chỉ để thấy cỡ chữ, không phải dữ liệu thật. */

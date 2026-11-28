@@ -4,12 +4,6 @@ import type {
   ParkingZone,
 } from '../../../shared/models/user.model';
 
-// ============================================================
-// Số liệu mẫu cho chế độ bỏ qua đăng nhập (isBypassMode) - chạy thật thì use-home-data lấy từ
-// API. Riêng sức chứa từng khu (DEMO_ZONES) và số thẻ RFID: BE chưa có endpoint cho người dùng
-// nên khi chạy thật hai khối này được ẩn/để trống thay vì hiện số giả.
-// ============================================================
-
 export const DEMO_SESSION: ParkingSessionSummary = {
   id: 'demo-session',
   plate: '59F1-987.65',

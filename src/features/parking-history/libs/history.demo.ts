@@ -1,15 +1,5 @@
 import type { ParkingHistoryItem } from '../../../shared/models/user.model';
 
-// ============================================================
-// Lịch sử gửi xe mẫu.
-//
-// unipark-plus-core hiện chỉ có POST /vehicle-checkin/sessions (tạo phiên từ
-// cổng), chưa có endpoint liệt kê phiên của một người dùng - khi Backend bổ
-// sung thì thay mảng này bằng lời gọi API, giao diện giữ nguyên.
-//
-// Danh sách cố ý dài hơn một trang để thấy rõ nút "Xem thêm".
-// ============================================================
-
 function hoursAgo(hours: number): string {
   const date = new Date();
   date.setHours(date.getHours() - hours);

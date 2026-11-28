@@ -12,9 +12,6 @@ import { demoParkingAlerts } from './parking-alerts.demo';
 // Khi đang có cảnh báo mở, hỏi lại định kỳ để thấy ngay lúc hệ thống ghi nhận "đã chỉnh" / "đã trừ điểm"
 const POLL_OPEN_MS = 10_000;
 
-// ============================================================
-// Dữ liệu màn Cảnh báo đậu xe: cảnh báo đang mở, lịch sử, chi tiết cảnh báo đang xem
-// ============================================================
 export function useParkingAlerts(focusId: string | null) {
   const isBypassMode = useAuthStore((s) => s.isBypassMode);
   const [open, setOpen] = useState<ParkingAlert[]>([]);

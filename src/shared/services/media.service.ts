@@ -1,8 +1,3 @@
-// ============================================================
-// Bản web: trình duyệt không có thư viện ảnh - tải ảnh về máy dưới dạng file. Bản điện thoại
-// nằm ở media.service.native.ts (Metro tự chọn theo nền tảng).
-// ============================================================
-
 /** saved: đã lưu. denied: người dùng từ chối quyền ảnh. failed: ảnh hỏng / lỗi ghi. */
 export type SaveImageResult = 'saved' | 'denied' | 'failed';
 

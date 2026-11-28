@@ -5,10 +5,6 @@ export type NotificationTarget =
   | { stack: 'ParkingAlerts'; params?: { violationId?: string } }
   | { stack: Exclude<keyof RootStackParamList, 'MainTabs' | 'Checkout' | 'ParkingAlerts'> };
 
-// ============================================================
-// Loại thông báo BE (notification.constants.ts) -> màn cần mở khi người dùng chạm vào.
-// Loại chưa biết (BE thêm sau) thì về trang chủ thay vì không làm gì.
-// ============================================================
 const TARGETS: Record<string, NotificationTarget> = {
   CHECKIN_SUCCESS: { stack: 'MainTabs', tab: 'Home' },
   // Lấy xe xong có thể phát sinh nợ phí - Lịch sử là nơi xem và trả

@@ -16,11 +16,6 @@ import { Animated, IOS_SPRING, TIMING_FAST } from './motion';
 import { Portal, useHardwareBack } from './Portal';
 import { Text } from './Text';
 
-// ============================================================
-// Xem ảnh toàn màn hình trên nền đen (ảnh đại diện, ảnh minh chứng…): ảnh phóng ra từ
-// giữa màn, chạm nền, nút đóng hoặc nút Back của Android để thu lại.
-// ============================================================
-
 export function ImageViewer({
   visible,
   uri,

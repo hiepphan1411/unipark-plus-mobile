@@ -24,15 +24,6 @@ import {
 } from '../../../shared/ui';
 import { AvatarEditor } from './components/AvatarEditor';
 
-// ============================================================
-// Hồ sơ cá nhân: thẻ người dùng (ảnh bìa phong cảnh, ảnh đại diện đổi được) kèm số liệu
-// hoạt động, thông tin hồ sơ và vài lối tắt ứng dụng. Màn này cũng nằm trong danh mục có thể
-// gắn lên thanh dưới.
-//
-// Số lượt gửi xe trong tháng đếm từ lịch sử phiên (GET /vehicle-checkin/sessions/my-history);
-// DEMO_METRICS chỉ còn dùng ở chế độ bỏ qua đăng nhập.
-// ============================================================
-
 export function ProfileScreen({ navigation }: MainTabScreenProps<'Profile'>) {
   const { t, language } = useTranslation();
   const { user, logout, isBypassMode } = useAuthStore();

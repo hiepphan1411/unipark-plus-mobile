@@ -1,12 +1,6 @@
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-// ============================================================
-// Định danh thiết bị cho cơ chế "thiết bị tin cậy" của Backend.
-// Backend yêu cầu deviceFingerprint phải CỐ ĐỊNH theo máy - sinh mới mỗi lần
-// đăng nhập sẽ khiến lần nào cũng bị hỏi OTP thiết bị mới.
-// ============================================================
-
 const DEVICE_ID_STORAGE_KEY = '@unipark_device_fingerprint';
 
 let cachedFingerprint: string | null = null;

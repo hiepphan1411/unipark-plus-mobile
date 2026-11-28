@@ -5,10 +5,6 @@ import { useLoadingStore } from '../store/loading.store';
 import { BlurView } from './blur';
 import { Text } from './Text';
 
-// ============================================================
-// Khối chờ toàn màn (HUD) kiểu iOS: ô kính mờ giữa màn hình, spinner xám hệ thống.
-// ============================================================
-
 export function LoadingOverlay() {
   const { isLoading, message } = useLoadingStore();
   const { ios, isDark } = useTheme();

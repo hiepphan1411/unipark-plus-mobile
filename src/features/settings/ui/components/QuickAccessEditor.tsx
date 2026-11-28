@@ -26,15 +26,6 @@ import {
   WalletIcon,
 } from '../../../../shared/ui';
 
-// ============================================================
-// Sắp xếp menu truy cập nhanh ở thanh dưới.
-//
-// Trang chủ bị khoá ở ô đầu tiên (là điểm neo của cả app) nên chỉ hiện chữ "Cố định",
-// không có nút di chuyển hay gỡ. Các ô còn lại đổi chỗ bằng hai mũi tên - cách
-// này chạy chắc trên mọi thiết bị hơn là kéo thả, và vẫn mượt nhờ hoạt ảnh
-// chuyển chỗ của Reanimated.
-// ============================================================
-
 type TabIcon = (props: IconProps) => React.ReactElement;
 
 const TAB_ICONS: Record<string, TabIcon> = {

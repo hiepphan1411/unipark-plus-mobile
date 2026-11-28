@@ -42,11 +42,6 @@ import { MethodIcon, PlateScanFlow } from './components/PlateScanFlow';
 
 type AddVehicleMethod = 'choose' | 'scan' | 'manual';
 
-// ============================================================
-// Xe của tôi: danh sách xe đã khai báo, thêm xe mới, đặt xe mặc định
-// và gỡ xe khỏi tài khoản.
-// ============================================================
-
 export function VehiclesScreen({}: MainTabScreenProps<'Vehicles'>) {
   const { t, language } = useTranslation();
   const { palette, ios } = useTheme();

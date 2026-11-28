@@ -29,15 +29,6 @@ import {
 import type { AppNotification, NotificationTone } from '../libs/notification.types';
 import { notificationTone } from '../libs/notification.types';
 
-// ============================================================
-// Trung tâm thông báo: bảng kính thả xuống từ nút chuông trên header.
-//
-// Bảng trượt xuống bằng lò xo và co về phía nút chuông khi đóng, nên người
-// dùng thấy rõ nó "đến từ" cái chuông vừa bấm. Danh sách theo kiểu hộp thư iOS:
-// không icon trang trí, chấm màu nhấn đánh dấu chưa đọc, thời gian canh phải.
-// Chạm một thông báo: đánh dấu đã đọc rồi mở màn liên quan (màn cha quyết định đi đâu).
-// ============================================================
-
 type Translate = (key: string, params?: Record<string, string | number>) => string;
 
 /** "4 phút trước", "2 giờ trước"… tính từ mốc createdAt của Backend. */

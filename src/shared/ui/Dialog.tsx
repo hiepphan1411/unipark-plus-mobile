@@ -17,22 +17,6 @@ import { Animated, IOS_SPRING, PressableScale } from './motion';
 import { useHardwareBack } from './Portal';
 import { Text } from './Text';
 
-// ============================================================
-// Hộp thoại của app thay cho Alert mặc định của hệ điều hành (Android vẽ hộp vuông kiểu Material,
-// lệch hẳn giao diện). Gọi được từ bất kỳ đâu, không cần state ở màn hình:
-//
-//   showAlert(t('common.success'), t('wallet.topUpSuccess'), undefined, { tone: 'success' });
-//   showAlert(title, message, [
-//     { text: t('common.cancel'), style: 'cancel' },
-//     { text: t('settings.account.logout'), style: 'destructive', onPress: logout },
-//   ]);
-//
-// Cùng chữ ký với Alert.alert (title, message, buttons) để thay thế 1-1. Hai nút xếp ngang như
-// hộp thoại iOS 26 (nhãn dài quá nửa thẻ thì chồng lên nhau), từ ba nút trở lên xếp dọc thành
-// danh sách thao tác. Nhiều hộp thoại gọi liên tiếp thì xếp hàng, hiện lần lượt - không cái nào
-// bị nuốt mất.
-// ============================================================
-
 export type DialogActionStyle = 'default' | 'cancel' | 'destructive';
 
 export interface DialogAction {

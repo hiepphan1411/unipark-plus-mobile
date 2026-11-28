@@ -25,18 +25,6 @@ import { RegisterVehicleStep } from './components/RegisterVehicleStep';
 import { ServerSettingsSheet } from './components/ServerSettingsSheet';
 import { WelcomeIntro } from './components/WelcomeIntro';
 
-// ============================================================
-// Đăng ký 4 bước:
-//   1. Thông tin cá nhân  -> POST /auth/registration/start (gửi OTP)
-//   2. OTP + đặt mật khẩu -> verify-otp rồi complete (tài khoản có hiệu lực)
-//   3. Khai báo xe        -> POST /vehicle-checkin/vehicles (có thể bỏ qua)
-//   4. Mời mua gói/nạp ví -> (có thể bỏ qua) rồi tới màn chào mừng
-//
-// Sau bước 2, token đã được lưu nhưng CHƯA bật isAuthenticated - nếu bật ngay,
-// RootNavigator sẽ đổi sang stack chính và cắt mất bước 3, 4. Phiên chỉ được kích
-// hoạt khi người dùng bấm "Bắt đầu sử dụng" ở màn chào mừng.
-// ============================================================
-
 type Step = 'info' | 'otp' | 'password' | 'vehicle' | 'offer' | 'welcome';
 
 const TOTAL_STEPS = 4;
@@ -82,7 +70,6 @@ export function RegisterScreen({ navigation }: RootStackScreenProps<'Register'>)
     label: t('auth.register.stepLabel', { current, total: TOTAL_STEPS }),
   });
 
-  // --- Bước 1 ---
   const handleStartRegistration = async () => {
     const nextErrors: Partial<Record<keyof RegisterInfoValues, string>> = {};
     const isoBirthDate = birthDateToIso(info.birthDate);
@@ -131,7 +118,6 @@ export function RegisterScreen({ navigation }: RootStackScreenProps<'Register'>)
     }
   };
 
-  // --- Bước 2a: OTP ---
   const handleVerifyOtp = async () => {
     if (isBusy) {
       return;
@@ -159,7 +145,6 @@ export function RegisterScreen({ navigation }: RootStackScreenProps<'Register'>)
     }
   };
 
-  // --- Bước 2b: đặt mật khẩu, tài khoản bắt đầu có hiệu lực ---
   const handleCompleteRegistration = async () => {
     if (!isValidPassword(password)) {
       setError(t('auth.forgot.errors.tooShort'));
@@ -205,7 +190,6 @@ export function RegisterScreen({ navigation }: RootStackScreenProps<'Register'>)
     }
   };
 
-  // --- Bước 3: khai báo xe ---
   const saveVehicle = async (input: VehicleFormValues) => {
     setIsBusy(true);
     setError('');
@@ -232,7 +216,6 @@ export function RegisterScreen({ navigation }: RootStackScreenProps<'Register'>)
 
   const handleAddVehicle = () => void saveVehicle(vehicle);
 
-  // --- Bước 4 -> màn chào mừng ---
   const handleChooseOffer = () => {
     setOnboardingTarget('Wallet');
     setStep('welcome');

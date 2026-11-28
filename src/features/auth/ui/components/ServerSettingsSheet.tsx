@@ -15,12 +15,6 @@ import {
   useMutedIconColor,
 } from '../../../../shared/ui';
 
-// ============================================================
-// Cấu hình dành cho lúc phát triển: địa chỉ Backend (mặc định là máy chủ chung
-// DEFAULT_BACKEND_URL) và chế độ bỏ qua đăng nhập. Đặt trong bảng trượt để màn đăng nhập
-// giữ được bố cục sạch.
-// ============================================================
-
 export function ServerSettingsSheet({
   visible,
   onClose,

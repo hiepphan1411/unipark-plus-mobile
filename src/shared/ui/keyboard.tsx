@@ -20,16 +20,6 @@ import type {
 } from 'react-native';
 import { Easing } from 'react-native-reanimated';
 
-// ============================================================
-// Xử lý bàn phím bằng JS thuần (chạy được trên Expo Go, không cần module native).
-//
-// Android từ Expo SDK 54 luôn edge-to-edge nên `adjustResize` không còn co màn hình khi bàn
-// phím mở, KeyboardAvoidingView với behavior undefined thì không làm gì - ô nhập ở cuối màn bị
-// che. Ở đây tự đo bàn phím rồi:
-// - chừa một khoảng trống đúng bằng phần bị che ở cuối vùng cuộn, và
-// - cuộn ô đang nhập lên ngay trên mép bàn phím.
-// ============================================================
-
 export interface KeyboardMetrics {
   /** Chiều cao bàn phím, 0 khi đang ẩn. */
   height: number;
@@ -79,10 +69,6 @@ export function useKeyboardMetrics(): KeyboardMetrics {
 
   return metrics;
 }
-
-// ------------------------------------------------------------
-// Ô nhập báo cho vùng cuộn chứa nó biết là mình vừa được chạm vào
-// ------------------------------------------------------------
 
 interface KeyboardScrollContextValue {
   onFieldFocus: (input: TextInput | null) => void;

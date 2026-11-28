@@ -19,11 +19,6 @@ import {
   TextButton,
 } from '../../../shared/ui';
 
-// ============================================================
-// Thiết bị tin cậy: các máy đã đăng nhập không cần OTP. Thu hồi một máy là đăng xuất máy đó,
-// lần sau phải nhập OTP lại.
-// ============================================================
-
 export function TrustedDevicesScreen({ navigation }: RootStackScreenProps<'TrustedDevices'>) {
   const { t, language } = useTranslation();
   const { ios } = useTheme();

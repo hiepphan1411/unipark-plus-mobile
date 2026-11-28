@@ -56,14 +56,6 @@ import {
 import { DEMO_HISTORY, sessionMinutes, summarizeHistory } from '../libs/history.demo';
 import { PaymentQrPanel } from '../../wallet/ui/components/PaymentQrPanel';
 
-// ============================================================
-// Lịch sử gửi xe.
-//
-// Bố cục: lời nhắc nợ phí (nếu có) → tổng quan tháng → bộ lọc → danh sách gom theo tháng.
-// Mỗi lượt chỉ là một dòng gọn (biển số, giờ vào–ra, phí); chạm vào mới mở bảng chi tiết
-// có cổng, khu, ô đỗ và các nút thanh toán nợ. Danh sách nạp từng trang PAGE_SIZE lượt.
-// ============================================================
-
 const PAGE_SIZE = 6;
 
 type Filter = 'all' | 'active' | 'completed';

@@ -24,13 +24,6 @@ import {
   UserAvatar,
 } from '../../../../shared/ui';
 
-// ============================================================
-// Ảnh đại diện trên thẻ hồ sơ: chạm để mở bảng lựa chọn (xem ảnh, chọn từ thư viện, chụp mới,
-// xoá). Ảnh được cắt vuông ngay lúc chọn nên avatar tròn không bị méo.
-//
-// Hiện chỉ lưu trên máy (avatar.service.ts); khi có S3 chỉ đổi phần lưu, màn này giữ nguyên.
-// ============================================================
-
 const PICKER_OPTIONS: ImagePicker.ImagePickerOptions = {
   mediaTypes: ['images'],
   allowsEditing: true,

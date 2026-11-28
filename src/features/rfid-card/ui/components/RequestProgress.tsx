@@ -7,10 +7,6 @@ import { Badge, CheckIcon, Group, Separator, Text, TextButton } from '../../../.
 
 const STEPS = ['submitted', 'approved', 'issued'] as const;
 
-// ============================================================
-// Yêu cầu cấp thẻ đang xử lý: thanh 3 bước (Đã đăng ký → Đã duyệt → Nhận thẻ) như theo dõi
-// đơn hàng, kèm đợt, nơi nhận thẻ khi đã duyệt và nút huỷ khi còn chờ duyệt.
-// ============================================================
 export function RequestProgress({
   request,
   onCancel,

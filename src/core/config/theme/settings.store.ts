@@ -24,14 +24,6 @@ import {
 import type { ColorScheme, ThemeId, UiStyle } from './palettes';
 import { DEFAULT_THEME_ID, DEFAULT_UI_STYLE, THEME_PALETTES } from './palettes';
 
-// ============================================================
-// Store cấu hình giao diện: theme màu, chế độ sáng/tối, ngôn ngữ, thứ tự menu truy cập
-// nhanh ở đáy màn hình, trang trí trang chủ (ảnh nền theo chế độ, kiểu thẻ tổng quan) và cỡ
-// hiển thị (chữ tiêu đề, chữ nội dung, chiều cao thành phần).
-// Cài đặt gắn với máy chứ không với tài khoản.
-// Ghi thẳng xuống AsyncStorage sau mỗi lần đổi để mở lại app vẫn giữ nguyên.
-// ============================================================
-
 const STORAGE_KEY = '@unipark_app_settings';
 /**
  * Tăng khi đổi giá trị mặc định cần áp lại cho máy đã cài.

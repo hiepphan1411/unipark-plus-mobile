@@ -1,11 +1,6 @@
 import React from "react";
 import Svg, { Circle, G, Path, Rect } from "react-native-svg";
 
-// ============================================================
-// Bộ icon SVG dùng chung (thay cho lucide-react-native)
-// Tất cả đều nhận { size, color, strokeWidth } để tô theo màu theme.
-// ============================================================
-
 export interface IconProps {
   size?: number;
   color?: string;
@@ -563,11 +558,6 @@ export const AppleIcon = ({ size = 18, color = "#fff" }: IconProps) => (
     </G>
   </Svg>
 );
-
-// ------------------------------------------------------------
-// Bổ sung cho các màn mới: quét NFC, lịch sử, ví & gói, sổ uy tín,
-// sắp xếp menu truy cập nhanh và trung tâm thông báo.
-// ------------------------------------------------------------
 
 export const NfcIcon = ({
   size,

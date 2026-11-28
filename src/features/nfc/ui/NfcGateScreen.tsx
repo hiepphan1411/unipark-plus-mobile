@@ -55,18 +55,6 @@ import {
   DEMO_TTL_SECONDS,
 } from '../libs/nfc.demo';
 
-// ============================================================
-// Chạm điện thoại vào đầu đọc RFID ở cổng (chỉ Android).
-//
-// Điện thoại phát UID ngẫu nhiên mỗi lần chạm nên không làm thẻ theo UID được. Bấm "Bắt đầu
-// chạm" thì app xin Backend một MÃ LƯỢT CHẠM (dùng một lần, sống ~60 giây) rồi bật thẻ giả lập
-// (HCE). Chạm đầu đọc: đầu đọc lấy mã, gửi lên Backend qua đúng đường của thẻ RFID - làn nào thì
-// vào/ra theo làn đó. App hỏi kết quả theo mã mỗi giây để hiện ngay ở đây.
-//
-// Thẻ giả lập chỉ trả lời khi đang ở bước chờ chạm; rời màn, huỷ, hết giờ hoặc đầu đọc đã nhận
-// mã là tắt ngay. Máy không hỗ trợ thì lối vào màn này đã bị ẩn (useHasNfc).
-// ============================================================
-
 type Lane = 'entry' | 'exit';
 
 type Phase =

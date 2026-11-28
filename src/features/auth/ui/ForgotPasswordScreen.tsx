@@ -25,15 +25,6 @@ import {
 } from '../../../shared/ui';
 import { OtpStep } from './components/OtpStep';
 
-// ============================================================
-// Quên mật khẩu, 4 bước:
-// nhập email -> chọn tài khoản -> nhập OTP -> đặt mật khẩu mới (đăng nhập luôn)
-//
-// OTP được Backend đối chiếu ở đúng lần gọi cuối (password-reset/complete) vì
-// mã chỉ dùng được một lần - nên nếu mã sai, màn đặt mật khẩu sẽ báo lỗi và
-// cho quay lại bước nhập mã.
-// ============================================================
-
 type Step = 'email' | 'accounts' | 'otp' | 'password';
 
 const TOTAL_STEPS = 4;
@@ -162,7 +153,6 @@ export function ForgotPasswordScreen({
     }
   };
 
-  // --- Bước 1: nhập email ---
   if (step === 'email') {
     return (
       <AuthScaffold
@@ -200,7 +190,6 @@ export function ForgotPasswordScreen({
     );
   }
 
-  // --- Bước 2: chọn tài khoản ---
   if (step === 'accounts') {
     const isEmpty = accounts.length === 0;
 
@@ -261,7 +250,6 @@ export function ForgotPasswordScreen({
     );
   }
 
-  // --- Bước 3: nhập OTP ---
   if (step === 'otp') {
     return (
       <OtpStep
@@ -288,7 +276,6 @@ export function ForgotPasswordScreen({
     );
   }
 
-  // --- Bước 4: đặt mật khẩu mới rồi đăng nhập luôn ---
   return (
     <AuthScaffold
       onBack={() => setStep('otp')}

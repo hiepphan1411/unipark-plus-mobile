@@ -59,14 +59,6 @@ import {
 import type { HomeViewProps } from './home.types';
 import { SessionReveal } from './SessionReveal';
 
-// ============================================================
-// Trang chủ: phần đầu là ảnh phong cảnh (người dùng tự chọn cho từng chế độ sáng/tối trong
-// "Tuỳ chỉnh trang chủ") mang lời chào và vài nhãn trạng thái nhanh, thẻ ví đè lên mép dưới
-// ảnh với kiểu nền người dùng chọn. Ảnh trôi chậm hơn nội dung khi cuộn (parallax) và giãn ra
-// khi kéo quá đầu; cuộn qua khỏi ảnh thì hiện thanh tiêu đề kính.
-// Lớp kính chỉ nằm ở thanh tab, nút header và nhãn trên ảnh - nội dung giữ thẻ đặc cho dễ đọc.
-// ============================================================
-
 /** Chiều cao phần ảnh, chưa tính safe area phía trên. */
 const HERO_HEIGHT = 330;
 /** Chiều cao thanh tiêu đề thu gọn (chưa tính safe area). */

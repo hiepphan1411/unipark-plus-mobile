@@ -14,11 +14,6 @@ import {
   Text,
 } from '../../../../shared/ui';
 
-// ============================================================
-// Chọn màu nhấn kiểu iOS: một hàng chấm màu, chấm đang chọn có vòng viền và dấu tích,
-// tên màu hiện bên dưới. Gọn hơn lưới thẻ mô tả cũ mà vẫn thấy trước kết quả.
-// ============================================================
-
 const SWATCH = 34;
 
 export function ThemePicker({

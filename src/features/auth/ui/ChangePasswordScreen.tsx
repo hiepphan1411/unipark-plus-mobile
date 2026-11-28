@@ -18,10 +18,6 @@ import {
 } from '../../../shared/ui';
 import { isValidPassword } from '../../../shared/utils/format.util';
 
-// ============================================================
-// Đổi mật khẩu khi đã đăng nhập: mật khẩu hiện tại + mật khẩu mới nhập hai lần.
-// ============================================================
-
 export function ChangePasswordScreen({ navigation }: RootStackScreenProps<'ChangePassword'>) {
   const { t, language } = useTranslation();
   const iconColor = useMutedIconColor();

@@ -35,11 +35,6 @@ export const SESSION_NOTIFICATION_TYPES: readonly string[] = [
 // Server tự ngắt khi token hết hạn; chờ một nhịp để interceptor HTTP kịp refresh rồi nối lại
 const RECONNECT_AFTER_AUTH_FAIL_MS = 5_000;
 
-// ============================================================
-// WebSocket /ws/notification (BE: notification/feature/notification.gateway.ts) - mở suốt phiên
-// đăng nhập, khác /ws/wallet chỉ mở lúc chờ chuyển khoản. `auth` truyền dạng hàm để mỗi lần
-// socket.io nối lại đều đọc access token mới nhất thay vì dùng mãi token lúc mở app.
-// ============================================================
 export function connectNotificationSocket(
   onNotification: (event: NotificationCreatedEvent) => void,
   onReconnect: () => void

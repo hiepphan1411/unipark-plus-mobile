@@ -37,12 +37,6 @@ import {
   useFeatureCardTheme,
 } from '../../../shared/ui';
 
-// ============================================================
-// Tuỳ chỉnh trang chủ: ảnh nền phần đầu (mỗi chế độ sáng/tối một lựa chọn riêng, hoặc ảnh tự
-// tải lên) và kiểu thẻ tổng quan. Khung xem trước ở đầu màn đổi ngay theo lựa chọn nên người
-// dùng thấy kết quả trước khi quay lại trang chủ. Mọi lựa chọn lưu ngay khi chạm.
-// ============================================================
-
 const GRID_GAP = 10;
 /** Số dư minh hoạ trong ảnh xem trước - chỉ để thấy cỡ chữ, không phải dữ liệu thật. */
 const PREVIEW_BALANCE = 150000;

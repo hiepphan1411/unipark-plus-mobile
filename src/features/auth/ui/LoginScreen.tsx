@@ -30,15 +30,6 @@ import {
 import { OtpStep } from './components/OtpStep';
 import { ServerSettingsSheet } from './components/ServerSettingsSheet';
 
-// ============================================================
-// Đăng nhập bằng email trường + mật khẩu.
-// Nếu Backend báo đây là thiết bị mới thì màn chuyển sang bước nhập OTP
-// ngay tại chỗ, không đẩy sang màn khác - người dùng không mất ngữ cảnh.
-//
-// Bố cục theo trang chủ (ảnh phong cảnh + nút kính) và Cài đặt (thẻ nhóm): ô nhập liệu và nút
-// Đăng nhập là phần chính; đăng ký và máy chủ là các dòng nhóm bên dưới như trong Cài đặt.
-// ============================================================
-
 type Step = 'credentials' | 'device-otp';
 
 export function LoginScreen({ navigation }: RootStackScreenProps<'Login'>) {

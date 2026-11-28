@@ -1,7 +1,3 @@
-// ============================================================
-// Kiểu dữ liệu dùng chung, bám sát DTO của unipark-plus-core.
-// ============================================================
-
 export type UserRole = 'student' | 'lecturer' | 'security' | 'admin';
 export type UserStatus = 'active' | 'locked';
 export type Gender = 'male' | 'female' | 'other';
@@ -42,10 +38,6 @@ export interface AuthSession {
   refreshToken: string;
 }
 
-// ------------------------------------------------------------
-// Quên mật khẩu
-// ------------------------------------------------------------
-
 export interface AccountSummary {
   accountRef: string;
   email: string;
@@ -74,10 +66,6 @@ export interface CompletePasswordResetRequest {
   deviceName?: string;
 }
 
-// ------------------------------------------------------------
-// Đăng ký nhiều bước
-// ------------------------------------------------------------
-
 export interface StartRegistrationRequest {
   email: string;
   fullName: string;
@@ -93,10 +81,6 @@ export interface CompleteRegistrationRequest {
   deviceFingerprint: string;
   deviceName?: string;
 }
-
-// ------------------------------------------------------------
-// Phương tiện
-// ------------------------------------------------------------
 
 export type VehicleType =
   | 'motorbike'
@@ -129,10 +113,6 @@ export interface PlateRecognitionResult {
   attemptsUsed: number;
 }
 
-// ------------------------------------------------------------
-// Ví & gói dịch vụ
-// ------------------------------------------------------------
-
 export interface Wallet {
   /** Chuỗi decimal, ví dụ '150000.00'. */
   balance: string;
@@ -159,6 +139,9 @@ export interface ServicePackage {
   targetRole?: 'all' | 'student' | 'lecturer';
   /** Mô tả do Admin nhập ở màn Quản lý gói */
   description?: string | null;
+  /** Giá sau khi giảm theo hạng uy tín của người đang xem */
+  finalPrice?: string;
+  discountPercent?: number;
 }
 
 export type ParkingSessionStatus =
@@ -183,6 +166,7 @@ export type PhoneTapOutcome =
   | 'SESSION_NOT_FOUND'
   | 'CAMERA_ERROR'
   | 'AI_LOW_CONFIDENCE'
+  | 'LOW_REPUTATION'
   | 'PLATE_MISMATCH'
   | 'SYSTEM_ERROR';
 
@@ -264,10 +248,6 @@ export interface ActivePackage {
   renewable: boolean;
 }
 
-// ------------------------------------------------------------
-// Hoàn tiền gói dịch vụ
-// ------------------------------------------------------------
-
 export type RefundMethod = 'WALLET';
 export type RefundRequestStatus = 'COMPLETED';
 
@@ -310,10 +290,6 @@ export interface PaymentTransaction {
   method?: string | null;
   createdAt: string;
 }
-
-// ------------------------------------------------------------
-// Dữ liệu hiển thị ở trang chủ (phần chưa có API thì dùng số liệu mẫu)
-// ------------------------------------------------------------
 
 export interface ParkingSessionSummary {
   /** Khoá của hiệu ứng mở thẻ - đổi phiên là chạy lại hiệu ứng. */
@@ -371,10 +347,6 @@ export interface ReputationEvent {
   changeAmount: number;
   occurredAt: string;
 }
-
-// ------------------------------------------------------------
-// Thẻ RFID của tôi (GET /rfid-cards/me) - khớp rfid-card/dto/my-rfid-card.dto.ts ở core
-// ------------------------------------------------------------
 
 /** LOCKED = chủ thẻ tự khoá tạm; LOST = đã báo mất (vĩnh viễn); REVOKED = quản trị thu hồi. */
 export type RfidCardStatus = 'ACTIVE' | 'LOCKED' | 'LOST' | 'REVOKED';

@@ -1,12 +1,3 @@
-// ============================================================
-// Thông báo in-app, khớp đúng NotificationResponseDto của unipark-plus-core
-// (GET /notifications): Backend đã soạn sẵn tiêu đề và nội dung tiếng Việt, app chỉ hiển thị.
-//
-// Lỗi cũ "home.notifications.items.undefined.body": màn hình đọc `kind`/`read`/`minutesAgo`
-// của dữ liệu mẫu trong khi API trả `type`/`isRead`/`createdAt`, nên khoá dịch thiếu `kind`
-// và mọi thông báo luôn bị coi là chưa đọc.
-// ============================================================
-
 export interface AppNotification {
   id: string;
   /** NotificationType của Backend (CHECKIN_SUCCESS, PAYMENT_BALANCE_LOW…). */

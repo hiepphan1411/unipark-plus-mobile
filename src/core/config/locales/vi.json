@@ -338,7 +338,7 @@
       "startLabel": "Bắt đầu",
       "startNow": "Ngay sau khi thanh toán",
       "priceLabel": "Giá gói",
-      "discountLabel": "Ưu đãi sinh viên",
+      "discountLabel": "Giảm {{percent}}% nhờ uy tín",
       "totalLabel": "Tổng thanh toán",
       "methodTitle": "Phương thức thanh toán",
       "methods": {
@@ -406,7 +406,8 @@
       "successWalletDesc": "{{amount}} đã được cộng vào ví UniPark+ của bạn.",
       "policyTitle": "Chính sách hoàn tiền",
       "policyDesc": "Gói mua mới nhất có thể được hoàn toàn bộ vào ví UniPark+ khi đáp ứng điều kiện và thời hạn do hệ thống kiểm tra. Sau khi hoàn thành, gói dừng hiệu lực. Xem điều kiện hoàn tiền tại Ví & Gói sau khi mua."
-    }
+    },
+    "reputationDiscount": "Giảm {{percent}}% nhờ uy tín"
   },
   "paymentQr": {
     "qrLabel": "Mã QR chuyển khoản",
@@ -618,7 +619,8 @@
       "VIOLATION_SEVERE": "Vi phạm mức 3 - chặn lối đi",
       "FRAUD_SUSPECTED": "Nghi vấn gian lận định danh",
       "CHECKIN_CLEAN": "Gửi xe đúng quy định",
-      "COMPLAINT_ACCEPTED": "Hoàn điểm do khiếu nại được chấp nhận"
+      "COMPLAINT_ACCEPTED": "Hoàn điểm do khiếu nại được chấp nhận",
+      "OVERNIGHT_STAY": "Gửi xe qua đêm"
     },
     "at": "{{date}} lúc {{time}}",
     "outOf": "trên {{max}}",
@@ -634,6 +636,14 @@
       "back": "Quay lại chi tiết",
       "complainable": "Có thể khiếu nại",
       "sentAt": "Gửi ngày {{date}}"
+    },
+    "rankRestricted": "Hạn chế (Cấp E)",
+    "benefits": {
+      "fee": "Giảm {{percent}}% phí mỗi lượt gửi",
+      "package": "Giảm {{percent}}% khi mua gói tháng",
+      "debt": "Ví thiếu vẫn được ghi nợ tới {{amount}}",
+      "noDebt": "Ví thiếu phải trả bằng QR trước khi ra",
+      "restricted": "Thẻ và điện thoại không tự mở cổng, bảo vệ sẽ xác nhận khi bạn ra vào"
     }
   },
   "parkingAlerts": {
@@ -791,6 +801,10 @@
       "SYSTEM_ERROR": {
         "title": "Có lỗi xảy ra",
         "desc": "Hệ thống chưa xử lý được lượt này. Chạm lại sau giây lát."
+      },
+      "LOW_REPUTATION": {
+        "title": "Cần bảo vệ xác nhận",
+        "desc": "Điểm uy tín của bạn đang ở hạng Hạn chế. Bảo vệ sẽ kiểm tra rồi cho xe qua."
       }
     },
     "busyNotice": "Làn đang xử lý xe phía trước. Chờ xe đó qua rồi chạm lại.",

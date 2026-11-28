@@ -15,9 +15,6 @@ import {
 
 const PAGE_SIZE = 20;
 
-// ============================================================
-// Dữ liệu màn Sổ uy tín: tóm tắt điểm, lịch sử phân trang, khiếu nại của tôi
-// ============================================================
 export function useReputation() {
   const isBypassMode = useAuthStore((s) => s.isBypassMode);
   const setReputationPoint = useAuthStore((s) => s.setReputationPoint);

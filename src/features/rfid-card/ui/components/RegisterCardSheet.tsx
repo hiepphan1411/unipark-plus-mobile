@@ -5,9 +5,6 @@ import { useTheme } from '../../../../core/config/theme';
 import type { RfidCardBatch } from '../../../../shared/models/user.model';
 import { Button, CheckCircleIcon, OptionCard, Sheet, Text, TextField } from '../../../../shared/ui';
 
-// ============================================================
-// Bảng đăng ký thẻ: chọn một đợt đang mở (mặc định đợt được chạm từ danh sách), ghi chú tuỳ chọn.
-// ============================================================
 export function RegisterCardSheet({
   visible,
   batches,

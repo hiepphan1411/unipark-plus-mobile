@@ -9,11 +9,6 @@ import {
 } from '../constants/api.constants';
 import type { AuthSession, LoginResult, User } from '../models/user.model';
 
-// ============================================================
-// Trạng thái đăng nhập của app.
-// Chế độ "bypass" giữ lại để chạy demo/giao diện khi chưa bật Backend.
-// ============================================================
-
 export const BYPASS_TOKEN = 'mock-token-bypass';
 
 export const MOCK_BYPASS_USER: User = {

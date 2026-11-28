@@ -1,13 +1,3 @@
-// ============================================================
-// Cỡ hiển thị: ba mức có sẵn (Nhỏ, Vừa, Lớn) và Tuỳ chỉnh từng phần. Mỗi mức là ba hệ số nhân:
-// - title:     chữ từ TITLE_FONT_SIZE trở lên (tiêu đề lớn, tiêu đề mục, con số lớn)
-// - body:      chữ nhỏ hơn (nội dung, nhãn, chú thích)
-// - component: chiều cao thành phần bấm được (nút, dòng danh sách, ô nhập, thanh tab…)
-//
-// "Vừa" = hệ số 1, đúng kích thước gốc của app, và là mặc định. Hệ số được áp ở shared/ui
-// (Text, Button, ListRow, TextField…) nên màn hình không phải tự nhân cỡ chữ hay chiều cao.
-// ============================================================
-
 export type DisplaySizePreset = 'small' | 'medium' | 'large' | 'custom';
 
 export interface DisplaySizes {

@@ -1,11 +1,3 @@
-// ============================================================
-// Thông báo mẫu cho chế độ bỏ qua đăng nhập (isBypassMode) - chạy thật thì lấy từ
-// GET /notifications (xem use-notifications.ts).
-//
-// Nội dung chữ nằm ở locale (home.notifications.items.*) để đổi ngôn ngữ vẫn đúng; ở đây chỉ
-// giữ tham số nội suy, rồi buildDemoNotifications dựng ra đúng dạng dữ liệu của API.
-// ============================================================
-
 import { formatCurrency } from '../../../core/config/i18n';
 import type { Language, TranslateParams } from '../../../core/config/i18n';
 import type { AppNotification } from './notification.types';

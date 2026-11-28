@@ -67,11 +67,6 @@ const REQUEST_TONE: Record<RfidRequestStatus, BadgeTone> = {
   CANCELLED: 'neutral',
 };
 
-// ============================================================
-// Thẻ RFID của tôi, bố cục như mục quản lý thẻ của app ngân hàng: thẻ vẽ thật ở đầu màn (vuốt
-// ngang khi có nhiều thẻ), hàng nút Khoá thẻ / Báo mất / Thẻ mới, thông tin thẻ, tiến trình yêu
-// cầu cấp thẻ và các đợt đăng ký. Thẻ mới chỉ đăng ký được trong đợt đang mở (thẻ in theo lô).
-// ============================================================
 export function RfidCardsScreen({ navigation }: RootStackScreenProps<'RfidCards'>) {
   const { t, language } = useTranslation();
   const { ios } = useTheme();

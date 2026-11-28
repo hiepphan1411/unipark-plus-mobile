@@ -19,11 +19,6 @@ function canNavigate(): boolean {
   return navigationRef.isReady() && !!navigationRef.getRootState()?.routeNames.includes('MainTabs');
 }
 
-// ============================================================
-// Chạm vào thông báo đẩy -> mở đúng màn. useLastNotificationResponse bắt được cả lúc app đang
-// tắt hẳn và được mở lên từ thông báo. Khi đó có thể chưa khôi phục xong phiên đăng nhập nên
-// giữ lại đích đến, đợi cây điều hướng có MainTabs rồi mới chuyển.
-// ============================================================
 export function useNotificationNavigation(navReady: boolean) {
   const response = Notifications.useLastNotificationResponse();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);

@@ -1,23 +1,12 @@
 import type { ImageSourcePropType } from 'react-native';
 import type { HeroPresetId } from '../../core/config/home-appearance';
 
-// ============================================================
-// Ảnh nền đầu trang chủ (cũng dùng làm ảnh bìa hồ sơ và nền thẻ kiểu Liquid Glass).
-// Mỗi ảnh có bản thu nhỏ (360px) cho ô chọn trong Cài đặt và nền kính mờ - giải mã ảnh
-// lớn chỉ để làm mờ hay hiện ô nhỏ là phí bộ nhớ.
-//
-// Nguồn: Unsplash (Unsplash License - dùng tự do, kể cả thương mại, không bắt buộc ghi nguồn).
-// Mã trong ngoặc là đuôi đường dẫn unsplash.com/photos/<mã>.
-// Phần trên mọi ảnh là bầu trời khá trống nên chữ chào đặt lên vẫn dễ đọc.
-// ============================================================
-
 export interface HeroImage {
   image: ImageSourcePropType;
   thumb: ImageSourcePropType;
 }
 
 export const HERO_IMAGES: Record<HeroPresetId, HeroImage> = {
-  // --- chế độ sáng ---
   // Đồi chè Long Cốc, Phú Thọ trong sương sớm (YbdPfdCToIY)
   'day-tea': {
     image: require('../../../assets/images/hero/day-tea.jpg'),
@@ -49,7 +38,6 @@ export const HERO_IMAGES: Record<HeroPresetId, HeroImage> = {
     thumb: require('../../../assets/images/hero/day-coast-thumb.jpg'),
   },
 
-  // --- chế độ tối ---
   // Dải Ngân Hà trên đồi (PodujVcl3G0)
   'night-milkyway': {
     image: require('../../../assets/images/hero/night-milkyway.jpg'),

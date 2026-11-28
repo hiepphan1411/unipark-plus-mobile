@@ -1,9 +1,3 @@
-// ============================================================
-// UniPark+ Mobile – Bảng màu nhấn (đồng bộ 8 theme của Web Admin) và hệ màu iOS
-// cho hai chế độ sáng/tối. Theme chỉ đổi màu nhấn (nút, chữ liên kết, thanh tiến
-// trình, nút quét NFC); nền và chữ đi theo chế độ sáng/tối của hệ iOS.
-// ============================================================
-
 export type ThemeId =
   | 'nature'
   | 'luxury'

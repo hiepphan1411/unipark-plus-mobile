@@ -2,10 +2,6 @@ import { http } from './http.service';
 import { API_ENDPOINTS } from '../constants/api.constants';
 import type { MyRfidCard, MyRfidCardOverview, MyRfidCardRequest } from '../models/user.model';
 
-// ============================================================
-// Thẻ RFID của tôi: xem thẻ, khoá/mở khoá, báo mất, đăng ký thẻ mới theo đợt.
-// ============================================================
-
 const BASE = API_ENDPOINTS.MY_RFID_CARDS;
 
 export const rfidCardService = {

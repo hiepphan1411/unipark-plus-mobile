@@ -1,12 +1,5 @@
 import type { ColorScheme } from './theme/palettes';
 
-// ============================================================
-// Lựa chọn trang trí trang chủ mà người dùng tự đổi trong "Tuỳ chỉnh trang chủ":
-// ảnh nền phần đầu (mỗi chế độ sáng/tối một bộ riêng, hoặc ảnh tự tải lên) và kiểu thẻ
-// tổng quan. Chỉ khai id ở đây để store kiểm tra được giá trị đã lưu; ảnh thật nằm ở
-// shared/constants/images.ts, cách vẽ thẻ nằm ở shared/ui/FeatureCard.tsx.
-// ============================================================
-
 export const HERO_PRESET_IDS = {
   light: ['day-tea', 'day-bay', 'day-karst', 'day-terraces', 'day-mountains', 'day-coast'],
   dark: [

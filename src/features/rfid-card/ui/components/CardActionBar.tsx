@@ -12,10 +12,6 @@ export interface CardAction {
   destructive?: boolean;
 }
 
-// ============================================================
-// Hàng nút tròn dưới thẻ như app ngân hàng (Khoá thẻ, Báo mất, Thẻ mới). Ô tròn dùng màu thẻ
-// nhóm, chỉ icon mang màu nhấn - không tô màu nền từng nút.
-// ============================================================
 export function CardActionBar({ actions }: { actions: CardAction[] }) {
   const { palette, ios } = useTheme();
   const { component } = useDisplaySizes();

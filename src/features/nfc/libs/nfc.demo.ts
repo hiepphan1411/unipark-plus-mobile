@@ -1,11 +1,5 @@
 import type { PhoneTapResult } from '../../../shared/models/user.model';
 
-// ============================================================
-// Chế độ bypass (vào app không cần Backend): thẻ giả lập vẫn bật thật và đầu đọc RFID vẫn gọi
-// tới được, còn phần Backend (cấp mã, camera + AI, mở barrier) được giả lập là thành công ở
-// làn vào.
-// ============================================================
-
 export const DEMO_PLATE = '59F1-987.65';
 /** Thời gian giả lập một lượt camera + AI sau khi đầu đọc nhận mã. */
 export const DEMO_PROCESSING_MS = 1800;

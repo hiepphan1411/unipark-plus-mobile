@@ -1,10 +1,5 @@
 import type { MyRfidCardOverview } from '../../../shared/models/user.model';
 
-// ============================================================
-// Dữ liệu mẫu cho chế độ bỏ qua đăng nhập (isBypassMode). Chạy thật thì lấy từ
-// GET /rfid-cards/me. Thao tác (khoá, báo mất, đăng ký) chỉ đổi state tại chỗ.
-// ============================================================
-
 const DAY = 24 * 60 * 60 * 1000;
 
 export function buildDemoRfidOverview(holderName: string | null): MyRfidCardOverview {

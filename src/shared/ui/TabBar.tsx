@@ -21,18 +21,6 @@ import {
 import { Animated, IOS_SPRING, PressableScale } from './motion';
 import { Text } from './Text';
 
-// ============================================================
-// Thanh tab nổi kiểu iOS 26: một viên kính chứa các tab, bên phải là nút tròn riêng
-// để quét NFC (giống nút Tìm kiếm tách riêng của các app hệ thống). Không truyền onScan
-// (máy không có NFC) thì không có nút này, viên tab giãn hết chiều ngang.
-//
-// Danh sách tab do người dùng tự sắp xếp trong Cài đặt nên thanh này không
-// gắn cứng tên màn: nó đọc route thật của navigator rồi tra icon/nhãn theo
-// danh mục. Viên sáng phía sau tab đang mở chạy bằng lò xo.
-//
-// Nút NFC chỉ dùng một màu nhấn đặc - không gradient, không quầng sáng.
-// ============================================================
-
 type TabIcon = (props: IconProps) => React.ReactElement;
 
 const TAB_ICONS: Record<string, TabIcon> = {

@@ -5,12 +5,6 @@ import { useTheme } from '../../core/config/theme';
 import { MinusIcon, PlusIcon } from './icons';
 import { PressableScale } from './motion';
 
-// ============================================================
-// Thanh trượt theo nấc: kéo trên rãnh hoặc bấm −/+ hai đầu, giá trị luôn rơi đúng một nấc.
-// Không dùng thư viện slider (không có trong Expo Go); kéo bằng responder của React Native nên
-// giữ được cử chỉ khi nằm trong ScrollView.
-// ============================================================
-
 const THUMB = 26;
 
 export function StepSlider({

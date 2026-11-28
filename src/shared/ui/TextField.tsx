@@ -7,13 +7,6 @@ import { useKeyboardAwareField } from './keyboard';
 import { PressableScale } from './motion';
 import { Text } from './Text';
 
-// ============================================================
-// Ô nhập liệu kiểu iOS: thẻ bo góc, nhãn nhỏ phía trên, icon trái,
-// dấu hợp lệ / nút hiện mật khẩu ở bên phải. Ô đứng riêng có viền màu nhấn nhạt khi đang nhập.
-// Nhiều field liền nhau thì bọc trong <FieldGroup> để dùng chung 1 thẻ.
-// Ô nằm trong KeyboardAwareScrollView tự được cuộn lên trên bàn phím khi chạm vào.
-// ============================================================
-
 export interface TextFieldProps extends Omit<TextInputProps, 'className'> {
   label?: string;
   leftIcon?: React.ReactNode;

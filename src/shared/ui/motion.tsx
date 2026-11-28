@@ -14,18 +14,6 @@ import Animated, {
 } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
 
-// ============================================================
-// Lớp chuyển động dùng chung – toàn bộ app đi qua đúng một bộ đường cong
-// nên mọi màn có cùng "nhịp tay" giống hệ điều hành iOS.
-//
-// QUY TẮC: KHÔNG đặt `className` lên `Animated.*`.
-// NativeWind chỉ nhận diện className trên đúng những component đã đăng ký
-// interop, và khi có đăng ký thì nó lại gộp lẫn với style động của Reanimated.
-// Vì vậy toàn app chia hai lớp: `Animated.View` chỉ nhận style hoạt ảnh, còn
-// `View`/`Text` lồng bên trong giữ nguyên className. Cách này không phụ thuộc
-// vào chi tiết cài đặt của thư viện nào.
-// ============================================================
-
 export { Animated };
 
 /** Lò xo chuẩn của iOS: nảy rất nhẹ, dừng nhanh – dùng cho mọi chuyển động vị trí. */
@@ -49,10 +37,6 @@ export const IOS_EASING = Easing.bezier(0.22, 1, 0.36, 1);
 
 export const TIMING_FAST = { duration: 180, easing: IOS_EASING } as const;
 export const TIMING_BASE = { duration: 280, easing: IOS_EASING } as const;
-
-// ------------------------------------------------------------
-// Phản hồi khi nhấn
-// ------------------------------------------------------------
 
 export interface PressableScaleProps extends Omit<PressableProps, 'style'> {
   children: React.ReactNode;
@@ -117,10 +101,6 @@ export function PressableScale({
   );
 }
 
-// ------------------------------------------------------------
-// Xuất hiện khi màn hình dựng lên
-// ------------------------------------------------------------
-
 /**
  * Khối trượt lên + hiện dần khi vừa gắn vào cây. `index` xếp so le từng khối
  * để nội dung "rót" xuống theo thứ tự thay vì bật ra cùng lúc.
@@ -158,10 +138,6 @@ export function Appear({
     </Animated.View>
   );
 }
-
-// ------------------------------------------------------------
-// Header co lại / ẩn theo hướng cuộn
-// ------------------------------------------------------------
 
 export interface CollapsibleHeaderMotion {
   /** Gắn vào Animated.ScrollView để nhận vị trí cuộn ở luồng UI. */

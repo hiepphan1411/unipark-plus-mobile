@@ -5,19 +5,6 @@ import { cssInterop } from 'nativewind';
 import { TITLE_FONT_SIZE } from '../../core/config/display-size';
 import { useDisplaySizes } from '../../core/config/theme';
 
-// ============================================================
-// Text của toàn app: giống hệt Text của React Native nhưng nhân cỡ chữ theo "Cỡ hiển thị"
-// trong Cài đặt - chữ từ TITLE_FONT_SIZE trở lên theo hệ số tiêu đề, nhỏ hơn theo hệ số nội
-// dung, lineHeight nhân theo cùng hệ số để dòng không bị chồng.
-//
-// Màn hình import Text từ '@shared/ui', KHÔNG import từ 'react-native' - nếu không chữ của màn
-// đó sẽ đứng yên khi người dùng đổi cỡ.
-//
-// Đăng ký cssInterop để NativeWind đổi className thành `style` TRƯỚC khi vào component, nhờ vậy
-// đọc được cỡ chữ của `text-[15px]`. (Trên web NativeWind giữ nguyên className cho CSS nên bản
-// web không đổi cỡ chữ - cài đặt này dành cho app di động.)
-// ============================================================
-
 export const Text = forwardRef<NativeText, TextProps>(function Text({ style, ...props }, ref) {
   const { title, body } = useDisplaySizes();
 
