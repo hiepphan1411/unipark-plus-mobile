@@ -5,11 +5,6 @@ import type {
   ReputationSummary,
 } from '../../../shared/services/reputation.service';
 
-// ============================================================
-// Dữ liệu mẫu, chỉ dùng ở chế độ bỏ qua đăng nhập.
-// Khi chạy thật lấy từ GET /reputation/me, /reputation/me/history, /reputation/complaints/me.
-// ============================================================
-
 function daysAgo(days: number): string {
   const date = new Date();
   date.setDate(date.getDate() - days);
@@ -87,12 +82,13 @@ interface RankStep {
   labelKey: string;
 }
 
-/** Bốn bậc uy tín khớp ngưỡng BE (90/70/50), xếp từ cao xuống thấp để tra bằng find. */
+/** Năm bậc uy tín khớp ngưỡng mặc định của BE (90/70/50/30), xếp từ cao xuống thấp. */
 const RANKS: RankStep[] = [
   { min: 90, labelKey: 'reputation.rankExcellent' },
   { min: 70, labelKey: 'reputation.rankGood' },
   { min: 50, labelKey: 'reputation.rankFair' },
-  { min: 0, labelKey: 'reputation.rankLow' },
+  { min: 30, labelKey: 'reputation.rankLow' },
+  { min: 0, labelKey: 'reputation.rankRestricted' },
 ];
 
 export interface RankInfo {

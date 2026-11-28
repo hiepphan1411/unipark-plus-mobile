@@ -16,15 +16,6 @@ import { Animated, IOS_SPRING, TIMING_FAST } from './motion';
 import { Portal, useHardwareBack } from './Portal';
 import { Text } from './Text';
 
-// ============================================================
-// Bảng trượt từ dưới lên (bottom sheet) kiểu iOS – dùng cho form khai báo xe,
-// cấu hình máy chủ, chi tiết lượt gửi, mã chuyển khoản…
-//
-// Vẽ qua Portal ở cửa sổ chính thay vì Modal (xem Portal.tsx) để nhận được sự kiện bàn
-// phím: bàn phím mở thì cả bảng trượt lên ngay trên mép bàn phím và tự co chiều cao, ô đang
-// nhập được cuộn vào khung nhìn. Chạy bằng lò xo để nhịp trượt khớp với phần còn lại của app.
-// ============================================================
-
 interface SheetProps {
   visible: boolean;
   onClose: () => void;

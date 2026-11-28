@@ -7,13 +7,6 @@ import { useLoadingStore } from '../store/loading.store';
 import { PressableScale } from './motion';
 import { Text } from './Text';
 
-// ============================================================
-// Nút bấm dùng chung cho toàn app.
-//
-// Variant mô tả *vai trò* chứ không mô tả màu. Hình viên thuốc bo tròn hẳn như iOS 26;
-// màu nền/chữ đi theo token nên chạy đúng ở cả chế độ sáng lẫn tối.
-// ============================================================
-
 /**
  * Bốn variant cuối chỉ dùng trong FeatureCard (lấy qua `useFeatureCardTheme()`, không tự chọn):
  * `contrast`/`translucent` trên nền màu nhấn, `onDark` trên nền tối (Cực quang, Titan),

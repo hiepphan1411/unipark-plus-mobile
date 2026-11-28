@@ -23,12 +23,6 @@ import { QuickAccessEditor } from './components/QuickAccessEditor';
 import { ThemePicker } from './components/ThemePicker';
 import { UiStylePicker } from './components/UiStylePicker';
 
-// ============================================================
-// Cài đặt: giao diện (sáng/tối + màu nhấn), menu truy cập nhanh, ngôn ngữ,
-// tài khoản, hệ thống và giới thiệu. Bám đúng bố cục danh sách nhóm iOS: không icon
-// trang trí, Đăng xuất là một nhóm riêng ở cuối.
-// ============================================================
-
 export function SettingsScreen({ navigation }: RootStackScreenProps<'Settings'>) {
   const { t, language, setLanguage } = useTranslation();
   const { themeId, uiStyle, setThemeId, setUiStyle, displaySize } = useSettingsStore();

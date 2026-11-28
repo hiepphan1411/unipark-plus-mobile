@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Image, RefreshControl, View } from 'react-native';
 import {
+  formatCurrency,
   formatLongDate,
   formatShortDate,
   formatTime,
@@ -11,6 +12,7 @@ import type { MainTabScreenProps } from '../../../core/navigation/navigation.typ
 import {
   COMPLAINABLE_EVENT_TYPES,
   type ComplaintStatus,
+  type ReputationBenefits,
   type ReputationComplaint,
   type ReputationEntry,
 } from '../../../shared/services/reputation.service';
@@ -54,15 +56,6 @@ const STATUS_TONE: Record<ComplaintStatus, BadgeTone> = {
   ACCEPTED: 'success',
   REJECTED: 'danger',
 };
-
-// ============================================================
-// Sổ uy tín: điểm hiện tại vẽ thành vòng tiến trình, số vi phạm theo mức, nhật ký cộng/trừ,
-// khiếu nại của tôi và mẹo giữ điểm.
-//
-// Nhật ký chỉ hiện bản tóm tắt (loại sự kiện, ghi chú tối đa 2 dòng, điểm): ghi chú của bảo
-// vệ có thể rất dài nên không đem làm tiêu đề dòng. Chạm vào dòng nào cũng mở bảng chi tiết
-// đầy đủ; vi phạm còn khiếu nại được thì gửi khiếu nại ngay trong bảng đó.
-// ============================================================
 
 type SheetMode = 'detail' | 'complaint';
 
@@ -161,7 +154,12 @@ export function ReputationScreen({ navigation }: MainTabScreenProps<'Reputation'
         {/* Vòng điểm - thẻ tổng quan để con số quan trọng nhất của màn nổi lên */}
         <Appear index={0}>
           <FeatureCard variant="waves">
-            <ScoreCardContent score={score} rank={rank} />
+            <ScoreCardContent
+              score={score}
+              rank={rank}
+              maxScore={summary?.diemToiDa ?? MAX_REPUTATION_SCORE}
+              benefits={summary?.quyenLoi}
+            />
           </FeatureCard>
         </Appear>
 
@@ -384,18 +382,39 @@ export function ReputationScreen({ navigation }: MainTabScreenProps<'Reputation'
 }
 
 /** Nội dung thẻ điểm - tách riêng để đọc bộ màu của kiểu thẻ tổng quan đang chọn. */
-function ScoreCardContent({ score, rank }: { score: number; rank: RankInfo }) {
-  const { t } = useTranslation();
+function ScoreCardContent({
+  score,
+  rank,
+  maxScore,
+  benefits,
+}: {
+  score: number;
+  rank: RankInfo;
+  maxScore: number;
+  benefits?: ReputationBenefits;
+}) {
+  const { t, language } = useTranslation();
   const card = useFeatureCardTheme();
   if (!card) {
     return null;
   }
+  const lines = benefits
+    ? benefits.canBaoVeXacNhan
+      ? [t('reputation.benefits.restricted')]
+      : [
+          benefits.giamPhiLuot > 0 && t('reputation.benefits.fee', { percent: benefits.giamPhiLuot }),
+          benefits.giamGiaGoi > 0 && t('reputation.benefits.package', { percent: benefits.giamGiaGoi }),
+          benefits.hanMucNo > 0
+            ? t('reputation.benefits.debt', { amount: formatCurrency(benefits.hanMucNo, language) })
+            : t('reputation.benefits.noDebt'),
+        ].filter((line): line is string => !!line)
+    : [t('reputation.benefit')];
 
   return (
     <>
       <View className="items-center px-5 pb-5 pt-6">
         <ProgressRing
-          progress={Math.min(1, score / MAX_REPUTATION_SCORE)}
+          progress={Math.min(1, score / maxScore)}
           size={148}
           thickness={12}
           color={card.foreground}
@@ -410,7 +429,7 @@ function ScoreCardContent({ score, rank }: { score: number; rank: RankInfo }) {
             {score}
           </Text>
           <Text className={['text-[13px]', card.muted].join(' ')}>
-            {t('reputation.outOf', { max: MAX_REPUTATION_SCORE })}
+            {t('reputation.outOf', { max: maxScore })}
           </Text>
         </ProgressRing>
 
@@ -427,9 +446,13 @@ function ScoreCardContent({ score, rank }: { score: number; rank: RankInfo }) {
         </Text>
       </View>
       <View className={['mx-5 h-[0.5px]', card.divider].join(' ')} />
-      <Text className={['px-5 py-[12px] text-[13px] leading-[18px]', card.muted].join(' ')}>
-        {t('reputation.benefit')}
-      </Text>
+      <View className="gap-[4px] px-5 py-[12px]">
+        {lines.map((line) => (
+          <Text key={line} className={['text-[13px] leading-[18px]', card.muted].join(' ')}>
+            {line}
+          </Text>
+        ))}
+      </View>
     </>
   );
 }

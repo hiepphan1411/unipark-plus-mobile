@@ -1,12 +1,3 @@
-// ============================================================
-// Danh mục màn hình có thể gắn lên thanh truy cập nhanh ở đáy.
-//
-// File này cố ý chỉ chứa dữ liệu thuần (khoá, khoá dịch, tên icon) để cả
-// settings.store lẫn RootNavigator và AppTabBar cùng đọc được mà không tạo
-// vòng import. Việc ánh xạ khoá -> component nằm ở RootNavigator, ánh xạ
-// khoá -> icon nằm ở AppTabBar.
-// ============================================================
-
 export type TabKey =
   | 'Home'
   | 'ParkingHistory'

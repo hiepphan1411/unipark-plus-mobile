@@ -14,13 +14,6 @@ import {
   UserIcon,
 } from '../../../../shared/ui';
 
-// ============================================================
-// Bước 1: họ tên, ngày sinh, email.
-//
-// Giới tính đã bỏ khỏi bước này để rút ngắn form đăng ký; người dùng cập nhật
-// sau trong hồ sơ cá nhân nếu cần.
-// ============================================================
-
 export interface RegisterInfoValues {
   fullName: string;
   birthDate: string;

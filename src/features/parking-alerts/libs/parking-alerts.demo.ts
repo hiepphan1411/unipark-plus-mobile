@@ -1,9 +1,5 @@
 import type { ParkingAlert } from '../../../shared/services/parking-alert.service';
 
-// ============================================================
-// Dữ liệu mẫu cho chế độ bỏ qua đăng nhập (isBypassMode) - Backend thật dùng
-// /parking-monitor/me/violations. Hạn chót tính lúc gọi để đồng hồ đếm ngược chạy được.
-// ============================================================
 export function demoParkingAlerts(): { open: ParkingAlert[]; history: ParkingAlert[] } {
   const now = Date.now();
   const active: ParkingAlert = {

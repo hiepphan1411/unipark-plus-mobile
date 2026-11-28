@@ -338,7 +338,7 @@
       "startLabel": "Starts",
       "startNow": "Right after payment",
       "priceLabel": "Pass price",
-      "discountLabel": "Student discount",
+      "discountLabel": "{{percent}}% trust discount",
       "totalLabel": "Total due",
       "methodTitle": "Payment method",
       "methods": {
@@ -406,7 +406,8 @@
       "successWalletDesc": "{{amount}} has been credited to your UniPark+ wallet.",
       "policyTitle": "Refund policy",
       "policyDesc": "Your latest package purchase may be fully refunded to your UniPark+ wallet when the system confirms it meets the eligibility requirements and refund deadline. The package stops being valid once refunded. Check refund eligibility in Wallet & Passes after purchasing."
-    }
+    },
+    "reputationDiscount": "{{percent}}% trust discount"
   },
   "paymentQr": {
     "qrLabel": "Transfer QR code",
@@ -618,7 +619,8 @@
       "VIOLATION_SEVERE": "Level 3 violation - blocking the aisle",
       "FRAUD_SUSPECTED": "Suspected identity fraud",
       "CHECKIN_CLEAN": "Clean check-out",
-      "COMPLAINT_ACCEPTED": "Refund - dispute accepted"
+      "COMPLAINT_ACCEPTED": "Refund - dispute accepted",
+      "OVERNIGHT_STAY": "Overnight parking"
     },
     "at": "{{date}} at {{time}}",
     "outOf": "of {{max}}",
@@ -634,6 +636,14 @@
       "back": "Back to details",
       "complainable": "Can be disputed",
       "sentAt": "Sent on {{date}}"
+    },
+    "rankRestricted": "Restricted (Tier E)",
+    "benefits": {
+      "fee": "{{percent}}% off every parking session",
+      "package": "{{percent}}% off monthly passes",
+      "debt": "Short wallet balance can be owed up to {{amount}}",
+      "noDebt": "Short wallet balance must be paid by QR before leaving",
+      "restricted": "Card and phone no longer open the gate, a guard confirms each pass"
     }
   },
   "parkingAlerts": {
@@ -791,6 +801,10 @@
       "SYSTEM_ERROR": {
         "title": "Something went wrong",
         "desc": "The system couldn't process this visit. Tap again in a moment."
+      },
+      "LOW_REPUTATION": {
+        "title": "Guard confirmation needed",
+        "desc": "Your trust score is in the Restricted tier. A guard will check and let you through."
       }
     },
     "busyNotice": "The lane is serving the vehicle ahead. Wait until it passes, then tap again.",

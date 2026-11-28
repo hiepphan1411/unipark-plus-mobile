@@ -7,14 +7,6 @@ import type { NotificationListResponseDto } from '../api/notification.api';
 import { buildDemoNotifications } from '../libs/notifications.demo';
 import type { AppNotification } from '../libs/notification.types';
 
-// ============================================================
-// Danh sách thông báo + đánh dấu đã đọc, dùng chung cho trang chủ (chuông) và bảng thông báo.
-//
-// Đánh dấu đã đọc cập nhật cache ngay (lạc quan) rồi mới gọi API: chấm chưa đọc và số trên
-// chuông đổi tức thì, API lỗi thì trả lại như cũ. use-realtime-sync vẫn invalidate cùng
-// queryKey khi có thông báo mới qua WebSocket/push.
-// ============================================================
-
 export const NOTIFICATIONS_QUERY_KEY = ['notifications'] as const;
 const PAGE_LIMIT = 50;
 

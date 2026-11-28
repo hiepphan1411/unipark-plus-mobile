@@ -1,12 +1,6 @@
 import { Platform } from 'react-native';
 import { Directory, File, Paths } from 'expo-file-system';
 
-// ============================================================
-// Chép ảnh người dùng vừa chọn vào thư mục tài liệu của app để giữ lâu dài - thư mục cache
-// của image-picker có thể bị hệ điều hành dọn bất cứ lúc nào. Dùng cho ảnh đại diện và ảnh
-// nền trang chủ tự tải lên.
-// ============================================================
-
 function extensionOf(uri: string): string {
   const match = /\.(jpe?g|png|webp|heic)$/i.exec(uri.split('?')[0] ?? '');
   return match ? match[1].toLowerCase() : 'jpg';

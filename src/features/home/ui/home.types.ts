@@ -1,9 +1,5 @@
 import type { HomeData } from '../libs/use-home-data';
 
-// ============================================================
-// Hành động và dữ liệu của trang chủ: HomeScreen dựng, HomeView chỉ hiển thị.
-// ============================================================
-
 export interface HomeActions {
   onOpenWallet: () => void;
   onTopUp: () => void;

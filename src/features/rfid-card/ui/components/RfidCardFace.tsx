@@ -17,14 +17,6 @@ import { LockIcon, LogoMark, NfcIcon, Text } from '../../../../shared/ui';
 /** Tỉ lệ thẻ ngân hàng ISO/IEC 7810 ID-1 (85,6 x 54 mm). */
 export const CARD_RATIO = 1.586;
 
-// ============================================================
-// Mặt thẻ RFID vẽ như thẻ ngân hàng: nền gradient theo theme, chip, biểu tượng không tiếp xúc,
-// số thẻ che (chỉ 4 ký tự cuối), tên chủ thẻ và ngày cấp.
-//
-// Thẻ là vật thật nên giữ cùng một màu ở chế độ sáng lẫn tối: lấy bảng màu gốc của theme
-// (THEME_PALETTES) thay vì palette đã đổi sang bản tối - Monochrome tối có màu nhấn gần trắng,
-// chữ trắng trên thẻ sẽ biến mất. Thẻ đã báo mất/thu hồi chuyển sang nền xám.
-// ============================================================
 export function RfidCardFace({
   card,
   holderName,

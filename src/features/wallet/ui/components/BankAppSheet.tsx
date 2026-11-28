@@ -19,11 +19,6 @@ import {
 import { bankAppLink, loadBankApps, normalizeSearch } from '../../libs/bank-apps';
 import type { BankApp, BankTransfer } from '../../libs/bank-apps';
 
-// ============================================================
-// Chọn app ngân hàng để chuyển khoản: app có hỗ trợ thì mở thẳng màn chuyển tiền đã điền sẵn
-// số tài khoản, số tiền, nội dung; app khác chỉ mở lên - khách chọn ảnh QR đã lưu để quét.
-// ============================================================
-
 export function BankAppSheet({
   visible,
   onClose,

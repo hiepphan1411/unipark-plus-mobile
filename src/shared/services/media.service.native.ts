@@ -4,11 +4,6 @@ import type { SaveImageResult } from './media.service';
 
 export type { SaveImageResult } from './media.service';
 
-// ============================================================
-// Lưu ảnh vào thư viện ảnh của máy (mã QR thanh toán để mở bằng app ngân hàng sau).
-// Chỉ xin quyền GHI ảnh - app không cần đọc thư viện của người dùng.
-// ============================================================
-
 const DATA_URL = /^data:image\/(png|jpe?g);base64,(.+)$/;
 
 export const mediaService = {

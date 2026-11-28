@@ -4,10 +4,6 @@ import { useTranslation } from '../../../../core/config/i18n';
 import type { MyRfidCard } from '../../../../shared/models/user.model';
 import { Button, Sheet, showAlert, Text, TextField } from '../../../../shared/ui';
 
-// ============================================================
-// Báo mất thẻ: nói rõ hậu quả (vô hiệu vĩnh viễn), cho ghi chú nơi mất, xác nhận lần nữa vì
-// thao tác không hoàn tác được.
-// ============================================================
 export function ReportLostSheet({
   card,
   isSubmitting,

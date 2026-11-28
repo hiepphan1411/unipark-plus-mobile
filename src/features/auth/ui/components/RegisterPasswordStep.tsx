@@ -10,10 +10,6 @@ import {
   useMutedIconColor,
 } from '../../../../shared/ui';
 
-// ============================================================
-// Bước 2b: đặt mật khẩu ngay sau khi OTP hợp lệ.
-// ============================================================
-
 export function RegisterPasswordStep({
   password,
   confirmPassword,

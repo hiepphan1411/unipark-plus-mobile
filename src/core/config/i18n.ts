@@ -3,12 +3,6 @@ import en from './locales/en.json';
 import vi from './locales/vi.json';
 import { useSettingsStore } from './theme/settings.store';
 
-// ============================================================
-// i18n tối giản cho UniPark+ Mobile
-// Nguồn chữ duy nhất: src/core/config/locales/{vi,en}.json
-// Mọi chuỗi hiển thị cho người dùng đều phải đi qua t('<key>').
-// ============================================================
-
 export type Language = 'vi' | 'en';
 
 export const DEFAULT_LANGUAGE: Language = 'vi';
@@ -85,10 +79,6 @@ export function useTranslation(): UseTranslationResult {
 
   return { t, language, setLanguage };
 }
-
-// ------------------------------------------------------------
-// Định dạng số / ngày theo ngôn ngữ đang chọn
-// ------------------------------------------------------------
 
 const LOCALE_TAG: Record<Language, string> = { vi: 'vi-VN', en: 'en-US' };
 

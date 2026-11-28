@@ -13,12 +13,6 @@ import Svg, {
 import { useTheme } from '../../core/config/theme';
 import { Text } from './Text';
 
-// ============================================================
-// Logo UniPark+ vẽ bằng SVG nên tự đổi màu theo theme đang chọn.
-// LogoMark: ô vuông bo góc kiểu icon ứng dụng (dùng ở màn đăng nhập)
-// LogoWordmark: logo + chữ UniPark+ (dùng ở header, màn giới thiệu)
-// ============================================================
-
 export function LogoMark({ size = 76 }: { size?: number }) {
   const { palette } = useTheme();
   const radius = Math.round(size * 0.26);

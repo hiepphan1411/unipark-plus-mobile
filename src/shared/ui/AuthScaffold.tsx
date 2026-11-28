@@ -12,16 +12,6 @@ import { LogoMark } from './Logo';
 import { Appear } from './motion';
 import { Text } from './Text';
 
-// ============================================================
-// Khung chung cho toàn bộ màn xác thực (đăng nhập, đăng ký, quên mật khẩu, OTP) - cùng ngôn
-// ngữ với trang chủ: phần đầu là ảnh phong cảnh người dùng chọn cho chế độ sáng/tối hiện tại,
-// nút/nhãn trên ảnh bằng kính, tiêu đề lớn nằm ở mép dưới ảnh nơi ảnh đã hoà vào màu nền. Nội
-// dung bên dưới là các thẻ nhóm kiểu Cài đặt, đè nhẹ lên mép ảnh như thẻ ví ở trang chủ.
-//
-// Màn đăng nhập (showLogo) dùng ảnh cao + nhãn thương hiệu; các màn còn lại dùng ảnh thấp + nút
-// quay lại và thanh tiến trình trên nền kính.
-// ============================================================
-
 /** Chiều cao phần ảnh, chưa tính safe area phía trên. */
 const LOGIN_HERO_HEIGHT = 340;
 const COMPACT_HERO_HEIGHT = 250;

@@ -30,14 +30,6 @@ import {
   DEMO_ZONES,
 } from './home.demo';
 
-// ============================================================
-// Gom dữ liệu trang chủ về một chỗ để HomeView chỉ việc hiển thị.
-//
-// Thẻ "xe hiện tại" là realtime: tải lại khi BE báo xe vào/ra (useRealtimeStore, do
-// use-realtime-sync bơm từ WebSocket + push), khi app quay lại foreground, và tự nhích thời
-// lượng mỗi TICK_MS. Phí tạm tính đổi theo giờ nên chỉ hỏi lại BE mỗi FEE_REFRESH_MS.
-// ============================================================
-
 const TICK_MS = 30_000;
 const FEE_REFRESH_MS = 5 * 60_000;
 /** Vi phạm cũ hơn mốc này không còn "cần chú ý" trên trang chủ. */

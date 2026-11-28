@@ -5,11 +5,6 @@ import { useSettingsStore, useTheme } from '../../core/config/theme';
 import { HERO_IMAGES } from '../constants/images';
 import type { HeroImage } from '../constants/images';
 
-// ============================================================
-// Ảnh nền trang chủ đang chọn cho một chế độ (mặc định: chế độ đang bật). Ảnh tự tải lên
-// dùng luôn file gốc làm bản thu nhỏ - chỉ có một ảnh nên không đáng sinh thêm bản nhỏ.
-// ============================================================
-
 export function useHeroImage(schemeOverride?: ColorScheme): HeroImage {
   const { scheme: currentScheme } = useTheme();
   const scheme = schemeOverride ?? currentScheme;

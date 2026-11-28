@@ -21,14 +21,6 @@ import { useTabBarClearance } from './TabBar';
 import type { CollapsibleHeaderMotion } from './motion';
 import { Text } from './Text';
 
-// ============================================================
-// Khung màn hình dùng chung.
-//
-// Mọi màn đi qua đúng những component này: nền, header co giãn, thanh điều hướng
-// màn con. Màu lấy từ token theo chế độ nên một màn chỉ viết một lần là chạy đúng
-// ở cả chế độ sáng lẫn tối.
-// ============================================================
-
 /** Chiều cao phần thân header khi nở hết và khi đã co lại (chưa tính safe area). */
 const HEADER_EXPANDED = 92;
 const HEADER_COLLAPSED = 48;

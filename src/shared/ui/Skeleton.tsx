@@ -16,18 +16,6 @@ import { useDisplaySizes } from '../../core/config/theme';
 import { useFeatureCardTheme } from './FeatureCard';
 import { Animated } from './motion';
 
-// ============================================================
-// Khối giữ chỗ trong lúc dữ liệu đang tải - cùng nhịp với `animate-pulse` của Tailwind: mờ
-// xuống 50% rồi sáng lại, chu kỳ 2s, đường cong cubic-bezier(0.4, 0, 0.6, 1).
-//
-// Không dùng class `animate-pulse` của NativeWind: hoạt ảnh CSS của NativeWind v4 còn thử
-// nghiệm và quy ước của app là không đặt className lên Animated.*. Mọi khối đọc chung MỘT shared
-// value nên cả màn mờ/sáng cùng lúc, khối gắn vào sau cũng không lệch pha.
-//
-// Giữ chỗ phải chiếm đúng chỗ của phần tử thật (SkeletonText cao bằng lineHeight của dòng chữ,
-// SkeletonRow cao bằng ListRow) để khi dữ liệu về nội dung không bị xô.
-// ============================================================
-
 const PULSE_EASING = Easing.bezier(0.4, 0, 0.6, 1);
 const PULSE_HALF_MS = 1000;
 

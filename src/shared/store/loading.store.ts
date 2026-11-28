@@ -1,10 +1,5 @@
 import { create } from 'zustand';
 
-// ============================================================
-// Quản lý trạng thái Loading Screen toàn cục.
-// Chặn người dùng thao tác bấm nút nhiều lần khi API đang xử lý.
-// ============================================================
-
 interface LoadingState {
   isLoading: boolean;
   message: string | null;

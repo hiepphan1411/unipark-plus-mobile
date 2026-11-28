@@ -2,11 +2,6 @@ import axios from 'axios';
 import { translate } from '../../core/config/i18n';
 import type { Language } from '../../core/config/i18n';
 
-// ============================================================
-// Quy về một chỗ duy nhất việc đọc thông báo lỗi từ response của NestJS.
-// NestJS trả message có thể là chuỗi hoặc mảng chuỗi (lỗi class-validator).
-// ============================================================
-
 export function getApiErrorMessage(error: unknown, language: Language): string {
   if (axios.isAxiosError(error)) {
     if (!error.response) {

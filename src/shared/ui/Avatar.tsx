@@ -4,11 +4,6 @@ import { useCurrentAvatarUri } from '../store/avatar.store';
 import { useAuthStore } from '../store/auth.store';
 import { Text } from './Text';
 
-// ============================================================
-// Avatar: ảnh đại diện nếu người dùng đã đặt, không thì chữ cái đầu trên nền màu nhấn nhạt.
-// Dùng ở header, thẻ người dùng, danh sách tài khoản.
-// ============================================================
-
 /** "Nguyễn Văn An" -> "NA"; "an.nguyen@iuh.edu.vn" -> "AN". */
 export function initialsOf(nameOrEmail?: string | null): string {
   if (!nameOrEmail) {

@@ -16,12 +16,6 @@ import {
   Text,
 } from '../../../../shared/ui';
 
-// ============================================================
-// Chọn giao diện sáng (Liquid Glass) hoặc tối bằng hai ảnh thu nhỏ - nhìn là biết chọn gì,
-// không cần chữ mô tả. Ảnh vẽ bằng màu của CHÍNH chế độ đó (không theo chế độ đang bật),
-// nên màu đặt qua `style` thay vì token className.
-// ============================================================
-
 function StylePreview({
   colors,
   primary,

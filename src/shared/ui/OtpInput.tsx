@@ -3,11 +3,6 @@ import { Pressable, TextInput, View } from 'react-native';
 import { useDisplaySizes, useTheme } from '../../core/config/theme';
 import { Text } from './Text';
 
-// ============================================================
-// Ô nhập OTP: vẽ N ô vuông, ô đang nhập viền màu nhấn.
-// Thực chất chỉ có 1 TextInput trong suốt phủ lên để bắt bàn phím số.
-// ============================================================
-
 export const OTP_LENGTH = 6;
 
 export interface OtpInputProps {

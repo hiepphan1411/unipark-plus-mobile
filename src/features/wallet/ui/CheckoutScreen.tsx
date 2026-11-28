@@ -42,20 +42,7 @@ import { DEMO_PACKAGES, toPackageOffer } from '../libs/packages.demo';
 import { getApiErrorMessage } from '../../../shared/utils/api-error.util';
 import { PaymentQrPanel } from './components/PaymentQrPanel';
 
-// ============================================================
-// Thanh toán gói dịch vụ.
-//
-// BE chỉ có 1 cách mua gói: POST /payment/packages/:id/purchase trừ thẳng vào ví. Vì vậy:
-//  - Ví: mua luôn.
-//  - VietQR: nạp đúng phần còn thiếu qua SePay (tối thiểu MIN_TOPUP_AMOUNT), chờ /ws/wallet báo
-//    tiền đã vào rồi tự gọi mua gói - người dùng chỉ quét 1 lần.
-//  - Thẻ: BE chưa có cổng thẻ nên để "chưa hỗ trợ", không cho chọn.
-// ============================================================
-
 type Method = 'wallet' | 'vietqr' | 'card';
-
-/** Ưu đãi sinh viên đang được cấu hình cứng ở phía sản phẩm, chưa có API. */
-const STUDENT_DISCOUNT = 0;
 
 export function CheckoutScreen({ navigation, route }: RootStackScreenProps<'Checkout'>) {
   const { t, language } = useTranslation();
@@ -113,7 +100,8 @@ export function CheckoutScreen({ navigation, route }: RootStackScreenProps<'Chec
   }, [isBypassMode, packageId]);
 
   const price = offer ? parseMoney(offer.price) : 0;
-  const total = Math.max(0, price - STUDENT_DISCOUNT);
+  const discount = offer?.finalPrice ? Math.max(0, price - parseMoney(offer.finalPrice)) : 0;
+  const total = Math.max(0, price - discount);
   const shortfall = Math.max(0, total - balance);
   const insufficient = method === 'wallet' && shortfall > 0;
   // Số tiền cần chuyển khoản khi chọn VietQR (BE không nhận lệnh nạp dưới mức tối thiểu)
@@ -289,13 +277,12 @@ export function CheckoutScreen({ navigation, route }: RootStackScreenProps<'Chec
               value={isLoading ? undefined : formatCurrency(price, language)}
               rightSlot={isLoading ? <SkeletonText size={16} width={80} /> : undefined}
               showChevron={false}
-              last={STUDENT_DISCOUNT === 0}
+              last={discount === 0}
             />
-            {/* Ưu đãi bằng 0 thì ẩn dòng, tránh một dòng "− 0 đ" vô nghĩa */}
-            {STUDENT_DISCOUNT > 0 && (
+            {discount > 0 && (
               <ListRow
-                title={t('wallet.checkout.discountLabel')}
-                value={`− ${formatCurrency(STUDENT_DISCOUNT, language)}`}
+                title={t('wallet.checkout.discountLabel', { percent: offer?.discountPercent ?? 0 })}
+                value={`− ${formatCurrency(discount, language)}`}
                 showChevron={false}
                 last
               />

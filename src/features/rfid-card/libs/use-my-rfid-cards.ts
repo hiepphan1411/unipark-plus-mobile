@@ -12,10 +12,6 @@ import { buildDemoRfidOverview } from './rfid-card.demo';
 
 const OPEN_STATUSES: MyRfidCardRequest['status'][] = ['PENDING', 'APPROVED'];
 
-// ============================================================
-// Dữ liệu màn Thẻ RFID: tải lại mỗi lần quay về màn (duyệt/cấp thẻ diễn ra ở web quản trị).
-// Chế độ bỏ qua đăng nhập dùng dữ liệu mẫu và các thao tác chỉ đổi state tại chỗ.
-// ============================================================
 export function useMyRfidCards() {
   const isBypassMode = useAuthStore((s) => s.isBypassMode);
   const fullName = useAuthStore((s) => s.user?.fullName ?? null);

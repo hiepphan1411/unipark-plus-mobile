@@ -9,12 +9,6 @@ import {
   SESSION_NOTIFICATION_TYPES,
 } from '../services/notification-socket.service';
 
-// ============================================================
-// Gắn 1 lần ở gốc App: nhận thông báo realtime rồi đẩy tới đúng chỗ cần làm mới.
-//  - WebSocket /ws/notification: app đang mở (foreground/background còn sống).
-//  - Push FCM nhận lúc app đang mở: dự phòng khi socket rớt - cùng 1 sự kiện có thể đến từ cả
-//    2 kênh, nhưng việc làm mới là idempotent nên nhận trùng không sao.
-// ============================================================
 export function useRealtimeSync() {
   const queryClient = useQueryClient();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);

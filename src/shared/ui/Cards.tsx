@@ -11,11 +11,6 @@ import { useDisplaySizes, useTheme, withAlpha } from '../../core/config/theme';
 import { Animated, IOS_SPRING, PressableScale } from './motion';
 import { Text } from './Text';
 
-// ============================================================
-// Thẻ số liệu, thanh chọn phân đoạn và vòng/thanh tiến trình.
-// Tất cả dùng một màu nhấn đặc - không gradient - cho đúng tinh thần HIG.
-// ============================================================
-
 /** Ô số liệu: con số lớn, nhãn phía dưới; icon chỉ thêm khi thật sự cần. */
 export function StatTile({
   icon,

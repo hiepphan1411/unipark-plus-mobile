@@ -2,11 +2,6 @@ import { http } from './http.service';
 import { API_ENDPOINTS } from '../constants/api.constants';
 import type { Paginated } from './reputation.service';
 
-// ============================================================
-// Cảnh báo đậu sai vị trí - khớp DTO module parking-monitor của unipark-plus-core
-// (/parking-monitor/me/violations)
-// ============================================================
-
 export type ParkingAlertStatus =
   | 'WARNED'
   | 'PENDING_REVIEW'

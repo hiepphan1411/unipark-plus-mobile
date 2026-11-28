@@ -1,7 +1,3 @@
-// ============================================================
-// Định dạng & kiểm tra dữ liệu nhập dùng chung giữa các màn hình.
-// ============================================================
-
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const MIN_PASSWORD_LENGTH = 8;
 

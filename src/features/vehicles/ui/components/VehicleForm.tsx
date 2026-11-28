@@ -11,11 +11,6 @@ import {
   TextField,
 } from '../../../../shared/ui';
 
-// ============================================================
-// Form khai báo phương tiện, dùng ở 2 nơi: bước 3 của đăng ký và
-// bảng "Thêm xe" trong màn Xe của tôi.
-// ============================================================
-
 export interface VehicleFormValues {
   plate: string;
   brandName: string;

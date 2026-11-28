@@ -10,12 +10,6 @@ import {
   TextButton,
 } from '../../../../shared/ui';
 
-// ============================================================
-// Bước nhập OTP dùng chung cho cả 3 luồng: đăng nhập thiết bị mới,
-// quên mật khẩu và đăng ký. Nhờ vậy 3 luồng có cùng bố cục, cùng
-// bộ đếm gửi lại mã và cùng cách báo lỗi.
-// ============================================================
-
 const RESEND_COOLDOWN_SECONDS = 60;
 
 export interface OtpStepProps {

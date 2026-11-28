@@ -23,13 +23,6 @@ import {
   type VehicleFormValues,
 } from './VehicleForm';
 
-// ============================================================
-// PlateScanFlow - chụp/chọn ảnh biển số -> gửi AI nhận diện (Backend tự
-// thử lại nhiều lần nếu độ tin cậy chưa đạt) -> khách hàng xem/sửa rồi
-// xác nhận. KHÔNG tự lưu xe - màn cha (VehiclesScreen/RegisterScreen)
-// nhận `onConfirmed` để gọi registerVehicle như luồng nhập tay hiện có.
-// ============================================================
-
 type ScanStep = 'pick' | 'recognizing' | 'confirm' | 'failed';
 
 /** Khung cố định cho icon đầu dòng của thẻ lựa chọn - không nền, chỉ giữ thẳng hàng. */

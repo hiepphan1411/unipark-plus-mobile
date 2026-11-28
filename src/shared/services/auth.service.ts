@@ -12,12 +12,6 @@ import type {
   User,
 } from '../models/user.model';
 
-// ============================================================
-// Gọi các endpoint xác thực của unipark-plus-core.
-// Mọi endpoint cần định danh thiết bị đều tự lấy fingerprint ở đây,
-// màn hình không phải bận tâm.
-// ============================================================
-
 export const authService = {
   async login(email: string, password: string): Promise<LoginResult> {
     const device = await getDeviceInfo();
@@ -63,10 +57,6 @@ export const authService = {
     await http.delete(`${API_ENDPOINTS.TRUSTED_DEVICES}/${deviceId}`);
   },
 
-  // ----------------------------------------------------------
-  // Quên mật khẩu
-  // ----------------------------------------------------------
-
   async lookupAccounts(email: string): Promise<AccountSummary[]> {
     const res = await http.post<{ accounts: AccountSummary[] }>(
       API_ENDPOINTS.ACCOUNT_LOOKUP,
@@ -93,10 +83,6 @@ export const authService = {
     );
     return res.data;
   },
-
-  // ----------------------------------------------------------
-  // Đăng ký nhiều bước
-  // ----------------------------------------------------------
 
   async startRegistration(
     payload: StartRegistrationRequest

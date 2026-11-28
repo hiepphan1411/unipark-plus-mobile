@@ -16,18 +16,6 @@ import { shiftHue, useSettingsStore, useTheme, withAlpha } from '../../core/conf
 import { useHeroImage } from '../hooks/use-hero-image';
 import type { ButtonVariant } from './Button';
 
-// ============================================================
-// Thẻ tổng quan nổi bật (số dư ví, điểm uy tín, thống kê tháng). Người dùng chọn một trong
-// sáu kiểu trong "Tuỳ chỉnh trang chủ" (xem home-appearance.ts); mọi thẻ tóm tắt đổi theo.
-//
-// Nội dung bên trong KHÔNG tự chọn màu chữ: đọc `useFeatureCardTheme()` - mỗi kiểu nền có bộ
-// class chữ/vạch/ô chọn và variant nút riêng (chữ trắng trên Titan, chữ tối trên Xà cừ…).
-// Metric/VerticalDivider tự đọc context này nên đặt vào thẻ là đúng màu.
-//
-// Hoa văn vẽ bằng SVG từ màu nhấn nên đổi theme hay bật chế độ tối là tự khớp. Chỉ dùng cho
-// thẻ tóm tắt đầu màn; danh sách bên dưới vẫn là thẻ thường để màn hình không bị rối.
-// ============================================================
-
 export type CardPatternVariant = 'rings' | 'waves';
 
 type FeatureCardTone = 'accent' | 'dark' | 'light' | 'surface';
@@ -90,10 +78,6 @@ const BLURRED_IMAGE: ImageStyle = {
   bottom: 0,
   transform: [{ scale: 1.25 }],
 };
-
-// ------------------------------------------------------------
-// Sáu kiểu nền
-// ------------------------------------------------------------
 
 /** Màu nhấn: nền đặc + vòng đồng tâm ở góc (thẻ ví) hoặc đường đồng mức (thẻ thống kê). */
 function AccentBackground({ variant }: { variant: CardPatternVariant }) {
@@ -351,10 +335,6 @@ function MinimalBackground() {
     </>
   );
 }
-
-// ------------------------------------------------------------
-// Thẻ
-// ------------------------------------------------------------
 
 function useCardTheme(styleId: CardStyleId): FeatureCardTheme {
   const { palette } = useTheme();

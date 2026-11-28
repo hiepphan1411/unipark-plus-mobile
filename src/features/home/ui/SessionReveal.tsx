@@ -24,11 +24,6 @@ interface SessionRevealProps {
   seamColor: string;
 }
 
-// ============================================================
-// Khung "mở ra hai bên" cho thẻ xe hiện tại: hai cánh cửa màu nhấn khép giữa thẻ rồi trượt
-// ra hai phía để lộ nội dung mới. Nội dung cũ được giữ nguyên tới khi cửa khép kín mới đổi,
-// nên người dùng không thấy thẻ nhảy nội dung giữa chừng.
-// ============================================================
 export function SessionReveal({ revealKey, children, doorColor, seamColor }: SessionRevealProps) {
   const [width, setWidth] = useState(0);
   const [shownKey, setShownKey] = useState(revealKey);

@@ -17,10 +17,6 @@ import type {
   Wallet,
 } from '../models/user.model';
 
-// ============================================================
-// Phương tiện, ví điện tử và gói dịch vụ.
-// ============================================================
-
 export const vehicleService = {
   async listMyVehicles(): Promise<Vehicle[]> {
     const res = await http.get<Vehicle[]>(API_ENDPOINTS.MY_VEHICLES);

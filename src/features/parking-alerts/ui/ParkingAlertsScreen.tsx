@@ -155,10 +155,6 @@ function Evidence({ detail }: { detail: ParkingAlertDetail }) {
   );
 }
 
-// ============================================================
-// Cảnh báo đậu xe: camera giám sát thấy xe đậu lệch so với ô → đồng hồ đếm ngược thời gian ân hạn,
-// nút "Tôi đã chỉnh lại" để hệ thống chụp kiểm tra ngay, ảnh minh chứng + số đo, lịch sử.
-// ============================================================
 export function ParkingAlertsScreen({ navigation, route }: RootStackScreenProps<'ParkingAlerts'>) {
   const { t, language } = useTranslation();
   const { palette } = useTheme();

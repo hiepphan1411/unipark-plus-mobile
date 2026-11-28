@@ -3,12 +3,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { avatarService } from '../services/avatar.service';
 import { useAuthStore } from './auth.store';
 
-// ============================================================
-// Ảnh đại diện theo từng tài khoản trên máy này (khoá bằng id người dùng), để đăng xuất rồi
-// đăng nhập tài khoản khác không hiện nhầm ảnh. Chỉ lưu đường dẫn file - ảnh nằm ở thư mục
-// tài liệu của app (xem avatar.service.ts).
-// ============================================================
-
 const STORAGE_KEY = '@unipark_avatars';
 
 interface AvatarState {

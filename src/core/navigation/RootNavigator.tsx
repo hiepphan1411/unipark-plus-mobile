@@ -27,15 +27,6 @@ import { TrustedDevicesScreen } from '../../features/auth/ui/TrustedDevicesScree
 import { RfidCardsScreen } from '../../features/rfid-card/ui/RfidCardsScreen';
 import { ParkingAlertsScreen } from '../../features/parking-alerts/ui/ParkingAlertsScreen';
 
-// ============================================================
-// Điều hướng gốc: chưa đăng nhập thì ở nhánh xác thực, đã đăng nhập thì
-// vào bộ tab chính.
-//
-// Bộ tab luôn khai đủ 6 màn có thể gắn lên thanh dưới; AppTabBar mới là nơi
-// lọc theo lựa chọn của người dùng. Nhờ vậy đổi menu truy cập nhanh không
-// bao giờ làm gãy một lời gọi navigate nào.
-// ============================================================
-
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<MainTabParamList>();
 

@@ -14,11 +14,6 @@ import { HomeView } from './HomeView';
 import type { HomeActions, HomeViewProps } from './home.types';
 import { showAlert } from '../../../shared/ui';
 
-// ============================================================
-// Trang chủ: dựng dữ liệu, hành động và trung tâm thông báo ở đây rồi truyền xuống,
-// nên HomeView chỉ lo phần nhìn.
-// ============================================================
-
 export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);

@@ -1,8 +1,3 @@
-// ============================================================
-// Bản dùng cho web: trình duyệt không giả lập thẻ NFC được nên coi như máy không hỗ trợ - mọi
-// lối vào chạm điện thoại bị ẩn. Bản thật nằm ở phone-card.service.native.ts.
-// ============================================================
-
 /** unsupported: không có NFC/HCE (iPhone, máy cũ, Expo Go). disabled: có NFC nhưng đang tắt. */
 export type PhoneCardAvailability = 'unsupported' | 'disabled' | 'ready';
 

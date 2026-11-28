@@ -13,12 +13,6 @@ import {
   THEME_PALETTES,
 } from './palettes';
 
-// ============================================================
-// Bơm màu của theme + chế độ sáng/tối vào CSS variable ở node gốc.
-// Mọi class kiểu `bg-primary`, `bg-ios-card`, `text-ios-label` trong app tự đổi theo,
-// không màn nào phải rẽ nhánh màu theo chế độ.
-// ============================================================
-
 export interface ThemeContextValue {
   /** Palette đã đổi sang màu nhấn bản tối khi đang ở chế độ tối. */
   palette: ThemePalette;

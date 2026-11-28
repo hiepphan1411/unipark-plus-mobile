@@ -21,11 +21,6 @@ import {
   type VehicleFormValues,
 } from '../../../vehicles/ui/components/VehicleForm';
 
-// ============================================================
-// Bước 3: khai báo xe, có thể bỏ qua để làm sau. Cho chọn giữa chụp/chọn
-// ảnh để AI tự nhận diện biển số, hoặc nhập tay như trước.
-// ============================================================
-
 type VehicleMethod = 'choose' | 'scan' | 'manual';
 
 export function RegisterVehicleStep({

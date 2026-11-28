@@ -1,8 +1,3 @@
-// ============================================================
-// Điểm xuất duy nhất của bộ giao diện dùng chung.
-// Màn hình chỉ import từ '@shared/ui', không import trực tiếp từng file.
-// ============================================================
-
 export { BlurView } from './blur';
 export { Text } from './Text';
 export * from './icons';

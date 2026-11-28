@@ -20,13 +20,6 @@ import {
 import { bankNameFromBin } from '../../libs/bank-apps';
 import { BankAppSheet } from './BankAppSheet';
 
-// ============================================================
-// Khối mã VietQR dùng chung cho nạp ví, thanh toán gói và trả nợ phí gửi xe:
-//  - Lưu mã QR vào thư viện ảnh (mở app ngân hàng -> quét mã từ ảnh).
-//  - Mở app ngân hàng: app hỗ trợ thì điền sẵn số tài khoản, số tiền, nội dung.
-//  - Thông tin chuyển khoản theo nhóm kiểu Cài đặt, mỗi dòng sao chép được (chuyển tay).
-// ============================================================
-
 export function PaymentQrPanel({ payment }: { payment: TopupResult }) {
   const { t, language } = useTranslation();
   const { palette } = useTheme();

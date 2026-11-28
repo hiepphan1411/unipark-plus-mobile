@@ -7,12 +7,6 @@ import { PressableScale } from './motion';
 import { SkeletonText } from './Skeleton';
 import { Text } from './Text';
 
-// ============================================================
-// Bộ primitive cho danh sách nhóm kiểu iOS (grouped inset list).
-//
-// Bo góc lớn như iOS 26; màu thẻ, chữ, vạch kẻ đều đi theo chế độ sáng/tối.
-// ============================================================
-
 export function Group({
   children,
   className = '',

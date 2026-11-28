@@ -6,11 +6,6 @@ import { PressableScale } from './motion';
 import { SkeletonText } from './Skeleton';
 import { Text } from './Text';
 
-// ============================================================
-// Thẻ lựa chọn có trạng thái "đang chọn" – dùng cho danh sách tài
-// khoản khi quên mật khẩu, chọn phương thức thanh toán, cách thêm xe.
-// ============================================================
-
 export function OptionCard({
   title,
   subtitle,

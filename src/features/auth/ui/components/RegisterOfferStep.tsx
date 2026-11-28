@@ -5,12 +5,6 @@ import { parseMoney } from '../../../../shared/services/parking.service';
 import type { ServicePackage } from '../../../../shared/models/user.model';
 import { AuthScaffold, Button, OfferCard, TextButton } from '../../../../shared/ui';
 
-// ============================================================
-// Bước 4: giới thiệu gói tháng và ví điện tử.
-// Người dùng chọn quan tâm gói nào thì sau màn chào mừng sẽ được đưa
-// thẳng tới tab Ví & Gói; bỏ qua thì vào trang chủ như bình thường.
-// ============================================================
-
 export function RegisterOfferStep({
   packages,
   isLoadingPackages,

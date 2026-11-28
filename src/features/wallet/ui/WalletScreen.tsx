@@ -48,11 +48,6 @@ import {
 } from '../libs/packages.demo';
 import { PaymentQrPanel } from './components/PaymentQrPanel';
 
-// ============================================================
-// Ví & Gói: số dư, nạp nhanh bằng mã VietQR, gói đang dùng, danh mục gói tháng
-// và giao dịch gần đây. Bấm chọn một gói là sang màn Checkout riêng.
-// ============================================================
-
 export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
   const { t, language } = useTranslation();
   const { palette } = useTheme();
@@ -656,6 +651,7 @@ function PackageCard({
   const { palette } = useTheme();
 
   const price = parseMoney(offer.price);
+  const finalPrice = offer.finalPrice ? parseMoney(offer.finalPrice) : price;
   const tag = isActive ? t('wallet.currentPlan') : offer.popular ? t('wallet.popular') : null;
 
   return (
@@ -673,12 +669,19 @@ function PackageCard({
 
         <View className="mt-[6px] flex-row items-baseline gap-[5px]">
           <Text className="text-[26px] font-bold tracking-tighter text-ios-label">
-            {formatCurrency(price, language)}
+            {formatCurrency(finalPrice, language)}
           </Text>
           <Text className="text-[14px] text-ios-secondary">
             {t('wallet.perDuration', { count: offer.durationDays })}
           </Text>
         </View>
+        {finalPrice < price && (
+          <Text className="mt-[2px] text-[13px] text-ios-secondary">
+            <Text className="text-[13px] text-ios-secondary line-through">{formatCurrency(price, language)}</Text>
+            {'  '}
+            {t('wallet.reputationDiscount', { percent: offer.discountPercent ?? 0 })}
+          </Text>
+        )}
 
         {offer.description ? (
           <Text className="mt-[10px] text-[14px] leading-[20px] text-ios-secondary">

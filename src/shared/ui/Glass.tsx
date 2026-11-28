@@ -7,14 +7,6 @@ import { BlurView } from './blur';
 import { PressableScale } from './motion';
 import { Text } from './Text';
 
-// ============================================================
-// Primitive cho phong cách Liquid Glass kiểu iOS 26.
-//
-// Theo đúng cách Apple chia lớp: NỘI DUNG nằm trên thẻ đặc (GlassCard), còn
-// lớp ĐIỀU HƯỚNG nổi phía trên (thanh tab, nút header, nút quay lại) mới là kính mờ
-// (GlassSurface). Kính đổi vật liệu theo chế độ: kính sáng trên nền sáng, kính khói trên nền tối.
-// ============================================================
-
 // Bóng mềm và rộng để lớp kính tách khỏi nội dung mà không thành viền cứng. Android không
 // đổ bóng được cho view nền trong suốt nên chỉ dựa vào viền mảnh.
 const GLASS_SHADOW: ViewStyle = Platform.select({

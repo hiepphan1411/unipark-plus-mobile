@@ -2,24 +2,6 @@ import React, { useEffect, useId, useRef } from 'react';
 import { BackHandler } from 'react-native';
 import { create } from 'zustand';
 
-// ============================================================
-// Portal tối giản: nội dung khai ở bất kỳ màn nào được vẽ ở <PortalHost/> đặt sát gốc app,
-// nằm đè lên điều hướng và thanh tab. Mọi lớp phủ (bảng trượt, bảng thông báo, xem ảnh) đều
-// đi qua đây thay vì Modal: PortalHost nằm trong ThemeProvider nên nhận đúng biến màu của
-// chế độ sáng/tối ở mọi nền tảng (Modal trên web vẽ ra ngoài cây DOM của ThemeProvider và
-// rơi về bảng màu sáng mặc định).
-//
-// Lý do không dùng Modal cho bảng trượt: từ Expo SDK 54 Android chạy edge-to-edge, cửa sổ
-// Modal không còn tự co khi bàn phím mở và sự kiện bàn phím của RN chỉ phát từ cửa sổ chính,
-// nên ô nhập trong Modal bị bàn phím che mà JS không hay biết. Vẽ ở cửa sổ chính thì nhận
-// được sự kiện bàn phím và tự đẩy bảng lên.
-//
-// Nội dung trong portal nhận context của nơi đặt PortalHost (theme, safe area, react-query),
-// KHÔNG nhận context điều hướng của màn đã khai nó - đừng gọi useNavigation trong đó.
-// Màn trình bày kiểu native modal của iOS (presentation: 'modal') nằm trên cả PortalHost,
-// nên không mở bảng trượt từ những màn đó.
-// ============================================================
-
 interface PortalEntry {
   key: string;
   node: React.ReactNode;

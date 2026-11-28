@@ -5,13 +5,6 @@ import type { PhoneCardAvailability } from './phone-card.service';
 
 export type { PhoneCardAvailability } from './phone-card.service';
 
-// ============================================================
-// Điện thoại Android làm thẻ ở đầu đọc RFID (HCE) - module native modules/unipark-hce.
-//
-// Thẻ giả lập chỉ trả lời đầu đọc khi đã arm(mã lượt chạm): khách mở app và bấm "Bắt đầu chạm".
-// iPhone không cho app thường giả lập thẻ, Expo Go không có module native -> 'unsupported'.
-// ============================================================
-
 type UniparkHceEvents = {
   onTap: (event: { accepted: boolean }) => void;
 };

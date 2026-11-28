@@ -1,23 +1,32 @@
 import { http } from './http.service';
 import { API_ENDPOINTS } from '../constants/api.constants';
 
-// ============================================================
-// Sổ uy tín của SV/GV - khớp với BE modules/reputation/dto
-// ============================================================
-
 export type ReputationEventType =
   | 'VIOLATION_MINOR'
   | 'VIOLATION_MODERATE'
   | 'VIOLATION_SEVERE'
   | 'FRAUD_SUSPECTED'
   | 'CHECKIN_CLEAN'
-  | 'COMPLAINT_ACCEPTED';
+  | 'COMPLAINT_ACCEPTED'
+  | 'OVERNIGHT_STAY';
+
+export type ReputationTier = 'EXCELLENT' | 'GOOD' | 'IMPROVEMENT' | 'WARNING' | 'RESTRICTED';
+
+export interface ReputationBenefits {
+  giamPhiLuot: number;
+  giamGiaGoi: number;
+  hanMucNo: number;
+  canBaoVeXacNhan: boolean;
+}
 
 export type ComplaintStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'ESCALATED';
 
 export interface ReputationSummary {
   diemUyTin: number;
   nhanTinhTrang: string;
+  hang?: ReputationTier;
+  quyenLoi?: ReputationBenefits;
+  diemToiDa?: number;
   soNgayThongKe: number;
   viPham: { mucNhe: number; mucTrungBinh: number; mucNghiemTrong: number };
 }
