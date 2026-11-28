@@ -38,7 +38,7 @@ import {
   Metric,
   NfcIcon,
   PaletteIcon,
-  PinIcon,
+  HistoryIcon,
   PlateTag,
   PlusIcon,
   PressableScale,
@@ -393,22 +393,14 @@ export function HomeView({
             </Appear>
           )}
 
-          {/* Tình trạng bãi xe - chưa có API sức chứa cho người dùng thì ẩn */}
           {data.zones.length > 0 && (
             <Appear index={6}>
-              <SectionTitle
-                title={t('home.zones.title')}
-                right={
-                  <PressableScale onPress={actions.onOpenZones} scaleTo={0.94} hitSlop={8}>
-                    <Text className="text-[15px] text-primary">{t('common.seeAll')}</Text>
-                  </PressableScale>
-                }
-              />
+              <SectionTitle title={t('home.zones.title')} />
               <GlassCard>
                 {data.zones.map((zone, index) => (
                   <ZoneBar
                     key={zone.id}
-                    name={zone.name}
+                    name={zone.name || t('home.zones.lot')}
                     freeLabel={t('home.zones.free', {
                       count: Math.max(0, zone.total - zone.used),
                     })}
@@ -437,9 +429,9 @@ export function HomeView({
                 onPress={actions.onOpenRfid}
               />
               <GlassShortcut
-                icon={<PinIcon size={24} color={palette.primary} strokeWidth={1.8} />}
-                label={t('home.quickAccess.findCarShort')}
-                onPress={actions.onFindCar}
+                icon={<HistoryIcon size={24} color={palette.primary} strokeWidth={1.8} />}
+                label={t('tabs.history')}
+                onPress={actions.onOpenSession}
               />
               <GlassShortcut
                 icon={<DocIcon size={24} color={palette.primary} strokeWidth={1.8} />}

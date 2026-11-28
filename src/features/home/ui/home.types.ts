@@ -5,11 +5,9 @@ export interface HomeActions {
   onTopUp: () => void;
   onBuyPackage: () => void;
   onOpenSession: () => void;
-  onOpenZones: () => void;
   /** Mở màn chạm NFC tại cổng. Không có = máy không có NFC, ẩn mọi lối vào chạm NFC. */
   onOpenNfc?: () => void;
   onOpenRfid: () => void;
-  onFindCar: () => void;
   onOpenReputation: () => void;
   onOpenVehicles: () => void;
   onOpenProfile: () => void;

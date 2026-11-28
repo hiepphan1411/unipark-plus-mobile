@@ -26,7 +26,6 @@
     "today": "Today",
     "yesterday": "Yesterday",
     "earlier": "Earlier",
-    "comingSoon": "This feature is coming soon",
     "emptyState": "No data yet",
     "days": "days",
     "day": "day",
@@ -233,7 +232,8 @@
     },
     "zones": {
       "title": "Lot availability",
-      "free": "{{count}} free"
+      "free": "{{count}} free",
+      "lot": "Whole lot"
     },
     "quickAccess": {
       "title": "Quick access",
@@ -241,8 +241,6 @@
       "rfid": "Paired RFID cards",
       "rfidShort": "RFID cards",
       "rfidValue": "{{count}} cards",
-      "findCar": "Find my vehicle",
-      "findCarShort": "Find car",
       "complaint": "Submit a complaint",
       "complaintShort": "Complaint"
     },
@@ -1076,6 +1074,55 @@
       "success": "Password changed.",
       "errors": {
         "emptyCurrent": "Enter your current password"
+      }
+    },
+    "policies": {
+      "updated": "Updated 28 Nov 2026",
+      "terms": {
+        "title": "Terms of use",
+        "s1": {
+          "title": "Scope",
+          "body": "UniPark+ lets students and lecturers park on campus: register vehicles, RFID cards, phone tap at the gate, wallet and monthly passes."
+        },
+        "s2": {
+          "title": "Account",
+          "body": "One account per person. Keep your password and signed-in devices safe, and do not lend your card or phone to others to pass the gate."
+        },
+        "s3": {
+          "title": "Vehicles and plates",
+          "body": "Only register vehicles you own. The exit plate must match the entry plate, otherwise the gate stays closed and a guard checks it."
+        },
+        "s4": {
+          "title": "Fees and payment",
+          "body": "Per-visit fees and overnight penalties follow the current price list, are charged to your wallet, and the visit fee is waived with a monthly pass. Passes cancelled within the allowed window are refunded to your wallet."
+        },
+        "s5": {
+          "title": "Trust score",
+          "body": "Each clean visit earns points, overnight parking or violations cost points. Your tier sets the fee discount, pass discount and debt limit. Violations can be disputed in the app."
+        }
+      },
+      "privacy": {
+        "title": "Privacy policy",
+        "s1": {
+          "title": "Data we collect",
+          "body": "Name, email, phone number, student or staff ID; plates and vehicle photos taken at the gate; entry history and wallet transactions."
+        },
+        "s2": {
+          "title": "How we use it",
+          "body": "To verify gate passes, charge fees, prevent fraud, calculate trust scores and send notifications about your parking."
+        },
+        "s3": {
+          "title": "Storage",
+          "body": "Data is stored on the system server over encrypted connections and backed up daily. Only guards and administrators can view gate photos and history when handling incidents."
+        },
+        "s4": {
+          "title": "Sharing",
+          "body": "We do not sell or share your data with third parties. Bank transfers go through the banking app you choose."
+        },
+        "s5": {
+          "title": "Your rights",
+          "body": "You can view and edit your profile and revoke signed-in devices in the app. To delete your account, contact the parking office."
+        }
       }
     }
   },

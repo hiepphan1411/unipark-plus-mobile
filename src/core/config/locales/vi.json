@@ -26,7 +26,6 @@
     "today": "Hôm nay",
     "yesterday": "Hôm qua",
     "earlier": "Trước đó",
-    "comingSoon": "Tính năng đang được phát triển",
     "emptyState": "Chưa có dữ liệu",
     "days": "ngày",
     "day": "ngày",
@@ -233,7 +232,8 @@
     },
     "zones": {
       "title": "Tình trạng bãi xe",
-      "free": "{{count}} chỗ trống"
+      "free": "{{count}} chỗ trống",
+      "lot": "Toàn bãi"
     },
     "quickAccess": {
       "title": "Truy cập nhanh",
@@ -241,8 +241,6 @@
       "rfid": "Thẻ RFID đã ghép",
       "rfidShort": "Thẻ RFID",
       "rfidValue": "{{count}} thẻ",
-      "findCar": "Tìm xe của tôi",
-      "findCarShort": "Tìm xe",
       "complaint": "Gửi khiếu nại",
       "complaintShort": "Khiếu nại"
     },
@@ -1076,6 +1074,55 @@
       "success": "Đổi mật khẩu thành công.",
       "errors": {
         "emptyCurrent": "Vui lòng nhập mật khẩu hiện tại"
+      }
+    },
+    "policies": {
+      "updated": "Cập nhật ngày 28/11/2026",
+      "terms": {
+        "title": "Điều khoản sử dụng",
+        "s1": {
+          "title": "Phạm vi",
+          "body": "UniPark+ dùng cho sinh viên và giảng viên gửi xe trong khuôn viên trường: khai báo xe, thẻ RFID, chạm điện thoại tại cổng, ví và gói tháng."
+        },
+        "s2": {
+          "title": "Tài khoản",
+          "body": "Mỗi người một tài khoản. Bạn tự giữ mật khẩu và thiết bị đăng nhập, không cho người khác mượn thẻ hay điện thoại để ra vào hộ."
+        },
+        "s3": {
+          "title": "Xe và biển số",
+          "body": "Chỉ khai báo xe chính chủ. Biển số lúc ra phải khớp lúc vào, không khớp thì cổng không mở và bảo vệ sẽ kiểm tra."
+        },
+        "s4": {
+          "title": "Phí và thanh toán",
+          "body": "Phí mỗi lượt và phí phạt gửi qua đêm tính theo bảng giá hiện hành, trừ vào ví hoặc miễn phí lượt khi có gói tháng. Gói hủy trong thời hạn cho phép được hoàn vào ví."
+        },
+        "s5": {
+          "title": "Điểm uy tín",
+          "body": "Mỗi lượt gửi đúng quy định được cộng điểm, gửi qua đêm hoặc vi phạm bị trừ điểm. Hạng uy tín quyết định mức giảm phí, giảm giá gói và hạn mức ghi nợ. Vi phạm có thể khiếu nại ngay trong app."
+        }
+      },
+      "privacy": {
+        "title": "Chính sách bảo mật",
+        "s1": {
+          "title": "Dữ liệu thu thập",
+          "body": "Họ tên, email, số điện thoại, mã sinh viên hoặc giảng viên; biển số và ảnh xe chụp tại cổng; lịch sử ra vào và giao dịch ví."
+        },
+        "s2": {
+          "title": "Mục đích sử dụng",
+          "body": "Xác thực ra vào, tính phí, chống gian lận, tính điểm uy tín và gửi thông báo liên quan đến lượt gửi xe của bạn."
+        },
+        "s3": {
+          "title": "Lưu trữ",
+          "body": "Dữ liệu lưu trên máy chủ của hệ thống, kết nối được mã hoá và sao lưu hằng ngày. Chỉ bảo vệ và quản trị viên được xem ảnh cổng và lịch sử khi xử lý sự cố."
+        },
+        "s4": {
+          "title": "Chia sẻ",
+          "body": "Không bán hay chia sẻ dữ liệu cho bên thứ ba. Thanh toán chuyển khoản đi qua ứng dụng ngân hàng do bạn chọn."
+        },
+        "s5": {
+          "title": "Quyền của bạn",
+          "body": "Bạn xem và sửa hồ sơ, thu hồi thiết bị đăng nhập ngay trong app. Muốn xoá tài khoản, liên hệ phòng quản lý bãi xe."
+        }
       }
     }
   },
