@@ -164,6 +164,7 @@
       "vehicle": {
         "heading": "Đăng ký\nxe gửi",
         "subtitle": "Khai báo biển số để cổng tự nhận diện xe của bạn. Có thể làm sau trong mục Xe của tôi.",
+        "photoOption": "Chụp ảnh biển số",
         "submit": "Thêm xe này",
         "skip": "Đăng ký sau"
       },

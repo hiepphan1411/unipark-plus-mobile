@@ -64,7 +64,7 @@ export function RegisterVehicleStep({
       {method === 'choose' && (
         <View className="gap-3">
           <OptionCard
-            title={t('vehicles.scan.chooseAiOption')}
+            title={t('auth.register.vehicle.photoOption')}
             subtitle={t('vehicles.scan.chooseAiOptionDesc')}
             leading={
               <MethodIcon>

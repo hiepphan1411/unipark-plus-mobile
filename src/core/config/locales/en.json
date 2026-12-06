@@ -164,6 +164,7 @@
       "vehicle": {
         "heading": "Register\nyour vehicle",
         "subtitle": "Add your plate so the gate recognises you. You can also do this later in My vehicles.",
+        "photoOption": "Take a photo",
         "submit": "Add this vehicle",
         "skip": "Register later"
       },
