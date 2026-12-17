@@ -83,6 +83,7 @@ export const API_ENDPOINTS = {
   MY_PARKING_VIOLATIONS: '/parking-monitor/me/violations',
 
   MY_RFID_CARDS: '/rfid-cards/me',
+  LOST_VEHICLE_REPORTS: '/lost-vehicle-reports',
 } as const;
 
 export const SCREEN_NAMES = {

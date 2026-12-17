@@ -555,10 +555,12 @@
       "setDefault": "Set as default vehicle",
       "remove": "Remove from account",
       "removeConfirm": "The gate will no longer recognise this vehicle for your account. Past trips are kept.",
-      "title": "Vehicle options"
+      "title": "Vehicle options",
+      "reportLost": "Report this vehicle lost"
     },
     "emptyDesc": "Register your plate so the gate recognises your vehicle.",
-    "listHint": "Tap a vehicle to make it the default or remove it."
+    "listHint": "Tap a vehicle to make it the default or remove it.",
+    "reportLostRow": "Report a lost vehicle"
   },
   "reputation": {
     "title": "Trust record",
@@ -804,6 +806,10 @@
       "LOW_REPUTATION": {
         "title": "Guard confirmation needed",
         "desc": "Your trust score is in the Restricted tier. A guard will check and let you through."
+      },
+      "VEHICLE_HELD": {
+        "title": "Vehicle on hold",
+        "desc": "This vehicle has an open lost report. If you found it, cancel the report in Lost vehicle or see the guard at the exit."
       }
     },
     "busyNotice": "The lane is serving the vehicle ahead. Wait until it passes, then tap again.",
@@ -1196,6 +1202,45 @@
       "body": "Your balance covers about 10 parking sessions. Top up before leaving so the gate does not stop you.",
       "rowTitle": "Student monthly pass",
       "rowSubtitle": "6 days left"
+    }
+  },
+  "lostVehicle": {
+    "title": "Report a lost vehicle",
+    "subtitle": "Tell the parking lot when your vehicle is missing",
+    "hint": "If the vehicle is still in the lot, the exit gate holds it right away: nobody can take it, even with your card, until a guard has checked.",
+    "bypass": "Lost vehicle reports need the server.",
+    "loadFailed": "Could not load your reports",
+    "empty": "No reports yet",
+    "emptyDesc": "If your vehicle is not where you left it, tap Report a lost vehicle so the lot holds it and checks.",
+    "openTitle": "In progress",
+    "closedTitle": "Closed",
+    "card": {
+      "meta": "Code {{code}}, reported at {{at}}",
+      "assigned": "Handled by: {{name}}",
+      "resolution": "Conclusion: {{text}}"
+    },
+    "report": {
+      "open": "Report a lost vehicle",
+      "title": "Report a lost vehicle",
+      "desc": "The lot holds the vehicle at the exit if it is still inside and sends a guard to check.",
+      "vehicleLabel": "Missing vehicle",
+      "noVehicle": "You have no registered vehicle. Add one in My vehicles or report at the guard booth.",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "When you parked, which row, when you noticed",
+      "phoneLabel": "Contact phone",
+      "phoneInvalid": "Invalid phone number",
+      "confirmTitle": "Send the report?",
+      "confirmDesc": "A vehicle still in the lot is held at the exit until a guard has checked. If you find it, cancel the report here.",
+      "submit": "Send report",
+      "successTitle": "Report {{code}} sent",
+      "successHeld": "The vehicle is in the lot and is now held at the exit. A guard will contact you.",
+      "successLeft": "The vehicle left the lot before your report. The lot is checking the last exit and will contact you."
+    },
+    "cancel": {
+      "open": "Found it, cancel the report",
+      "title": "Cancel report {{code}}?",
+      "desc": "The exit gate stops holding the vehicle. Only cancel if you found it or reported by mistake.",
+      "confirm": "Cancel report"
     }
   }
 }

@@ -21,6 +21,7 @@ import {
   Group,
   GroupTitle,
   HeaderIconButton,
+  ListRow,
   OptionCard,
   PlateTag,
   PlusIcon,
@@ -42,7 +43,7 @@ import { MethodIcon, PlateScanFlow } from './components/PlateScanFlow';
 
 type AddVehicleMethod = 'choose' | 'scan' | 'manual';
 
-export function VehiclesScreen({}: MainTabScreenProps<'Vehicles'>) {
+export function VehiclesScreen({ navigation }: MainTabScreenProps<'Vehicles'>) {
   const { t, language } = useTranslation();
   const { palette, ios } = useTheme();
   const isBypassMode = useAuthStore((s) => s.isBypassMode);
@@ -167,6 +168,10 @@ export function VehiclesScreen({}: MainTabScreenProps<'Vehicles'>) {
             },
           ]),
       {
+        text: t('vehicles.actions.reportLost'),
+        onPress: () => navigation.navigate('LostVehicles', { vehicleId: vehicle.id }),
+      },
+      {
         text: t('vehicles.actions.remove'),
         style: 'destructive' as const,
         onPress: () => handleRemove(vehicle),
@@ -234,6 +239,9 @@ export function VehiclesScreen({}: MainTabScreenProps<'Vehicles'>) {
             <Text className="mx-4 mt-2 text-[13px] leading-[18px] text-ios-secondary">
               {t('vehicles.listHint')}
             </Text>
+            <Group className="mt-6">
+              <ListRow title={t('vehicles.reportLostRow')} onPress={() => navigation.navigate('LostVehicles')} last />
+            </Group>
           </Appear>
         )}
       </View>

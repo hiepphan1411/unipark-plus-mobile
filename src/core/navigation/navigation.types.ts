@@ -20,6 +20,8 @@ export type RootStackParamList = {
   RfidCards: undefined;
   /** Cảnh báo đậu sai vị trí (camera giám sát) - mở từ thông báo thì kèm id cảnh báo. */
   ParkingAlerts: { violationId?: string } | undefined;
+  /** Báo mất xe và theo dõi xử lý - mở từ Xe của tôi (kèm xe chọn sẵn) hoặc từ thông báo. */
+  LostVehicles: { vehicleId?: number } | undefined;
 };
 
 export type MainTabParamList = {

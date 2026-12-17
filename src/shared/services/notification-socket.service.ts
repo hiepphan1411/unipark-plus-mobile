@@ -32,6 +32,9 @@ export const SESSION_NOTIFICATION_TYPES: readonly string[] = [
   'CHECKOUT_SUCCESS',
 ];
 
+/** Bãi xe cập nhật báo mất xe (tiếp nhận, đang xác minh, kết luận). */
+export const LOST_VEHICLE_NOTIFICATION_TYPE = 'LOST_VEHICLE_REPORT_UPDATED';
+
 // Server tự ngắt khi token hết hạn; chờ một nhịp để interceptor HTTP kịp refresh rồi nối lại
 const RECONNECT_AFTER_AUTH_FAIL_MS = 5_000;
 

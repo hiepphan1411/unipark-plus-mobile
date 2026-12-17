@@ -168,6 +168,7 @@ export type PhoneTapOutcome =
   | 'AI_LOW_CONFIDENCE'
   | 'LOW_REPUTATION'
   | 'PLATE_MISMATCH'
+  | 'VEHICLE_HELD'
   | 'SYSTEM_ERROR';
 
 export interface PhoneTapSession {
@@ -401,4 +402,37 @@ export interface MyRfidCardOverview {
   batches: RfidCardBatch[];
   canRegister: boolean;
   registerBlockedReason: RfidRegisterBlockReason | null;
+}
+
+// ---- Báo mất xe (GET/POST /lost-vehicle-reports) ----
+export type LostVehicleStatus = 'OPEN' | 'INVESTIGATING' | 'FOUND' | 'CONFIRMED_LOST' | 'CANCELLED';
+export type LostSessionState = 'IN_LOT' | 'LEFT' | 'NO_SESSION';
+
+export interface LostVehicleEvent {
+  id: string;
+  action: string;
+  actionLabel: string;
+  actorName: string | null;
+  note: string | null;
+  createdAt: string;
+}
+
+export interface LostVehicleReport {
+  id: string;
+  code: string;
+  plate: string;
+  status: LostVehicleStatus;
+  statusLabel: string;
+  sessionState: LostSessionState;
+  sessionStateLabel: string;
+  holdActive: boolean;
+  description: string;
+  reporterName: string | null;
+  reporterPhone: string | null;
+  reportedViaApp: boolean;
+  assignedName: string | null;
+  resolution: string | null;
+  resolvedAt: string | null;
+  createdAt: string;
+  events: LostVehicleEvent[];
 }

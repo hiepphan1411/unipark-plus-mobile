@@ -7,9 +7,14 @@ interface RealtimeState {
    */
   sessionVersion: number;
   bumpSession: () => void;
+  /** Tăng khi bãi xe cập nhật báo mất xe - màn Báo mất xe tự tải lại */
+  lostReportsVersion: number;
+  bumpLostReports: () => void;
 }
 
 export const useRealtimeStore = create<RealtimeState>((set) => ({
   sessionVersion: 0,
   bumpSession: () => set((s) => ({ sessionVersion: s.sessionVersion + 1 })),
+  lostReportsVersion: 0,
+  bumpLostReports: () => set((s) => ({ lostReportsVersion: s.lostReportsVersion + 1 })),
 }));
