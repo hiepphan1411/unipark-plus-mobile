@@ -555,10 +555,12 @@
       "setDefault": "Đặt làm xe mặc định",
       "remove": "Gỡ xe khỏi tài khoản",
       "removeConfirm": "Xe sẽ không còn được cổng nhận diện cho tài khoản của bạn. Lịch sử ra vào vẫn được giữ lại.",
-      "title": "Tuỳ chọn phương tiện"
+      "title": "Tuỳ chọn phương tiện",
+      "reportLost": "Báo mất xe này"
     },
     "emptyDesc": "Khai báo biển số chính chủ để cổng tự nhận diện xe của bạn.",
-    "listHint": "Chạm vào một xe để đặt làm mặc định hoặc gỡ khỏi tài khoản."
+    "listHint": "Chạm vào một xe để đặt làm mặc định hoặc gỡ khỏi tài khoản.",
+    "reportLostRow": "Báo mất xe"
   },
   "reputation": {
     "title": "Sổ uy tín",
@@ -804,6 +806,10 @@
       "LOW_REPUTATION": {
         "title": "Cần bảo vệ xác nhận",
         "desc": "Điểm uy tín của bạn đang ở hạng Hạn chế. Bảo vệ sẽ kiểm tra rồi cho xe qua."
+      },
+      "VEHICLE_HELD": {
+        "title": "Xe đang được giữ",
+        "desc": "Xe này đang có báo mất chưa kết thúc. Nếu bạn đã tìm thấy xe, huỷ báo mất trong mục Báo mất xe hoặc gặp bảo vệ ở cổng ra."
       }
     },
     "busyNotice": "Làn đang xử lý xe phía trước. Chờ xe đó qua rồi chạm lại.",
@@ -1196,6 +1202,45 @@
       "body": "Số dư đủ cho khoảng 10 lượt gửi xe. Nạp thêm trước khi ra cổng để không bị chặn.",
       "rowTitle": "Gói tháng Sinh viên",
       "rowSubtitle": "Còn 6 ngày"
+    }
+  },
+  "lostVehicle": {
+    "title": "Báo mất xe",
+    "subtitle": "Báo bãi xe khi không thấy xe của bạn",
+    "hint": "Xe còn trong bãi sẽ được giữ ngay ở cổng ra: không ai lấy được, kể cả có thẻ của bạn, cho tới khi bảo vệ xác minh xong.",
+    "bypass": "Chế độ không máy chủ không gửi được báo mất xe.",
+    "loadFailed": "Chưa tải được danh sách báo mất xe",
+    "empty": "Chưa có báo mất xe nào",
+    "emptyDesc": "Khi không thấy xe ở chỗ đã gửi, bấm Báo mất xe để bãi xe giữ xe và xác minh.",
+    "openTitle": "Đang xử lý",
+    "closedTitle": "Đã kết thúc",
+    "card": {
+      "meta": "Mã {{code}}, báo lúc {{at}}",
+      "assigned": "Bảo vệ xử lý: {{name}}",
+      "resolution": "Kết luận: {{text}}"
+    },
+    "report": {
+      "open": "Báo mất xe",
+      "title": "Báo mất xe",
+      "desc": "Bãi xe sẽ giữ xe ở cổng ra nếu xe còn trong bãi và cử bảo vệ xác minh.",
+      "vehicleLabel": "Xe bị mất",
+      "noVehicle": "Bạn chưa khai báo xe nào. Thêm xe ở mục Xe của tôi hoặc báo trực tiếp ở chốt bảo vệ.",
+      "descriptionLabel": "Mô tả",
+      "descriptionPlaceholder": "Gửi lúc nào, để ở dãy nào, phát hiện mất lúc nào",
+      "phoneLabel": "Số điện thoại liên hệ",
+      "phoneInvalid": "Số điện thoại không hợp lệ",
+      "confirmTitle": "Gửi báo mất xe?",
+      "confirmDesc": "Xe còn trong bãi sẽ bị giữ ở cổng ra cho tới khi bảo vệ xác minh xong. Nếu tìm thấy xe, bạn huỷ báo mất trong màn này.",
+      "submit": "Gửi báo mất",
+      "successTitle": "Đã gửi báo mất {{code}}",
+      "successHeld": "Xe đang trong bãi và đã được giữ ở cổng ra. Bảo vệ sẽ liên hệ với bạn.",
+      "successLeft": "Xe đã ra khỏi bãi trước lúc báo. Bãi xe đang đối chiếu lượt ra cuối và sẽ liên hệ với bạn."
+    },
+    "cancel": {
+      "open": "Đã tìm thấy xe, huỷ báo mất",
+      "title": "Huỷ báo mất {{code}}?",
+      "desc": "Cổng ra sẽ thôi giữ xe. Chỉ huỷ khi bạn đã tìm thấy xe hoặc báo nhầm.",
+      "confirm": "Huỷ báo mất"
     }
   }
 }
