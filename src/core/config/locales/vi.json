@@ -303,6 +303,13 @@
     "quickTopUp": "Chọn số tiền nạp",
     "topUpSuccess": "Đã nạp {{amount}} vào ví điện tử",
     "estimateTrips": "Đủ cho khoảng {{count}} lượt gửi xe",
+    "pricing": {
+      "title": "Phí gửi xe",
+      "perTrip": "Mỗi lượt",
+      "overnight": "Gửi qua đêm",
+      "nextTitle": "Giá mới từ {{time}}, {{date}}",
+      "nextDesc": "{{price}} mỗi lượt, qua đêm thêm {{overnight}}. Xe vào trước giờ này tính giá cũ."
+    },
     "activePackage": "Gói đang dùng",
     "activePackageDesc": "Còn {{days}} ngày, hết hạn {{date}}",
     "noPackage": "Chưa đăng ký gói tháng",

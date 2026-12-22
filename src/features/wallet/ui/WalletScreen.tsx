@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { RefreshControl, View } from 'react-native';
-import { formatCurrency, formatShortDate, useTranslation } from '../../../core/config/i18n';
+import { formatCurrency, formatShortDate, formatTime, useTranslation } from '../../../core/config/i18n';
 import { useDisplaySizes, useTheme } from '../../../core/config/theme';
 import type { MainTabScreenProps } from '../../../core/navigation/navigation.types';
 import {
@@ -17,6 +17,7 @@ import type {
   ActivePackage,
   PackageRefundEligibility,
   PaymentTransaction,
+  PricingRule,
   TopupResult,
 } from '../../../shared/models/user.model';
 import { DEMO_WALLET_BALANCE } from '../../home/libs/home.demo';
@@ -43,7 +44,7 @@ import type { PackageOffer } from '../libs/packages.demo';
 import {
   DEMO_ACTIVE_PACKAGE,
   DEMO_PACKAGES,
-  FLAT_FEE_PER_TRIP,
+  DEMO_PRICING,
   toPackageOffer,
 } from '../libs/packages.demo';
 import { PaymentQrPanel } from './components/PaymentQrPanel';
@@ -59,6 +60,9 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
   const [packages, setPackages] = useState<PackageOffer[]>(() => (isBypassMode ? DEMO_PACKAGES : []));
   const [activePackage, setActivePackage] = useState<ActivePackage | null>(() =>
     isBypassMode ? DEMO_ACTIVE_PACKAGE : null
+  );
+  const [pricing, setPricing] = useState<{ active: PricingRule | null; next: PricingRule | null }>(
+    () => ({ active: isBypassMode ? DEMO_PRICING : null, next: null })
   );
   const [transactions, setTransactions] = useState<PaymentTransaction[]>([]);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -88,11 +92,12 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
     if (isBypassMode) {
       return;
     }
-    const [wallet, packageList, current, transactionList] = await Promise.all([
+    const [wallet, packageList, current, transactionList, parkingPricing] = await Promise.all([
       paymentService.getWallet().catch(() => null),
       paymentService.listPackages().catch(() => null),
       paymentService.getActivePackage().catch(() => undefined),
       paymentService.listTransactions(RECENT_TRANSACTIONS).catch(() => null),
+      paymentService.getParkingPricing().catch(() => null),
     ]);
     if (generation !== loadGeneration.current) {
       return;
@@ -107,6 +112,9 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
     // undefined = gọi lỗi, giữ giá trị cũ; null = BE xác nhận không còn gói nào
     if (current !== undefined) {
       setActivePackage(current);
+    }
+    if (parkingPricing) {
+      setPricing(parkingPricing);
     }
     if (transactionList) {
       setTransactions(transactionList);
@@ -252,8 +260,12 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
   };
 
   const estimatedTrips = useMemo(
-    () => Math.max(0, Math.floor(balance / FLAT_FEE_PER_TRIP)),
-    [balance]
+    // Chưa biết giá (đang tải, lỗi mạng) hoặc miễn phí lượt thì không ước lượng
+    () =>
+      pricing.active && pricing.active.basePrice > 0
+        ? Math.max(0, Math.floor(balance / pricing.active.basePrice))
+        : null,
+    [balance, pricing.active]
   );
 
   return (
@@ -279,6 +291,36 @@ export function WalletScreen({ navigation }: MainTabScreenProps<'Wallet'>) {
             />
           </FeatureCard>
         </Appear>
+
+        {pricing.active && (
+          <Appear index={1}>
+            <SectionTitle title={t('wallet.pricing.title')} />
+            <Group>
+              <ListRow
+                title={t('wallet.pricing.perTrip')}
+                value={formatCurrency(pricing.active.basePrice, language)}
+              />
+              <ListRow
+                title={t('wallet.pricing.overnight')}
+                value={`+${formatCurrency(pricing.active.overnightPenalty, language)}`}
+                last={!pricing.next}
+              />
+              {pricing.next?.effectiveFrom && (
+                <ListRow
+                  title={t('wallet.pricing.nextTitle', {
+                    time: formatTime(new Date(pricing.next.effectiveFrom), language),
+                    date: formatShortDate(new Date(pricing.next.effectiveFrom), language),
+                  })}
+                  subtitle={t('wallet.pricing.nextDesc', {
+                    price: formatCurrency(pricing.next.basePrice, language),
+                    overnight: formatCurrency(pricing.next.overnightPenalty, language),
+                  })}
+                  last
+                />
+              )}
+            </Group>
+          </Appear>
+        )}
 
         {/* Gói đang dùng */}
         <Appear index={1}>
@@ -510,7 +552,8 @@ function BalanceCardContent({
 }: {
   balance: number;
   isLoading: boolean;
-  estimatedTrips: number;
+  /** null = chưa biết giá lượt, không hiện ước lượng. */
+  estimatedTrips: number | null;
   topUpAmount: number;
   onSelectAmount: (amount: number) => void;
   onTopUp: () => void;
@@ -545,9 +588,11 @@ function BalanceCardContent({
           >
             {formatCurrency(balance, language)}
           </Text>
-          <Text className={['mt-[2px] text-[14px]', card.muted].join(' ')}>
-            {t('wallet.estimateTrips', { count: estimatedTrips })}
-          </Text>
+          {estimatedTrips !== null && (
+            <Text className={['mt-[2px] text-[14px]', card.muted].join(' ')}>
+              {t('wallet.estimateTrips', { count: estimatedTrips })}
+            </Text>
+          )}
         </>
       )}
 
