@@ -436,3 +436,13 @@ export interface LostVehicleReport {
   createdAt: string;
   events: LostVehicleEvent[];
 }
+
+/** Biểu giá gửi xe; phí tính theo biểu giá có hiệu lực lúc xe vào bãi. */
+export interface PricingRule {
+  id: number;
+  basePrice: number;
+  overnightPenalty: number;
+  /** ISO 8601. */
+  effectiveFrom: string | null;
+  status: 'SCHEDULED' | 'ACTIVE' | 'SUPERSEDED';
+}

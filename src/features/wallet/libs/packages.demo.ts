@@ -1,4 +1,4 @@
-import type { ActivePackage, ServicePackage } from '../../../shared/models/user.model';
+import type { ActivePackage, PricingRule, ServicePackage } from '../../../shared/models/user.model';
 
 export interface PackageOffer extends ServicePackage {
   /** Khoá i18n của các quyền lợi hiện dưới dạng danh sách tích xanh. */
@@ -69,5 +69,11 @@ export const DEMO_ACTIVE_PACKAGE: ActivePackage = {
   })(),
 };
 
-/** Biểu phí phẳng mỗi lượt, dùng để ước lượng số lượt còn lại của ví. */
-export const FLAT_FEE_PER_TRIP = 3000;
+/** Biểu giá ở chế độ bỏ qua đăng nhập - chạy thật thì lấy từ GET /config/pricing-rules. */
+export const DEMO_PRICING: PricingRule = {
+  id: 1,
+  basePrice: 3000,
+  overnightPenalty: 15000,
+  effectiveFrom: null,
+  status: 'ACTIVE',
+};

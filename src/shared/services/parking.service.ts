@@ -10,6 +10,7 @@ import type {
   PhoneTapArm,
   PhoneTapStatus,
   PlateRecognitionResult,
+  PricingRule,
   RegisterVehicleRequest,
   ServicePackage,
   TopupResult,
@@ -198,6 +199,18 @@ export const paymentService = {
       params: { page: 1, limit },
     });
     return unwrapList<PaymentTransaction>(res.data);
+  },
+
+  /** Giá đang áp dụng và lần đổi giá gần nhất sắp tới (nếu đã lên lịch). */
+  async getParkingPricing(): Promise<{ active: PricingRule | null; next: PricingRule | null }> {
+    const res = await http.get<PricingRule[]>(API_ENDPOINTS.PRICING_RULES);
+    const scheduled = res.data
+      .filter((rule) => rule.status === 'SCHEDULED' && rule.effectiveFrom)
+      .sort((a, b) => Date.parse(a.effectiveFrom!) - Date.parse(b.effectiveFrom!));
+    return {
+      active: res.data.find((rule) => rule.status === 'ACTIVE') ?? null,
+      next: scheduled[0] ?? null,
+    };
   },
 
   async payParkingFeeDebt(transactionId: number): Promise<PaymentTransaction> {

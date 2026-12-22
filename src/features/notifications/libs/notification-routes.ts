@@ -15,6 +15,7 @@ const TARGETS: Record<string, NotificationTarget> = {
   PACKAGE_EXPIRED: { stack: 'MainTabs', tab: 'Wallet' },
   PACKAGE_RENEWED: { stack: 'MainTabs', tab: 'Wallet' },
   PACKAGE_CANCELLED: { stack: 'MainTabs', tab: 'Wallet' },
+  PRICING_CHANGED: { stack: 'MainTabs', tab: 'Wallet' },
   VIOLATION_DETECTED: { stack: 'MainTabs', tab: 'Reputation' },
   VIOLATION_COMPLAINT_RESOLVED: { stack: 'MainTabs', tab: 'Reputation' },
   NEW_DEVICE_LOGIN: { stack: 'TrustedDevices' },

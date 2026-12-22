@@ -303,6 +303,13 @@
     "quickTopUp": "Choose an amount",
     "topUpSuccess": "{{amount}} added to your wallet",
     "estimateTrips": "Enough for about {{count}} parking sessions",
+    "pricing": {
+      "title": "Parking fees",
+      "perTrip": "Per visit",
+      "overnight": "Overnight",
+      "nextTitle": "New price from {{time}}, {{date}}",
+      "nextDesc": "{{price}} per visit, plus {{overnight}} overnight. Earlier entries keep the old price."
+    },
     "activePackage": "Active pass",
     "activePackageDesc": "{{days}} days left, expires {{date}}",
     "noPackage": "No monthly pass yet",

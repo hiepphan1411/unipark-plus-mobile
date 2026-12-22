@@ -75,6 +75,7 @@ export const API_ENDPOINTS = {
   MY_PACKAGE_AUTO_RENEW: '/payment/packages/me/auto-renew',
   TOPUP: '/payment/topup',
   TRANSACTIONS: '/payment/transactions',
+  PRICING_RULES: '/config/pricing-rules',
   PAY_PARKING_FEE: '/payment/parking-fees',
   MY_REFUND_REQUESTS: '/payment/refund-requests/mine',
 
